@@ -7,7 +7,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import ch.qos.logback.classic.Logger;
+import ch.qos.logback.classic.spi.ILoggingEvent;
+import ch.qos.logback.core.read.ListAppender;
 import com.dundunjigi.be.core.error.ApiError;
+import org.slf4j.LoggerFactory;
 import com.dundunjigi.be.core.error.ErrorCode;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -145,7 +149,26 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    void unhandled_exception_is_wrapped_and_sanitized() throws Exception {
+    void unhandled_exception_log_has_class_names_but_not_the_message() throws Exception {
+        Logger logger = (Logger) LoggerFactory.getLogger(GlobalExceptionHandler.class);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            mvc.perform(get("/unhandled"));
+        } finally {
+            logger.detachAppender(appender);
+        }
+        org.assertj.core.api.Assertions.assertThat(appender.list).hasSize(1);
+        ILoggingEvent event = appender.list.get(0);
+        String logged = event.getFormattedMessage();
+        org.assertj.core.api.Assertions.assertThat(logged).contains("IllegalArgumentException");
+        org.assertj.core.api.Assertions.assertThat(logged).doesNotContain("버그가 발생했습니다.");
+        org.assertj.core.api.Assertions.assertThat(event.getThrowableProxy()).isNull();
+    }
+
+    @Test
+    void unhandled_exception_is_wrapped_and_sanitized()throws Exception {
         mvc.perform(get("/unhandled"))
                 .andExpect(status().isInternalServerError())
                 .andExpect(content().json("""

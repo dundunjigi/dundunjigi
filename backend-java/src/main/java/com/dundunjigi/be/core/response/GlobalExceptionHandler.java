@@ -65,8 +65,33 @@ public class GlobalExceptionHandler {
         if (e instanceof ErrorResponse framework) {
             return fromStatus(framework.getStatusCode().value(), e);
         }
-        log.error("처리되지 않은 예외: path={}", request.getRequestURI(), e);
+        log.error(describeUnhandled(request.getRequestURI(), e));
         return error(ErrorCode.INTERNAL_ERROR, "서버 오류가 발생했습니다.", 500);
+    }
+
+    /**
+     * 예외 메시지와 throwable 은 로그에 넘기지 않는다. JDBC · Hibernate · Jackson 메시지에 요청 값
+     * (Key (col)=(value), 바인딩 파라미터 등)이 섞이기 때문이다. 경로 · cause 체인의 클래스 이름 ·
+     * 루트 예외의 상위 스택 프레임만 남긴다.
+     */
+    static String describeUnhandled(String path, Throwable e) {
+        StringBuilder chain = new StringBuilder();
+        Throwable root = e;
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (chain.length() > 0) {
+                chain.append(" <- ");
+            }
+            chain.append(t.getClass().getName());
+            root = t;
+            if (t.getCause() == t) {
+                break;
+            }
+        }
+        List<String> frames = java.util.Arrays.stream(root.getStackTrace())
+                .limit(5)
+                .map(StackTraceElement::toString)
+                .toList();
+        return "처리되지 않은 예외: path=" + path + " causes=" + chain + " frames=" + frames;
     }
 
     private static ResponseEntity<ApiResponse<Void>> fromStatus(int status, Exception e) {
