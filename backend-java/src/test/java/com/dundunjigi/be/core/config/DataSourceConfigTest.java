@@ -40,6 +40,7 @@ class DataSourceConfigTest {
                     assertThat(ds.getUsername()).isEqualTo("u");
                     assertThat(ds.getMinimumIdle()).isEqualTo(5);
                     assertThat(ds.getMaximumPoolSize()).isEqualTo(15);
+                    assertThat(ds.getDataSourceProperties().getProperty("logServerErrorDetail")).isEqualTo("false");
                 });
     }
 }

@@ -19,6 +19,8 @@ public class DataSourceConfig {
         ds.setPassword(db.password());
         ds.setMinimumIdle(db.poolSize());
         ds.setMaximumPoolSize(db.poolSize() + db.maxOverflow());
+        // 서버 오류 상세(Detail: Key (col)=(value))에 컬럼 값이 실리므로 드라이버가 메시지에 붙이지 않게 한다.
+        ds.addDataSourceProperty("logServerErrorDetail", "false");
         return ds;
     }
 }

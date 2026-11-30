@@ -16,6 +16,11 @@ spring:
         jdbc:
           time_zone: UTC
 
+logging:
+  level:
+    # SQL 오류 메시지에 바인딩 값 · 키 값이 섞인다. 원인은 GlobalExceptionHandler 가 클래스 이름으로 남긴다.
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: OFF
+
 server:
   # Python api 와 같은 컨테이너 포트. 호스트에서 둘을 함께 띄우면 SERVER_PORT 로 바꾼다.
   port: ${SERVER_PORT:8000}
