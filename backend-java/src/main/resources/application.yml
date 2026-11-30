@@ -4,6 +4,12 @@ spring:
   # backend/.env 와 같은 KEY=VALUE 형식. 없으면 무시한다. 운영은 compose 가 환경변수로 준다.
   config:
     import: optional:file:.env[.properties]
+  jackson:
+    deserialization:
+      # Python 요청 스키마는 extra="forbid" — 오타 필드를 조용히 버리지 않는다
+      fail-on-unknown-properties: true
+      # pydantic 은 2.5 를 정수 필드에 넣으면 422 다. Jackson 기본은 잘라서 2 로 받는다
+      accept-float-as-int: false
   jpa:
     # 컨트롤러에서 lazy loading 이 일어나지 않게 한다. 서비스 경계 밖으로는 DTO 만 나간다.
     open-in-view: false
