@@ -3,9 +3,6 @@ package com.dundunjigi.be.contract;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.dundunjigi.be.contract.Exchange.Response;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -33,12 +30,12 @@ class CrossBackendContractTest extends ContractTest {
     }
 
     /**
-     * 프로필 생성이 지금 시각의 첫 기록을 함께 만든다 — latest 가 이 테스트의 기록이 되려면 그보다 나중이어야 한다.
-     * 과거 고정 시각이면 프로필의 기록이 latest 가 된다. 30초 뒤(미래 허용 오차 1분 안)에 소수 초를 붙여 보낸다.
+     * 프로필 생성이 지금 시각의 첫 기록을 함께 만든다 — 고정 과거 시각으로 올린 기록이 latest 가 되려면
+     * 그 첫 기록이 더 과거여야 한다. 시계에 기대지 않으려고 첫 기록을 SQL 로 10년 뒤로 미룬다.
      */
-    private static String recentKst(int millis) {
-        return OffsetDateTime.now(ZoneOffset.ofHours(9)).plusSeconds(30).withNano(millis * 1_000_000)
-                .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
+    private void pushProfileStateBack(String userId) {
+        jdbc.update("update user_states set recorded_at = recorded_at - interval '10 years' where user_id = ?::uuid",
+                userId);
     }
 
     /** Python 으로 만든 사용자를 Java 로 읽은 결과 = Python 으로 읽은 결과. */
@@ -50,9 +47,10 @@ class CrossBackendContractTest extends ContractTest {
         assertThat(created.status()).isEqualTo(201);
         String id = created.body().at("/data/userId").asString();
         v.put("user", id, id); // 같은 사용자를 양쪽이 읽는다
+        pushProfileStateBack(id);
         Response state = python("POST", "/api/v1/user-states", AS_USER_JSON,
                 "{\"weightKg\":69.5,\"giSymptoms\":[{\"code\":\"BLOATING\",\"severity\":\"SEVERE\"}],"
-                        + "\"recordedAt\":\"" + recentKst(0) + "\"}", v);
+                        + "\"recordedAt\":\"2026-11-20T09:00:00+09:00\"}", v);
         assertThat(state.status()).isEqualTo(201);
         Exchange me = both("GET", "/api/v1/users/me", AS_USER, null, v);
         Exchange latest = both("GET", "/api/v1/user-states/latest", AS_USER, null, v);
@@ -73,9 +71,10 @@ class CrossBackendContractTest extends ContractTest {
         assertThat(created.status()).isEqualTo(201);
         String id = created.body().at("/data/userId").asString();
         v.put("user", id, id);
+        pushProfileStateBack(id);
         Response state = java("POST", "/api/v1/user-states", AS_USER_JSON,
                 "{\"weightKg\":69.5,\"appetiteLevel\":2,\"giSymptoms\":[{\"code\":\"NAUSEA\",\"severity\":\"MILD\"}],"
-                        + "\"note\":\"n\",\"recordedAt\":\"" + recentKst(500) + "\"}", v);
+                        + "\"note\":\"n\",\"recordedAt\":\"2026-11-20T09:00:00.5+09:00\"}", v);
         assertThat(state.status()).isEqualTo(201);
         Exchange me = both("GET", "/api/v1/users/me", AS_USER, null, v);
         Exchange latest = both("GET", "/api/v1/user-states/latest", AS_USER, null, v);
@@ -95,8 +94,13 @@ class CrossBackendContractTest extends ContractTest {
                 UUID.class);
         Vars v = new Vars();
         v.put("user", id.toString(), id.toString());
-        both("GET", "/api/v1/user-states/latest", AS_USER, null, v);
-        both("GET", "/api/v1/users/me", AS_USER, null, v);
+        Exchange latest = both("GET", "/api/v1/user-states/latest", AS_USER, null, v);
+        Exchange me = both("GET", "/api/v1/users/me", AS_USER, null, v);
+        assertThat(latest.python().status()).isEqualTo(200);
+        assertThat(latest.python().body().at("/data").isNull()).isTrue();
+        assertThat(latest.java().body().at("/data").isNull()).isTrue();
+        assertThat(me.python().body().at("/data/onboardingStatus").asString()).isEqualTo("PROFILE_REQUIRED");
+        assertThat(me.java().body().at("/data/onboardingStatus").asString()).isEqualTo("PROFILE_REQUIRED");
     }
 
     /** 현재 투약 행이 있으면 READY. */
@@ -111,5 +115,7 @@ class CrossBackendContractTest extends ContractTest {
         v.put("user", id, id);
         Exchange me = both("GET", "/api/v1/users/me", AS_USER, null, v);
         assertSame(me, "/data/userId");
+        assertThat(me.python().body().at("/data/onboardingStatus").asString()).isEqualTo("READY");
+        assertThat(me.java().body().at("/data/onboardingStatus").asString()).isEqualTo("READY");
     }
 }
