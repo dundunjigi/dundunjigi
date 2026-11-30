@@ -10,6 +10,8 @@ on:
       - 'backend/app/models/**'
       # 테스트용 Alembic 이미지는 requirements.txt 로 인라인 빌드한다(backend/Dockerfile 이 아니다)
       - 'backend/requirements.txt'
+      # PythonParityTest 가 Python 채점기를 직접 돌려 비교한다
+      - 'backend/app/services/evaluation/**'
       - '.github/workflows/be-java-tests.yml'
   push:
     branches: [develop, main]
@@ -19,6 +21,8 @@ on:
       - 'backend/app/models/**'
       # 테스트용 Alembic 이미지는 requirements.txt 로 인라인 빌드한다(backend/Dockerfile 이 아니다)
       - 'backend/requirements.txt'
+      # PythonParityTest 가 Python 채점기를 직접 돌려 비교한다
+      - 'backend/app/services/evaluation/**'
       - '.github/workflows/be-java-tests.yml'
 
 permissions:
