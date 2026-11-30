@@ -2,6 +2,7 @@ package com.dundunjigi.be.core.response;
 
 import com.dundunjigi.be.core.error.ApiError;
 import com.dundunjigi.be.core.error.ErrorCode;
+import com.dundunjigi.be.core.error.RequestValidationError;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
@@ -10,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingRequestHeaderException;
@@ -48,6 +50,8 @@ public class GlobalExceptionHandler {
         MethodArgumentNotValidException.class,
         HandlerMethodValidationException.class,
         HttpMessageNotReadableException.class,
+        HttpMediaTypeNotSupportedException.class,
+        RequestValidationError.class,
         MethodArgumentTypeMismatchException.class,
         MissingServletRequestParameterException.class,
         MissingRequestHeaderException.class,
@@ -116,6 +120,9 @@ public class GlobalExceptionHandler {
     }
 
     private static List<String> fieldErrors(Exception e) {
+        if (e instanceof RequestValidationError custom) {
+            return List.of(custom.field() + ":" + custom.kind());
+        }
         if (e instanceof MethodArgumentNotValidException invalid) {
             return invalid.getBindingResult().getFieldErrors().stream()
                     .map(fe -> fe.getField() + ":" + fe.getCode())

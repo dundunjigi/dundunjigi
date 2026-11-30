@@ -26,17 +26,29 @@ docker image inspect "glp1-$ENV-be:$TARGET_TAG" >/dev/null 2>&1 || {
   exit 1
 }
 export BLUE_TAG GREEN_TAG BE_TAG=$TARGET_TAG
+# Java api 쌍(스테이징만). 운영 compose 에는 없어 둘 다 빈 값이고 아래 명령은 예전 그대로다.
+# Java 를 처음 넣은 배포를 되돌리면 옛 쪽엔 Java 이미지가 없다 — 그때는 Python 만으로 되돌린다(분기 없음).
+JAVA='' JAVA_TARGET=''
+if has_java; then
+  JAVA=1
+  if docker image inspect "glp1-$ENV-be-java:$TARGET_TAG" >/dev/null 2>&1; then JAVA_TARGET=1; fi
+fi
 echo "롤백: $ENV $ACTIVE → $TARGET ($TARGET_TAG)"
+if [ -n "$JAVA" ] && [ -z "$JAVA_TARGET" ]; then
+  echo "glp1-$ENV-be-java:$TARGET_TAG 이미지가 없다 — Python 만 되돌리고 Java 경로도 Python 이 받는다"
+fi
 
-"${COMPOSE[@]}" up -d --wait --no-deps "api-$TARGET"
+"${COMPOSE[@]}" up -d --wait --no-deps "api-$TARGET" ${JAVA_TARGET:+"api-java-$TARGET"}
 caddy_can_reach "$TARGET"
-switch_to "$TARGET"
+[ -z "$JAVA_TARGET" ] || caddy_can_reach_java "$TARGET"
+switch_to "$TARGET" "${JAVA_TARGET:+glp1-$ENV-api-java-$TARGET}"
 write_state "$TARGET"
 
 # 워커도 같은 버전으로 맞춘다. 옛 api 를 내린 뒤에 띄워야 api 별칭이 한쪽만 가리킨다 (bg-deploy.sh 와 같다).
 # ai 는 되돌리지 않는다 — 롤백 뒤에는 새 ai 가 옛 api 의 /internal 을 부른다 (Deployment.md J4).
 "${COMPOSE[@]}" stop worker
 sleep 15
-"${COMPOSE[@]}" stop -t 30 "api-$ACTIVE"
+# 옛 쪽 Java 도 내린다 — Java 없이 되돌렸으면 Caddy 가 더는 그쪽으로 보내지 않는다.
+"${COMPOSE[@]}" stop -t 30 "api-$ACTIVE" ${JAVA:+"api-java-$ACTIVE"}
 "${COMPOSE[@]}" up -d --wait --no-deps worker
 echo "완료: $ENV → $TARGET ($TARGET_TAG)"

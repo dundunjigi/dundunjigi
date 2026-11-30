@@ -55,8 +55,12 @@ BE_TAG=$TAG
 export BLUE_TAG GREEN_TAG BE_TAG
 echo "배포: $ENV ${ACTIVE:-(첫 전환)} → $NEXT ($TAG)"
 
-# api 와 Caddy 를 뺀 나머지. worker · ai (+ COMPOSE_PROFILES=stub 이면 ai-stub)
-mapfile -t OTHERS < <("${COMPOSE[@]}" config --services | grep -vxE 'db|caddy|api-blue|api-green|migrate')
+# Java api 쌍(스테이징만). 있으면 Python 과 같은 색 · 같은 태그로 함께 빌드 · 기동 · 전환 · 정지한다.
+# 운영 compose 에는 없어 JAVA 가 빈 값이고, 아래 ${JAVA:+…} 는 모두 사라져 예전 명령 그대로다.
+JAVA=
+if has_java; then JAVA=1; fi
+# api 와 Caddy 를 뺀 나머지. worker · ai (+ COMPOSE_PROFILES=stub 이면 ai-stub). api-java-* 도 뺀다
+mapfile -t OTHERS < <("${COMPOSE[@]}" config --services | grep -vxE 'db|caddy|api-blue|api-green|api-java-blue|api-java-green|migrate')
 BUILD=("api-$NEXT")
 for s in "${OTHERS[@]}"; do [ "$s" = worker ] || BUILD+=("$s"); done
 
@@ -67,21 +71,24 @@ on_exit() {
   local rc=$?
   [ "$rc" -ne 0 ] && [ -z "$SWITCHED" ] || return 0
   echo "전환 전에 실패 — $NEXT 를 내리고 옛 워커를 다시 켠다. 사용자는 계속 ${ACTIVE:-옛 api} 를 쓴다" >&2
-  "${COMPOSE[@]}" stop "api-$NEXT" || true
+  "${COMPOSE[@]}" stop "api-$NEXT" ${JAVA:+"api-java-$NEXT"} || true
   docker start "glp1-$ENV-worker" >/dev/null 2>&1 || true
 }
 trap on_exit EXIT
 
 # 빌드하는 동안 지금 받는 쪽이 계속 요청을 받는다. 다른 쪽(api-$ACTIVE)은 빌드하지 않는다 —
-# 같은 태그로 지금 코드를 덮어쓰게 된다.
+# 같은 태그로 지금 코드를 덮어쓰게 된다. Java 는 GIT_SHA · APP_VERSION 을 compose 빌드 인자로 받는다.
 "${COMPOSE[@]}" build "${BUILD[@]}"
+# Java(Gradle)는 따로, Python 빌드가 끝난 뒤에 빌드한다. compose 는 서비스를 동시에 빌드하는데 빌드 컨테이너는
+# mem_limit · oom_score_adj 가 없다 — 4GiB 서버에서 같이 돌면 운영 컨테이너가 OOM 으로 죽을 수 있다.
+[ -z "$JAVA" ] || "${COMPOSE[@]}" build "api-java-$NEXT"
 # 마이그레이션 전에 옛 워커를 내린다 — 행 잠금을 쥐고 있으면 ADD COLUMN 이 막히고, 새 enum 값을
 # 옛 코드가 읽으면 터진다 (예: 9a1c4e7b2d3f). 처리 중인 작업은 stop_grace_period(60초) 안에 끝낸다.
 "${COMPOSE[@]}" stop worker
 # 옛 api 가 계속 요청을 받는 중이다. 옛 코드와 호환되는 마이그레이션만 넣는다 (J4).
 "${COMPOSE[@]}" run --rm migrate
-# healthy(/health/ready)가 아니면 여기서 실패로 끝난다
-"${COMPOSE[@]}" up -d --wait --no-deps "api-$NEXT"
+# healthy(/health/ready)가 아니면 여기서 실패로 끝난다. Java 도 같다 — 하나라도 아니면 전환하지 않는다.
+"${COMPOSE[@]}" up -d --wait --no-deps "api-$NEXT" ${JAVA:+"api-java-$NEXT"}
 if [ -n "$FIRST" ] && [ "$ENV" = prod ] && ! caddy_exists; then
   # 새 서버(로컬 확인 · 장애 복구) — 받던 쪽이 없으므로 끊길 것도 없다. Caddy 가 있어야
   # 아래에서 Caddy 쪽 확인을 할 수 있으니 먼저 띄운다. 아래 첫 전환 블록은 같은 일을 다시 해도 바뀌는 게 없다.
@@ -89,22 +96,25 @@ if [ -n "$FIRST" ] && [ "$ENV" = prod ] && ! caddy_exists; then
   "${COMPOSE[@]}" up -d --wait --no-deps caddy
 fi
 caddy_can_reach "$NEXT"
+[ -z "$JAVA" ] || caddy_can_reach_java "$NEXT"
 
 if [ -n "$FIRST" ] && [ "$ENV" = prod ]; then
   # 옛 Caddy 는 Caddyfile 파일 하나만 마운트하고 upstream 디렉터리가 없다. 한 번만 다시 만든다 —
-  # 이 동안 80/443 이 잠깐 끊긴다. 옛 api 는 그때까지 요청을 받는다.
+  # 이 동안 80/443 이 잠깐 끊긴다. 옛 api 는 그때까지 요청을 받는다. 운영 전용이라 Java 는 없다.
   write_upstream "$UPSTREAM" "glp1-prod-api-blue"
   "${COMPOSE[@]}" up -d --wait --no-deps caddy
 else
-  switch_to "$NEXT"
+  # Java 가 있으면 Caddy 가 gate_split 을 알고 java-routes 가 비지 않았을 때만 분기 줄을 쓴다 (bg-lib.sh)
+  switch_to "$NEXT" "${JAVA:+glp1-$ENV-api-java-$NEXT}"
 fi
 SWITCHED=1
 write_state "$NEXT"
 
 # 옛 쪽으로 들어간 요청이 끝날 시간
 sleep 15
-# rm 하지 않는다. 롤백(bg-switch.sh)용으로 남긴다
-[ -n "$FIRST" ] || "${COMPOSE[@]}" stop -t 30 "api-$ACTIVE"
+# rm 하지 않는다. 롤백(bg-switch.sh)용으로 남긴다. 첫 Java 배포라 옛 쪽 Java 컨테이너가 없어도
+# compose stop 은 만들어진 적 없는 서비스를 건너뛴다.
+[ -n "$FIRST" ] || "${COMPOSE[@]}" stop -t 30 "api-$ACTIVE" ${JAVA:+"api-java-$ACTIVE"}
 # 첫 전환 전의 옛 단일 api. compose 파일에서 빠진 서비스라 compose 로는 내릴 수 없다.
 # 첫 전환이 이 앞에서 실패했으면 다음 배포가 지운다. 없으면 아무것도 안 한다.
 docker rm -f "glp1-$ENV-api" >/dev/null 2>&1 || true

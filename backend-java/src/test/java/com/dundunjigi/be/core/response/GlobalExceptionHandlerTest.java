@@ -14,6 +14,7 @@ import java.util.List;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.dundunjigi.be.core.error.ApiError;
+import com.dundunjigi.be.core.error.RequestValidationError;
 import org.slf4j.LoggerFactory;
 import com.dundunjigi.be.core.error.ErrorCode;
 import org.junit.jupiter.api.Test;
@@ -58,6 +59,14 @@ class GlobalExceptionHandlerTest {
 
         @PostMapping("/bounded")
         void bounded(@Valid @RequestBody Bounded payload) {}
+
+        @GetMapping("/custom-invalid")
+        void ci() {
+            throw new RequestValidationError("recordedAt", "future");
+        }
+
+        @PostMapping(value = "/json-only", consumes = "application/json")
+        void jsonOnly(@RequestBody Payload payload) {}
 
         @GetMapping("/needs-param")
         void needsParam(@RequestParam int count) {}
@@ -214,6 +223,18 @@ class GlobalExceptionHandlerTest {
     @Test
     void missing_header_logs_header_name() throws Exception {
         assertValidationLogged(get("/needs-header"), "[X-Trace:missing]", null);
+    }
+
+    @Test
+    void custom_validation_error_logs_field_and_kind() throws Exception {
+        assertValidationLogged(get("/custom-invalid"), "[recordedAt:future]", null);
+    }
+
+    @Test
+    void unsupported_media_type_is_a_validation_error() throws Exception {
+        mvc.perform(post("/json-only").contentType(MediaType.TEXT_PLAIN).content("x"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"));
     }
 
     private void assertValidationLogged(

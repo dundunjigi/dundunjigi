@@ -31,6 +31,20 @@ public final class LayerRules {
                 .allowEmptyShould(true);
     }
 
+    /** Spring Data 리포지터리는 repository 패키지에만. 밖에 두면 repositoriesOnlyUsedByServices 를 빠져나간다. */
+    public static ArchRule repositoriesLiveInRepositoryPackage(String root) {
+        return classes().that().areAssignableTo(org.springframework.data.repository.Repository.class)
+                .and().resideInAPackage(root + "..")
+                .should().resideInAPackage(root + ".repository..")
+                .allowEmptyShould(true);
+    }
+
+    /** service 바로 아래 클래스는 slice(service.(*)) 규칙을 빠져나간다. 서비스는 service.<모듈> 에. */
+    public static ArchRule noClassesDirectlyInService(String root) {
+        return noClasses().should().resideInAPackage(root + ".service")
+                .allowEmptyShould(true);
+    }
+
     /** 트랜잭션 경계(commit/rollback)는 service 가 정한다. */
     public static ArchRule transactionalOnlyInServices(String root) {
         String outside = root + ".service..";

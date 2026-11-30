@@ -347,7 +347,7 @@ grep '^DEMO_KEY=' /opt/glp1/infra/.env.prod | cut -d= -f2-   # 링크의 k 값
 | 흰 화면 | `--base-href /web/` 없이 빌드해 JS 를 `/main.dart.js` 에서 찾는다 |
 | 화면은 뜨는데 API 403 | 링크에 `k` 가 없었거나 틀렸다. 브라우저 저장소를 지우고 링크로 다시 연다 |
 | 배포 뒤에도 옛 화면 | `Cache-Control: no-cache` 가 빠졌다. 강력 새로고침으로 임시 확인 |
-| 빌드 중 서버가 느려지거나 OOM | Flutter 빌드 메모리. 스테이징을 잠시 내리고(`docker compose -p glp1-staging stop`) 다시 배포 |
+| 빌드 중 서버가 느려지거나 OOM | 빌드 메모리 — Flutter(웹)와 스테이징의 Java(Gradle, 힙 384MiB로 묶음) 빌드. 빌드 컨테이너에는 `mem_limit` 이 없다. `bg-deploy.sh` 는 Python 을 먼저 빌드하고 Java 를 그 뒤에 따로 빌드한다(동시에 돌지 않는다). 스테이징을 잠시 내리고(`docker compose -p glp1-staging stop`) 다시 배포. Java 가 들어간 첫 스테이징 배포에서 빌드 중 최대 메모리를 재 둔다(`docker stats` · `free -m`) |
 
 ### 스테이징
 
@@ -365,7 +365,7 @@ glp1-staging.duckdns.org ┘   (80/443 하나)     └─▶ glp1-staging-api-{b
 
 - 80/443 은 운영 Caddy 하나가 맡고 도메인으로 나눈다. 스테이징 api 에는 외부 네트워크 `glp1-edge` 로 닿는다
 - DB·사진·큐는 볼륨이 따로라(`glp1-staging_*`) 운영 데이터와 섞이지 않는다. 데모 키는 따로다(`STAGING_DEMO_KEY`, 운영 `.env.prod` 에 둔다). 스테이징 APK 는 이 키로 빌드한다
-- 스테이징 컨테이너에는 `mem_limit`(쓸 수 있는 양, 합 약 1.8GiB)과 `oom_score_adj: 500`(서버 메모리가 모자랄 때 OOM killer 가 운영 대신 스테이징을 먼저 고름)이 있다
+- 스테이징 컨테이너에는 `mem_limit`(쓸 수 있는 양, 합 약 2.3GiB — Java api 512MiB 포함. 배포 중 api 두 쌍(Python + Java)이 겹치는 몇십 초만 +1GiB)과 `oom_score_adj: 500`(서버 메모리가 모자랄 때 OOM killer 가 운영 대신 스테이징을 먼저 고름)이 있다
 - `deploy.sh` 와 `deploy-staging.sh` 는 같은 잠금(`/tmp/glp1-deploy.lock`)을 써서 한 번에 하나씩 돈다
 - 운영 `.env.prod` 에 `STAGING_DOMAIN` · `STAGING_DEMO_KEY` 가 **반드시** 있어야 한다 (비면 운영 배포가 기동 전에 멈춘다)
 - 두 스택이 함께 쓰는 외부 네트워크 `glp1-edge` 는 `deploy.sh` 가 없으면 만든다
@@ -422,6 +422,54 @@ docker compose -p glp1-staging stop                  # 데모 당일 등 잠시 
 | glp1-staging-worker | 59.5MiB / 512MiB |
 | glp1-staging-ai | 35.6MiB / 256MiB |
 | glp1-staging-db | 44.5MiB / 384MiB |
+| glp1-staging-api-java-{blue,green} | 측정 전 / 512MiB (Java 도입 뒤 첫 스테이징 배포에서 잰다) |
+
+### Java BE 공존
+
+Python → Java 전환 기간(`backend-java/`)에는 두 BE 가 **같은 DB** 를 쓰고, 엔드포인트 묶음별로 Caddy 가 경로를 나눠 보낸다.
+
+- **Java 는 스테이징에만 있다.** `docker-compose.staging.yml` 의 `api-java-blue` · `api-java-green` 이 Java 쌍이고, 운영 compose 에는 없다(메모리 측정 뒤 올린다).
+- **Python 과 Java 는 같은 색으로 움직인다.** `bg-deploy.sh` 가 `api-<색>` 과 `api-java-<색>` 을 함께 빌드 · 기동 · 전환 · 정지하고, `bg-switch.sh` 도 함께 되돌린다.
+  롤백 대상 태그의 Java 이미지가 없으면 Python 만 되돌리고 Java 경로도 Python 이 받는다.
+- **`caddy/java-routes` 가 Java 로 보낼 경로 목록이다.** 한 줄에 하나, **정확한 경로만** 적는다. `/*` 같은 와일드카드를 쓰지 않는 이유: Python 은 끝에 `/` 가 붙은 경로를
+  307 로 돌려보내는데 Java 는 이를 옮기지 않아 404 이다. 정확 매칭이면 그런 변형은 계속 Python 으로 간다. `/health` · `/web` 은 항상 Python 이 받는다.
+- 각 환경의 배포는 **자기 checkout 의 `caddy/java-routes`** 를 읽는다(스테이징 = develop, 운영 = main). 그래서 스테이징에서 먼저 보고 main 릴리스로 운영에 넘긴다.
+- Caddy 는 `(gate_split)` 로 `gate` 와 같은 접근 규칙(데모 키 · 팀원 IP)을 적용한 뒤, 경로가 목록에 있으면 Java upstream 으로 보낸다. upstream 파일 한 줄을 `bg-deploy.sh` 가 쓴다:
+
+  ```bash
+  cat /opt/glp1-bg/upstreams/staging.caddy
+  # import gate_split {args[0]} glp1-staging-api-green:8000 glp1-staging-api-java-green:8000 /api/v1/users/profile /api/v1/users/me ...
+  ```
+
+**경로 옮기기** — `caddy/java-routes` 에 한 줄을 더하고 develop 에 머지한 뒤 스테이징을 배포한다(`deploy-staging.sh`). 새 색이 healthy 가 된 다음에야 Caddy 가 바뀐다.
+
+**되돌리기** — 그 줄을 지우고 다시 배포한다. 급하면 `bg-switch.sh staging` 으로 직전 색(옛 이미지)으로 돌아간다. 이건 Java 만이 아니라 **그 색 전체(Python 포함)** 를 되돌린다.
+`bg-switch.sh` 는 옛 Java 이미지를 띄우면서 경로 목록은 **지금 checkout 의 `java-routes`** 로 다시 쓴다. 나중 마일스톤이 경로를 더한 뒤 되돌리면
+새 경로가 그 경로를 모르는 옛 Java 로 가서 404 가 된다. 그런 롤백이면 먼저(또는 함께) checkout 의 `java-routes` 를 옛 목록으로 되돌리거나, 롤백 대신 줄을 지워 다시 배포한다.
+목록을 비우면 `bg-deploy.sh` 는 `gate_split` 대신 기존 `gate` 줄을 쓴다 — 분기 없이 전부 Python 이다.
+
+**새 Caddyfile 은 운영 릴리스 뒤에 효력이 있다.** Caddy 는 운영 checkout 의 `caddy/Caddyfile` 을 마운트하고 스테이징 사이트도 이 Caddy 가 맡는다.
+`(gate_split)` 이 main 에 들어가 운영 checkout 에 반영되기 전에는 `caddy_has_split` 가 이를 알아보고 배포가 `gate` 한 줄만 쓴다 — 스테이징에서 Java 로 가는 경로가 아직 없다는 뜻이다.
+`develop` → `main` 릴리스 PR 로 Caddyfile 이 올라간 **운영 배포 뒤**, 스테이징을 한 번 더 배포해야 분기가 켜진다.
+
+> **공유 Caddy 의 결합 위험.** 스테이징의 `/opt/glp1-bg/upstreams/staging.caddy` 에 `import gate_split` 가 한 번 들어가면, 운영을 `(gate_split)` 이 **없는** 버전의 Caddyfile 로
+> 배포(롤백 · 옛 태그 재배포)할 때 Caddy 설정을 읽지 못해 **`caddy reload` 가 전부 실패**한다. 운영 배포도 그 reload 를 쓰므로 운영 배포가 막힌다.
+> 복구: 운영이 이미 `(gate_split)` 없는 Caddyfile 로 내려갔다면 스테이징을 **평소처럼 다시 배포**하면 된다 — `caddy_has_split` 가 없음을 보고 `gate` 한 줄을 쓴다(`bg-switch.sh staging` 도 같지만 Python 까지 직전 색으로 되돌린다).
+> 운영을 내리기 전에 풀려면(그때는 Caddy 가 아직 `gate_split` 을 알아서 재배포가 분기 줄을 다시 쓴다) 서버에서 `staging.caddy` 를 평범한 줄로 직접 고쳐 쓴 뒤 reload 한다.
+>
+> ```bash
+> printf 'import gate glp1-staging-api-<지금 색>:8000 {args[0]}\n' > /opt/glp1-bg/upstreams/staging.caddy
+> docker exec glp1-prod-caddy caddy reload --config /etc/caddy/Caddyfile
+> ```
+>
+> 운영을 옛 버전으로 내리기 **전에** 하면 가장 안전하다. 내린 뒤라도 같은 순서로 풀린다. 이후 운영이 다시 새 Caddyfile 로 올라가면 스테이징을 재배포해 분기를 되살린다.
+
+로컬 검증(배포에는 쓰지 않는다):
+
+| 스크립트 | 확인하는 것 |
+|---|---|
+| `bash infra/check-caddy.sh` | Docker 로 `caddy adapt` 를 돌려 `gate` · `gate_split` 두 형식을 파싱하고, 경로가 Java · 나머지가 Python 으로 가며 순서(`/internal` → `/health` · `/web` → 키 · IP)가 맞는지 구조로 확인. Java route 를 빼면 `gate` · `gate_split` 의 공통 규칙이 같은지도 비교 |
+| `bash infra/test-bg-lib.sh` | `bg-lib.sh` 의 문자열 처리(`java-routes` 읽기 · upstream 줄 쓰기 · 분기 / 단일 선택). docker 를 부르지 않는다 |
 
 ### 로컬에서 운영 구성 확인
 

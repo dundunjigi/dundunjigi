@@ -74,7 +74,16 @@ public class User {
         this.baselineMealKcal = baselineMealKcal;
     }
 
+    public User(String nickname, BigDecimal heightCm, BigDecimal baselineMealKcal) {
+        this.nickname = nickname;
+        this.heightCm = heightCm;
+        this.baselineMealKcal = baselineMealKcal;
+    }
+
     public UUID getId() { return id; }
+    public void setNickname(String nickname) { this.nickname = nickname; }
+    public void setHeightCm(BigDecimal heightCm) { this.heightCm = heightCm; }
+    public void setBaselineMealKcal(BigDecimal baselineMealKcal) { this.baselineMealKcal = baselineMealKcal; }
     public String getNickname() { return nickname; }
     public BigDecimal getBaselineMealKcal() { return baselineMealKcal; }
     public BigDecimal getHeightCm() { return heightCm; }
