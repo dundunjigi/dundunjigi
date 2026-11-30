@@ -66,7 +66,12 @@ public class GlobalExceptionHandler {
             return fromStatus(framework.getStatusCode().value(), e);
         }
         log.error(describeUnhandled(request.getRequestURI(), e));
-        return error(ErrorCode.INTERNAL_ERROR, "서버 오류가 발생했습니다.", 500);
+        return internalError(500);
+    }
+
+    /** 처리되지 않은 예외의 응답. 메시지에 내부 정보를 싣지 않는다. */
+    static ResponseEntity<ApiResponse<Void>> internalError(int status) {
+        return error(ErrorCode.INTERNAL_ERROR, "서버 오류가 발생했습니다.", status);
     }
 
     /**
@@ -94,7 +99,8 @@ public class GlobalExceptionHandler {
         return "처리되지 않은 예외: path=" + path + " causes=" + chain + " frames=" + frames;
     }
 
-    private static ResponseEntity<ApiResponse<Void>> fromStatus(int status, Exception e) {
+    /** status 만 아는 오류의 응답. {@link WrappedErrorController} 도 쓴다. {@code e} 는 null 일 수 있다. */
+    static ResponseEntity<ApiResponse<Void>> fromStatus(int status, Exception e) {
         ErrorCode code = status >= 500
                 ? ErrorCode.INTERNAL_ERROR
                 : STATUS_TO_CODE.getOrDefault(status, ErrorCode.BAD_REQUEST);
