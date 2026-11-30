@@ -21,7 +21,9 @@ logging:
     # SQL 오류 메시지에 바인딩 값 · 키 값이 섞인다. 원인은 GlobalExceptionHandler 가 클래스 이름으로 남긴다.
     org.hibernate.engine.jdbc.spi.SqlExceptionHelper: OFF
     # 컨트롤러 밖(필터)에서 난 예외를 Tomcat 이 메시지 · 스택째 남긴다. WrappedErrorController 가 클래스 이름으로 남긴다.
-    "[org.apache.catalina.core.ContainerBase.[Tomcat].[localhost].[/].[dispatcherServlet]]": OFF
+    # 실제로 남기는 건 자식 로거 ContainerBase.[엔진].[localhost].[/].[dispatcherServlet] 인데, 내장 Tomcat 엔진 이름은
+    # 고정이 아니다(JVM 에 여럿 뜨면 Tomcat, Tomcat-1, …). 이름에 묶이지 않게 부모 로거를 끈다.
+    org.apache.catalina.core.ContainerBase: OFF
 
 server:
   # Python api 와 같은 컨테이너 포트. 호스트에서 둘을 함께 띄우면 SERVER_PORT 로 바꾼다.
