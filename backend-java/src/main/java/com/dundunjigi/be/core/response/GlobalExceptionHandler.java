@@ -1,0 +1,108 @@
+package com.dundunjigi.be.core.response;
+
+import com.dundunjigi.be.core.error.ApiError;
+import com.dundunjigi.be.core.error.ErrorCode;
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.List;
+import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponse;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingRequestHeaderException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.server.ResponseStatusException;
+
+/**
+ * 예외 → {@code { success, data, error }} 변환. Python {@code backend/app/core/response.py} 와 같은 규칙.
+ *
+ * <p>INTERNAL_ERROR 는 5xx 전용이다. 모르는 4xx 는 BAD_REQUEST 다 — VALIDATION_ERROR 로 뭉뚱그리면 FE 가
+ * "입력값을 고치라" 화면을 잘못 띄운다.
+ */
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    /** status 만 있는 예외에 code 를 채우는 표. 여기 없는 4xx 는 BAD_REQUEST, 5xx 는 INTERNAL_ERROR. */
+    private static final Map<Integer, ErrorCode> STATUS_TO_CODE = Map.of(
+            401, ErrorCode.UNAUTHORIZED,
+            403, ErrorCode.FORBIDDEN,
+            404, ErrorCode.NOT_FOUND,
+            409, ErrorCode.CONFLICT,
+            422, ErrorCode.VALIDATION_ERROR);
+
+    @ExceptionHandler(ApiError.class)
+    ResponseEntity<ApiResponse<Void>> handleApiError(ApiError e) {
+        return error(e.code(), e.getMessage(), e.httpStatus());
+    }
+
+    @ExceptionHandler({
+        MethodArgumentNotValidException.class,
+        HandlerMethodValidationException.class,
+        HttpMessageNotReadableException.class,
+        MethodArgumentTypeMismatchException.class,
+        MissingServletRequestParameterException.class,
+        MissingRequestHeaderException.class,
+    })
+    ResponseEntity<ApiResponse<Void>> handleValidation(Exception e, HttpServletRequest request) {
+        // 사용자가 보낸 값(체중 · 키 등 민감 건강정보)을 남기지 않는다. 예외 메시지에도 값이 섞이므로
+        // 경로 · 예외 종류 · 필드 이름 · 오류 종류만 찍는다.
+        log.warn("요청 검증 실패: path={} kind={} fields={}",
+                request.getRequestURI(), e.getClass().getSimpleName(), fieldErrors(e));
+        return error(ErrorCode.VALIDATION_ERROR, "요청 형식이 올바르지 않습니다.", 422);
+    }
+
+    @ExceptionHandler(Exception.class)
+    ResponseEntity<ApiResponse<Void>> handleOther(Exception e, HttpServletRequest request) {
+        if (e instanceof ErrorResponse framework) {
+            return fromStatus(framework.getStatusCode().value(), e);
+        }
+        log.error("처리되지 않은 예외: path={}", request.getRequestURI(), e);
+        return error(ErrorCode.INTERNAL_ERROR, "서버 오류가 발생했습니다.", 500);
+    }
+
+    private static ResponseEntity<ApiResponse<Void>> fromStatus(int status, Exception e) {
+        ErrorCode code = status >= 500
+                ? ErrorCode.INTERNAL_ERROR
+                : STATUS_TO_CODE.getOrDefault(status, ErrorCode.BAD_REQUEST);
+        return error(code, messageOf(status, e), status);
+    }
+
+    private static String messageOf(int status, Exception e) {
+        if (e instanceof ResponseStatusException rse && rse.getReason() != null && !rse.getReason().isBlank()) {
+            return rse.getReason();
+        }
+        HttpStatus known = HttpStatus.resolve(status);
+        return known != null ? known.getReasonPhrase() : "요청 처리 중 오류가 발생했습니다.";
+    }
+
+    private static List<String> fieldErrors(Exception e) {
+        if (e instanceof MethodArgumentNotValidException invalid) {
+            return invalid.getBindingResult().getFieldErrors().stream()
+                    .map(fe -> fe.getField() + ":" + fe.getCode())
+                    .toList();
+        }
+        if (e instanceof MissingServletRequestParameterException missing) {
+            return List.of(missing.getParameterName() + ":missing");
+        }
+        if (e instanceof MissingRequestHeaderException missing) {
+            return List.of(missing.getHeaderName() + ":missing");
+        }
+        if (e instanceof MethodArgumentTypeMismatchException mismatch) {
+            return List.of(mismatch.getName() + ":type");
+        }
+        return List.of();
+    }
+
+    private static ResponseEntity<ApiResponse<Void>> error(ErrorCode code, String message, int status) {
+        return ResponseEntity.status(status).body(ApiResponse.failure(code, message));
+    }
+}
