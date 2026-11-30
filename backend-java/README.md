@@ -4,7 +4,17 @@ Python `backend/` 를 Java + Spring Boot 로 옮기는 중이다. 설계와 전�
 전환이 끝날 때까지 두 BE 가 **같은 DB** 를 쓰고, 엔드포인트 묶음별로 Caddy 경로를 넘긴다.
 
 - 스택: Java 21 · Spring Boot · Spring Data JPA · PostgreSQL
-- 지금 상태: **M1 (채점기)** — 트래픽을 받지 않는다. `/health` · `/health/ready` 와 Q/Q/S 채점기(라이브러리)만 있다.
+- 지금 상태: **M2a — users · user-states.** 트래픽은 **스테이징에서만** 받는다 — Caddy 가 `infra/caddy/java-routes` 의 경로만 Java 로 보낸다([infra/README.md](../infra/README.md#java-be-공존)). 운영은 아직 Python 이 전부 받는다.
+
+| 엔드포인트 | 비고 |
+|---|---|
+| `POST /api/v1/users/profile` | 201. 사용자 + 첫 `user_states` 기록을 함께 만든다 |
+| `GET` · `PATCH /api/v1/users/me` | `X-User-Id` 필요 |
+| `POST /api/v1/user-states` | 201 |
+| `GET /api/v1/user-states/latest` | `recorded_at` 이 가장 늦은 기록 |
+| `/health` · `/health/ready` | Caddy 는 `/health` 를 계속 Python 으로 보낸다 |
+
+Q/Q/S 채점기(`domain/scoring/`)는 M1 에서 들어온 라이브러리이고 아직 호출하는 엔드포인트가 없다.
 
 ## 이 파트가 지켜야 하는 절대 규칙
 
@@ -51,6 +61,64 @@ cp .env.example .env
 | JSONB | `@JdbcTypeCode(SqlTypes.JSON)` + `columnDefinition = "jsonb"` |
 | `created_at` / `updated_at` | `@CreationTimestamp(source = DB)` / `@UpdateTimestamp(source = DB)` — `updated_at` 은 DB 트리거가 아니다 |
 | UUID PK | `@GeneratedValue(strategy = UUID)` |
+
+## JSON 계약
+
+Python(FastAPI · pydantic v2)이 받고 내는 JSON 과 같아야 한다. 그래서 Jackson 기본값을 몇 군데 바꿨다.
+
+- **모르는 필드는 422.** Python 요청 스키마가 `extra="forbid"` 라서다 (`application.yml` 의 `fail-on-unknown-properties`).
+- **문자열 필드에 숫자 · 불리언을 넣으면 422.** pydantic `str` 은 강제 변환하지 않는다 (`core/config/JsonConfig`).
+- **열거형은 상수 이름과 정확히 같은 문자열만** 받는다 (`StrictEnumDeserializer`) — 대소문자 · 공백 변형을 받지 않는다.
+- **정수 필드는 `accept-float-as-int: false`** — `2.5` 는 422. 다만 pydantic lax 모드가 받는 `3.0` · `"3"` · `" 3 "` 은 받아야 하는 필드가 있어
+  그런 곳은 노드로 받아 직접 읽는다 (`PydanticInt`, `RecordedAtParser`). 규칙은 계약 비교 테스트로 Python 과 맞춘 것이다.
+- **시각 문자열은 `core/time/PythonTime` 으로 만든다.** KST 로 바꾼 `isoformat()` 과 글자까지 같다 — 마이크로초가 0 이면 생략, 아니면 6자리.
+- **JSON 문법 오류는 `X-User-Id` 검사보다 먼저 422 로 나간다.** FastAPI 는 문법 → 의존성(헤더) → 본문 검증 순인데 Spring 은 인자 순서대로 풀기 때문에
+  `core/web/JsonBodyFilter` 가 `/api/**` 의 본문을 미리 읽어 문법만 먼저 본다. 미리 읽는 본문은 1 MiB 까지고, 넘으면 이 선검사만 건너뛴다.
+
+### 알려진 의도된 차이
+
+| 항목 | Python | Java |
+|---|---|---|
+| 끝에 `/` 가 붙은 경로 (`/api/v1/users/me/`) | 307 리다이렉트 | 404 — 옮기지 않았다. 그래서 Caddy 는 `java-routes` 에 **정확한 경로**만 적고, 이런 변형은 Python 이 받는다 |
+| `recordedAt` 이 UTC 기준 1년 이전 (`0001-01-01T00:00:00+09:00`) | 500 (`astimezone` OverflowError) | 422 — 처리되지 않은 오류를 따라 하지 않는다 |
+
+## 계약 비교 테스트
+
+같은 요청을 Python API(정본)와 Java API 에 보내 status · 본문이 계약상 같은지 본다. 두 앱은 같은 Postgres 를 쓰므로 한쪽이 만든 행을 다른 쪽이 읽는 시나리오도 된다.
+위치: `src/test/java/com/dundunjigi/be/contract/`. Python 은 테스트 이미지(`support/PythonApi`)로 띄운다 — Docker 필요.
+
+**시나리오 쓰기** — `ContractTest` 를 상속하고 `both` 로 양쪽에 보낸다. 다르면 어느 쪽 값이 어떻게 다른지 담아 실패한다.
+
+```java
+class UsersContractTest extends ContractTest {
+    static final Map<String, String> JSON_CT = Map.of("Content-Type", "application/json");
+
+    @Test
+    void get_me() {
+        Vars v = new Vars();
+        // 쪽마다 값이 다른 것(사용자 id)은 capture 로 꺼내 {user} 자리에 넣는다
+        both("POST", "/api/v1/users/profile", JSON_CT, PROFILE, v).capture(v, "user", "/data/userId");
+        both("GET", "/api/v1/users/me", Map.of("X-User-Id", "{user}"), null, v);
+    }
+}
+```
+
+- `both(method, path, headers, body, vars)` — 경로 · 헤더 값 · 본문의 `{이름}` 을 `Vars` 에서 쪽마다 따로 치환한다. 한쪽에만 보낼 때는 `python(...)` · `java(...)`.
+- `Vars.put(name, pythonValue, javaValue)` 로 직접 넣을 수도 있다. 같은 사용자를 양쪽이 읽는 교차 시나리오에서는 값이 같다.
+- **`Content-Type` 은 직접 적는다.** 헤더는 준 그대로 보낸다 — 없는 경우 자체가 비교 대상이다.
+- **비교 규칙(`JsonShape`)**: 객체는 키 집합이 같아야 하고(null 값 키가 빠져도 차이), 숫자는 값으로(`70.0` == `70`), UUID · ISO 시각 문자열은 **형식만** 본다.
+  그래서 **같은 행을 읽는 교차 시나리오(`CrossBackendContractTest`)에서는 id · 시각이 정말 같은 값인지 따로 단언한다.** 형식 비교는 이걸 못 잡는다.
+- **Python 과 Java 가 다르면 Java 를 고친다.** 정본은 Python 이다. 의도해서 다르게 두는 것은 위 「알려진 의도된 차이」에 적고, 그 사례는 `both` 대신 양쪽을 따로 단언한다.
+- **요청마다 새 HTTP 연결을 쓴다.** Python 이 500 을 내면 uvicorn 이 그 연결을 닫는데, 풀에 둔 연결을 재사용하면 다음 POST 가 닫힌 소켓으로 나가 깨진다(JDK 는 POST 를 재시도하지 않는다).
+  `ContractTest.send` 를 건드릴 때 이 동작을 유지한다.
+- 하네스 자체의 검증은 `HarnessContractTest` · `JsonShapeTest` 에 있다.
+
+## 테스트 · 개발 팁
+
+- `com.dundunjigi.be` 아래의 **테스트 픽스처도 컴포넌트 스캔 대상**이다. 테스트용 Spring Data 리포지터리를 두면 진짜 빈으로 등록되므로 `@NoRepositoryBean` 을 붙인다
+  (`archfixture/misplaced/MisplacedRepository` 가 본보기 — `LayerRulesTest` 가 일부러 잘못 둔 클래스다).
+- 메모리가 빠듯한 PC 에서는 Gradle 데몬을 끄고 JVM 힙을 줄여 돌린다: `./gradlew test --no-daemon -Dorg.gradle.jvmargs=-Xmx384m` (Windows 에서 `TESTCONTAINERS_RYUK_DISABLED=true` 와 함께).
+  JVM 이 "insufficient memory" 로 못 뜨면 `./gradlew --stop` 후 다시 한다. Gradle 은 한 번에 하나만 돌린다.
 
 ## 환경변수
 
