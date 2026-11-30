@@ -77,6 +77,16 @@ HAS_JAVA=  # 캐시를 비운다
 has_java && fail "Java 서비스가 없으면 false"
 [ -z "$(java_of blue)" ] || fail "Java 가 없으면 java_of 는 빈 값"
 
+# --- 셸에서 물려받은 HAS_JAVA 는 무시한다 (운영에서 Java 가 켜지면 안 된다) ---
+(
+  export HAS_JAVA=yes
+  ENV=prod
+  . ./bg-lib.sh
+  SERVICES='db caddy api-blue api-green migrate worker ai'
+  has_java && fail "export HAS_JAVA=yes 가 운영에서 Java 를 켰다"
+  [ -z "$(java_of blue)" ] || fail "export HAS_JAVA=yes 인데 운영 java_of 가 값을 냈다"
+)
+
 # --- 운영: 바꾸기 전과 글자 하나까지 같다 ---
 (
   ENV=prod

@@ -17,6 +17,8 @@ case "$ENV" in
   staging) ENV_FILE=.env.staging; COMPOSE=(docker compose -f docker-compose.prod.yml -f docker-compose.staging.yml --env-file "$ENV_FILE") ;;
   *) echo "환경은 prod 또는 staging 이다: $ENV" >&2; exit 1 ;;
 esac
+# has_java 의 캐시. 셸에서 물려받은 값(export HAS_JAVA=yes)이 운영에서 Java 를 켜지 못하게 여기서 비운다.
+HAS_JAVA=
 STATE=$BG_DIR/$ENV.env
 UPSTREAM=$BG_DIR/upstreams/$ENV.caddy
 
