@@ -38,4 +38,7 @@ tasks.named<Jar>("jar") {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+	// 계약 테스트의 JDK HttpClient 가 서버보다 먼저 유휴 연결을 버리게 한다 — 서버가 닫은 연결을 재사용하면
+	// POST 는 JDK 가 재시도하지 않아 "header parser received no bytes" 로 깨진다. HttpClient 초기화 전에 읽히므로 JVM 인자로 준다.
+	jvmArgs("-Djdk.httpclient.keepalive.timeout=2")
 }
