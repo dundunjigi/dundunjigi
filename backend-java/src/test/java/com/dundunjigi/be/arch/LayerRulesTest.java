@@ -41,7 +41,38 @@ class LayerRulesTest {
                 .hasMessageContaining("TxController");
     }
 
+    @Test
+    void catches_repository_outside_repository_package() {
+        assertThatThrownBy(() -> LayerRules.repositoriesLiveInRepositoryPackage(FIXTURE).check(VIOLATIONS))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("MisplacedRepository");
+    }
+
+    @Test
+    void catches_class_directly_in_service_package() {
+        assertThatThrownBy(() -> LayerRules.noClassesDirectlyInService(FIXTURE).check(VIOLATIONS))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("LooseService");
+    }
+
+    @Test
+    void catches_jakarta_transactional_outside_service() {
+        assertThatThrownBy(() -> LayerRules.transactionalOnlyInServices(FIXTURE).check(VIOLATIONS))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("JakartaTxController");
+    }
+
     // ── 운영 코드는 지킨다 ───────────────────────────────────────
+
+    @Test
+    void production_repositories_live_in_repository_package() {
+        LayerRules.repositoriesLiveInRepositoryPackage(PROD).check(PRODUCTION);
+    }
+
+    @Test
+    void production_has_no_class_directly_in_service() {
+        LayerRules.noClassesDirectlyInService(PROD).check(PRODUCTION);
+    }
 
     @Test
     void production_services_do_not_depend_on_each_other() {
