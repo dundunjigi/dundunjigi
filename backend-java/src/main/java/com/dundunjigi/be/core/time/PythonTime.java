@@ -4,6 +4,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 /** Python 이 내는 시각 문자열과 글자 단위로 같게 만든다. 마이크로초가 0 이면 생략, 아니면 6자리 (isoformat 규칙). */
 public final class PythonTime {
@@ -24,7 +25,7 @@ public final class PythonTime {
 
     private static String iso(OffsetDateTime t, boolean zForUtc) {
         int micros = t.getNano() / 1_000;
-        String frac = micros == 0 ? "" : String.format(".%06d", micros);
+        String frac = micros == 0 ? "" : String.format(Locale.ROOT, ".%06d", micros);
         String offset;
         if (t.getOffset().equals(ZoneOffset.UTC)) {
             offset = zForUtc ? "Z" : "+00:00";
