@@ -52,6 +52,80 @@ class JsonBodyFilterTest {
         assertThat(request.getReader().readLine()).isEqualTo("{\"a\":\"든든\"}");
     }
 
+    /** 다음 단계가 받은 요청. */
+    private static HttpServletRequest pass(MockHttpServletRequest request) throws Exception {
+        AtomicReference<HttpServletRequest> seen = new AtomicReference<>();
+        new JsonBodyFilter().doFilter(request, new MockHttpServletResponse(),
+                (req, res) -> seen.set((HttpServletRequest) req));
+        return seen.get();
+    }
+
+    /** 상한을 넘는 문법 오류 본문 — 선검사를 했다면 true 가 나올 것. */
+    private static byte[] oversized() {
+        byte[] body = new byte[JsonBodyFilter.MAX_BUFFERED_BYTES + 10];
+        java.util.Arrays.fill(body, (byte) ' ');
+        body[0] = '{';
+        body[body.length - 1] = 'x';
+        return body;
+    }
+
+    @Test
+    void known_length_over_the_cap_is_passed_through_untouched() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("PATCH", "/api/v1/users/me");
+        request.setContentType("application/json");
+        request.setContent(oversized());
+        HttpServletRequest seen = pass(request);
+        assertThat(seen).isSameAs(request);
+        assertThat(JsonBodyFilter.hasSyntaxError(seen)).isFalse();
+        assertThat(seen.getInputStream().readAllBytes()).isEqualTo(oversized());
+    }
+
+    @Test
+    void chunked_body_over_the_cap_is_replayed_byte_for_byte() throws Exception {
+        byte[] body = oversized();
+        body[1] = (byte) 0xEA; // 경계 근처 아무 바이트나 섞어 순서가 보존되는지 본다
+        body[JsonBodyFilter.MAX_BUFFERED_BYTES] = 'q';
+        MockHttpServletRequest request = new MockHttpServletRequest("PATCH", "/api/v1/users/me") {
+            @Override
+            public long getContentLengthLong() {
+                return -1; // chunked
+            }
+
+            @Override
+            public int getContentLength() {
+                return -1;
+            }
+        };
+        request.setContentType("application/json");
+        request.setContent(body);
+        HttpServletRequest seen = pass(request);
+        assertThat(JsonBodyFilter.hasSyntaxError(seen)).isFalse(); // 선검사 건너뜀
+        assertThat(seen.getInputStream().readAllBytes()).isEqualTo(body);
+    }
+
+    @Test
+    void chunked_body_under_the_cap_is_still_checked() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("PATCH", "/api/v1/users/me") {
+            @Override
+            public long getContentLengthLong() {
+                return -1;
+            }
+        };
+        request.setContentType("application/json");
+        request.setContent("{".getBytes(StandardCharsets.UTF_8));
+        assertThat(JsonBodyFilter.hasSyntaxError(pass(request))).isTrue();
+    }
+
+    @Test
+    void non_api_paths_are_not_wrapped() throws Exception {
+        MockHttpServletRequest request = new MockHttpServletRequest("POST", "/health");
+        request.setContentType("application/json");
+        request.setContent("{".getBytes(StandardCharsets.UTF_8));
+        HttpServletRequest seen = pass(request);
+        assertThat(seen).isSameAs(request);
+        assertThat(JsonBodyFilter.hasSyntaxError(seen)).isFalse();
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"application/json", "APPLICATION/JSON", "application/vnd.api+json", "application/json; charset=utf-8"})
     void json_like(String type) {

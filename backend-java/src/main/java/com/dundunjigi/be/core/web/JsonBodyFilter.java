@@ -10,7 +10,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.SequenceInputStream;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Locale;
@@ -40,11 +42,28 @@ public class JsonBodyFilter extends OncePerRequestFilter {
             .enable(JsonReadFeature.ALLOW_NON_NUMERIC_NUMBERS)
             .build();
 
+    /**
+     * 미리 읽는 본문의 상한(1 MiB). M2a 의 JSON 본문은 수백 바이트이고 Caddy 는 12MB 에서 자르지만, 컨테이너 포트를 직접
+     * 부르면 Caddy 를 거치지 않는다(mem_limit 512m). 상한을 넘으면 버퍼하지 않고 선검사를 건너뛴다 — 문법 오류는
+     * 그래도 Spring 이 본문을 읽을 때 422 로 난다(헤더 검사보다 늦을 뿐).
+     */
+    static final int MAX_BUFFERED_BYTES = 1024 * 1024;
+
+    /** API 밖(/health 등)은 본문을 볼 일이 없다. */
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return !request.getRequestURI().startsWith(request.getContextPath() + "/api/");
+    }
+
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        if (isJsonLike(request.getContentType())) {
-            request = new CachedBody(request, request.getInputStream().readAllBytes());
+        if (isJsonLike(request.getContentType()) && request.getContentLengthLong() <= MAX_BUFFERED_BYTES) {
+            // 길이를 모르면(chunked) 상한 + 1 까지만 읽어 본다
+            byte[] head = request.getInputStream().readNBytes(MAX_BUFFERED_BYTES + 1);
+            request = head.length <= MAX_BUFFERED_BYTES
+                    ? new CachedBody(request, head)
+                    : new ReplayedHead(request, head); // 넘었다 — 선검사 없이 읽은 만큼 되돌려 이어 붙인다
         }
         chain.doFilter(request, response);
     }
@@ -96,40 +115,12 @@ public class JsonBodyFilter extends OncePerRequestFilter {
 
         @Override
         public ServletInputStream getInputStream() {
-            ByteArrayInputStream in = new ByteArrayInputStream(body);
-            return new ServletInputStream() {
-                @Override
-                public int read() {
-                    return in.read();
-                }
-
-                @Override
-                public int read(byte[] b, int off, int len) {
-                    return in.read(b, off, len);
-                }
-
-                @Override
-                public boolean isFinished() {
-                    return in.available() == 0;
-                }
-
-                @Override
-                public boolean isReady() {
-                    return true;
-                }
-
-                @Override
-                public void setReadListener(ReadListener listener) {
-                    throw new UnsupportedOperationException();
-                }
-            };
+            return blocking(new ByteArrayInputStream(body));
         }
 
         @Override
         public BufferedReader getReader() {
-            String enc = getCharacterEncoding();
-            Charset cs = enc == null ? StandardCharsets.UTF_8 : Charset.forName(enc);
-            return new BufferedReader(new InputStreamReader(getInputStream(), cs));
+            return reader(this, getInputStream());
         }
 
         @Override
@@ -141,5 +132,67 @@ public class JsonBodyFilter extends OncePerRequestFilter {
         public long getContentLengthLong() {
             return body.length;
         }
+    }
+
+    /** 상한을 넘은 chunked 본문. 이미 읽은 앞부분 뒤에 원래 스트림의 나머지를 이어 한 번만 내준다. */
+    static final class ReplayedHead extends HttpServletRequestWrapper {
+        private final ServletInputStream stream;
+
+        ReplayedHead(HttpServletRequest request, byte[] head) throws IOException {
+            super(request);
+            this.stream = blocking(new SequenceInputStream(new ByteArrayInputStream(head), request.getInputStream()));
+        }
+
+        @Override
+        public ServletInputStream getInputStream() {
+            return stream;
+        }
+
+        @Override
+        public BufferedReader getReader() {
+            return reader(this, stream);
+        }
+    }
+
+    private static BufferedReader reader(HttpServletRequest request, InputStream in) {
+        String enc = request.getCharacterEncoding();
+        Charset cs = enc == null ? StandardCharsets.UTF_8 : Charset.forName(enc);
+        return new BufferedReader(new InputStreamReader(in, cs));
+    }
+
+    /** 블로킹 읽기 전용 ServletInputStream. 비동기 읽기(ReadListener)는 쓰지 않는다. */
+    private static ServletInputStream blocking(InputStream in) {
+        return new ServletInputStream() {
+            private boolean finished;
+
+            @Override
+            public int read() throws IOException {
+                int b = in.read();
+                finished = b < 0;
+                return b;
+            }
+
+            @Override
+            public int read(byte[] b, int off, int len) throws IOException {
+                int n = in.read(b, off, len);
+                finished = n < 0;
+                return n;
+            }
+
+            @Override
+            public boolean isFinished() {
+                return finished;
+            }
+
+            @Override
+            public boolean isReady() {
+                return true;
+            }
+
+            @Override
+            public void setReadListener(ReadListener listener) {
+                throw new UnsupportedOperationException();
+            }
+        };
     }
 }

@@ -61,7 +61,10 @@ public class CurrentUserIdResolver implements HandlerMethodArgumentResolver {
         }
     }
 
-    /** FastAPI 는 본문 파라미터가 있는 엔드포인트에서만 본문을 읽는다. */
+    /**
+     * FastAPI 는 본문 파라미터가 있는 엔드포인트에서만 본문을 읽는다. {@code @RequestPart}(multipart, M3 식사 사진)는
+     * 일부러 뺐다 — FastAPI 는 폼 엔드포인트의 본문을 JSON 으로 풀지 않는다.
+     */
     private static boolean hasRequestBody(MethodParameter parameter) {
         return Arrays.stream(parameter.getExecutable().getParameters())
                 .anyMatch(p -> p.isAnnotationPresent(RequestBody.class));
