@@ -12,6 +12,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** 정본 backend/app/crud/user_state.py 와 같은 정렬 · NULL 필터인지 확인한다. */
@@ -19,6 +20,7 @@ class UserStateRepositoryTest extends IntegrationTest {
     @Autowired UserRepository users;
     @Autowired UserStateRepository states;
     @Autowired TransactionTemplate tx;
+    @Autowired JdbcTemplate jdbc;
 
     private UUID user() { return tx.execute(s -> users.save(new User("r", new BigDecimal("600"))).getId()); }
     private void state(UUID u, String w, String at) {
@@ -48,14 +50,42 @@ class UserStateRepositoryTest extends IntegrationTest {
                 .hasValueSatisfying(w -> assertThat(w).isEqualByComparingTo("80"));
     }
 
+    /**
+     * created_at 을 직접 지정한다. id 는 무작위 UUID 라 "나중에 넣은 행" 이 id 로도 이긴다는 보장이 없어서,
+     * created_at 정렬을 빼면 반드시 깨지도록 id 가 큰 행에 일부러 이른 created_at 을 준다.
+     */
+    private void setCreatedAt(UUID u, String biggerIdAt, String smallerIdAt) {
+        jdbc.update("update user_states set created_at = ?::timestamptz where id = "
+                + "(select id from user_states where user_id = ? order by id desc limit 1)", biggerIdAt, u);
+        jdbc.update("update user_states set created_at = ?::timestamptz where id = "
+                + "(select id from user_states where user_id = ? order by id asc limit 1)", smallerIdAt, u);
+    }
+
+    private BigDecimal weightOfRow(UUID u, String order) {
+        return jdbc.queryForObject("select weight_kg from user_states where user_id = ? order by id " + order
+                + " limit 1", BigDecimal.class, u);
+    }
+
     @Test
     void latest_breaks_recorded_at_ties_by_created_at_then_id() {
         UUID u = user();
         state(u, "80", "2026-11-01T00:00:00Z");
-        state(u, "81", "2026-11-01T00:00:00Z"); // 나중 트랜잭션 → created_at 이 늦다
+        state(u, "81", "2026-11-01T00:00:00Z");
+        setCreatedAt(u, "2026-11-01T00:00:00Z", "2026-11-02T00:00:00Z"); // 큰 id = 이른 created_at
         Optional<UserState> latest = inTx(() -> states.latest(u));
         assertThat(latest.map(UserState::getWeightKg))
-                .hasValueSatisfying(w -> assertThat(w).isEqualByComparingTo("81"));
+                .hasValueSatisfying(w -> assertThat(w).isEqualByComparingTo(weightOfRow(u, "asc")));
+    }
+
+    @Test
+    void latest_breaks_full_ties_by_larger_id() {
+        UUID u = user();
+        state(u, "80", "2026-11-01T00:00:00Z");
+        state(u, "81", "2026-11-01T00:00:00Z");
+        setCreatedAt(u, "2026-11-01T00:00:00Z", "2026-11-01T00:00:00Z");
+        Optional<UserState> latest = inTx(() -> states.latest(u));
+        assertThat(latest.map(UserState::getWeightKg))
+                .hasValueSatisfying(w -> assertThat(w).isEqualByComparingTo(weightOfRow(u, "desc")));
     }
 
     @Test
