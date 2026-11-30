@@ -10,8 +10,8 @@ import com.dundunjigi.be.repository.UserRepository;
 import com.dundunjigi.be.repository.UserStateRepository;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -29,20 +29,22 @@ public class UserService {
     private final UserStateRepository states;
     private final MedicationRecordRepository medications;
     private final EntityManager em;
+    private final Clock clock;
 
     public UserService(UserRepository users, UserStateRepository states,
-                       MedicationRecordRepository medications, EntityManager em) {
+                       MedicationRecordRepository medications, EntityManager em, Clock clock) {
         this.users = users;
         this.states = states;
         this.medications = medications;
         this.em = em;
+        this.clock = clock;
     }
 
     /** 사용자를 만들고 첫 체중을 user_states 에 남긴다 — 한 트랜잭션. */
     @Transactional
     public ProfileCreated createProfile(ProfileCreateRequest r) {
         User user = users.save(new User(r.nickname(), r.heightCm(), r.baselineIntake()));
-        states.save(new UserState(user.getId(), r.weightKg(), OffsetDateTime.now(ZoneOffset.UTC), null, List.of(), null));
+        states.save(new UserState(user.getId(), r.weightKg(), OffsetDateTime.now(clock), null, List.of(), null));
         em.flush();
         em.refresh(user); // DB 반올림(Numeric) · created_at 을 DB 값으로 — Python db.refresh 자리
         UserProfile p = profile(user);
@@ -69,7 +71,7 @@ public class UserService {
             user.setBaselineMealKcal(r.baselineIntake());
         }
         if (r.weightKg() != null) {
-            states.save(new UserState(userId, r.weightKg(), OffsetDateTime.now(ZoneOffset.UTC), null, List.of(), null));
+            states.save(new UserState(userId, r.weightKg(), OffsetDateTime.now(clock), null, List.of(), null));
         }
         em.flush();
         em.refresh(user);
