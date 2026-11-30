@@ -4,7 +4,7 @@
 # 정확 매칭이면 그런 변형은 계속 Python 으로 간다.
 # 되돌리기: 해당 줄을 지우고 다시 배포한다 (급하면 bg-switch.sh).
 # 목록을 비우면 Java 매처가 `path: null`(아무것도 안 맞음)이 되고, bg-deploy.sh 는 목록이 비었을 때
-# gate_split 대신 기존 `gate` 줄을 쓴다(Task 11). 그래서 "비우면 분기하지 않는다" 가 성립한다.
+# gate_split 대신 기존 `gate` 줄을 쓴다(bg-lib.sh write_upstream). 그래서 "비우면 분기하지 않는다" 가 성립한다.
 # M2a — users · user-states
 /api/v1/users/profile
 /api/v1/users/me
