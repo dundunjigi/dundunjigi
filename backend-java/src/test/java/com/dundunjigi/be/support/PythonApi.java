@@ -39,6 +39,7 @@ public final class PythonApi {
             }
             System.out.printf("PythonApi 기동 %.1fs%n", (System.nanoTime() - started) / 1e9);
             api = container;
+            AlembicPostgres.stopOnExit(container); // Ryuk 없이(Windows) 돌려도 컨테이너가 남지 않게
         }
         return "http://" + api.getHost() + ":" + api.getMappedPort(8000);
     }

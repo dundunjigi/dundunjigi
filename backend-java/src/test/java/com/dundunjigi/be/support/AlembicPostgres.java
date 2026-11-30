@@ -1,6 +1,8 @@
 package com.dundunjigi.be.support;
 
 import java.time.Duration;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
@@ -9,7 +11,10 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * 운영과 같은 스키마의 Postgres. 스키마는 Java 가 만들지 않고 Python backend 의 Alembic 이 만든다.
- * JVM 하나당 한 번 띄우고 Testcontainers 가 종료 시 정리한다.
+ * JVM 하나당 한 번 띄우고 JVM 종료 훅으로 내린다.
+ *
+ * <p>Windows 에서는 TESTCONTAINERS_RYUK_DISABLED=true 로 돌려 Ryuk 이 정리하지 않는다. 훅이 없으면
+ * 실행마다 Postgres · Python API 컨테이너와 네트워크가 남는다. Ryuk 이 있어도 stop 은 두 번 해도 된다.
  *
  * <p>Alembic 은 {@link PythonBackendImage} 에서 돈다.
  */
@@ -19,6 +24,9 @@ public final class AlembicPostgres {
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine")
             .withNetwork(NETWORK)
             .withNetworkAliases("db");
+
+    /** 이 DB 에 붙은 컨테이너. 네트워크를 지우기 전에 먼저 내려야 한다 (붙어 있으면 네트워크 삭제가 실패한다). */
+    private static final Deque<GenericContainer<?>> DEPENDENTS = new ArrayDeque<>();
 
     private static boolean ready;
 
@@ -37,6 +45,7 @@ public final class AlembicPostgres {
             return;
         }
         POSTGRES.start();
+        Runtime.getRuntime().addShutdownHook(new Thread(AlembicPostgres::stopAll, "alembic-postgres-stop"));
         try (GenericContainer<?> alembic = new GenericContainer<>(PythonBackendImage.get())
                 .withNetwork(NETWORK)
                 .withEnv("DB_URL", "db:5432/" + POSTGRES.getDatabaseName())
@@ -47,6 +56,28 @@ public final class AlembicPostgres {
             alembic.start(); // 0 이 아닌 코드로 끝나면 여기서 예외 — 스키마 없이 테스트하지 않는다
         }
         ready = true;
+    }
+
+    /** 종료 훅이 DB 보다 먼저 내릴 컨테이너를 맡긴다. 이미 띄운 뒤에 부른다. */
+    public static synchronized void stopOnExit(GenericContainer<?> container) {
+        DEPENDENTS.push(container);
+    }
+
+    // 종료 중이라 하나가 실패해도 나머지는 계속 내린다
+    private static synchronized void stopAll() {
+        while (!DEPENDENTS.isEmpty()) {
+            quietly(DEPENDENTS.pop()::stop);
+        }
+        quietly(POSTGRES::stop);
+        quietly(NETWORK::close);
+    }
+
+    private static void quietly(Runnable r) {
+        try {
+            r.run();
+        } catch (RuntimeException e) {
+            System.err.println("테스트 컨테이너 정리 실패: " + e);
+        }
     }
 
     /** 같은 DB 에 붙을 컨테이너(Python API 등)가 쓰는 네트워크. 그 안에서 DB 는 {@code db:5432} 다. */
