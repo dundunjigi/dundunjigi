@@ -101,7 +101,7 @@ public abstract class ContractTest {
         return java(method, path, headers, body, new Vars());
     }
 
-    /** 본문이 있고 Content-Type 을 주지 않았으면 {@code application/json} 을 붙인다. */
+    /** 헤더는 준 그대로 보낸다 — Content-Type 도 임의로 붙이지 않는다(없는 경우 자체가 비교 대상이다). */
     private static Response send(String base, String method, String path, Map<String, String> headers, String body,
             Map<String, String> vars) {
         String b = sub(body, vars);
@@ -110,9 +110,6 @@ public abstract class ContractTest {
                 .method(method, b == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(b));
         Map<String, String> h = new LinkedHashMap<>();
         headers.forEach((name, value) -> h.put(name, sub(value, vars)));
-        if (b != null && h.keySet().stream().noneMatch("Content-Type"::equalsIgnoreCase)) {
-            h.put("Content-Type", "application/json");
-        }
         h.forEach(request::header);
         HttpResponse<String> response;
         try {
@@ -138,7 +135,10 @@ public abstract class ContractTest {
         }
     }
 
-    /** {@code {name}} 을 vars 값으로 바꾼다. 없는 이름은 그대로 둔다(그러면 보통 404 로 드러난다). */
+    /**
+     * {@code {name}} 을 vars 값으로 바꾼다. 없는 이름은 그대로 둔다 — 경로에 남으면 {@code URI.create} 가 예외를 던지고,
+     * 헤더 · 본문에 남으면 그 글자 그대로 나간다.
+     */
     private static String sub(String s, Map<String, String> vars) {
         if (s == null) {
             return null;
