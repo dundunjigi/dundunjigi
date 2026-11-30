@@ -49,6 +49,43 @@
 	}
 }
 
+# Java BE 공존 기간 (backend-java/). gate 와 같은 규칙인데, 통과한 요청 중 경로가 목록에 있으면 Java 로 보낸다.
+# 인자: {args[0]} 데모 키 · {args[1]} Python upstream · {args[2]} Java upstream · {args[3:]} Java 경로.
+# upstream 파일 한 줄을 bg-deploy.sh 가 쓴다 — 경로는 배포하는 checkout 의 caddy/java-routes 에서.
+# /health · /web 은 Python 이 계속 받는다 (배포 확인 · 평가용 웹).
+(gate_split) {
+	encode gzip
+	request_body {
+		max_size 12MB
+	}
+	route {
+		@internal path /internal /internal/*
+		respond @internal 404
+
+		reverse_proxy /health {args[1]}
+		redir /web /web/ 308
+		reverse_proxy /web/* {args[1]}
+
+		@demo_java {
+			header X-Demo-Key {args[0]}
+			path {args[3:]}
+		}
+		reverse_proxy @demo_java {args[2]}
+		@demo header X-Demo-Key {args[0]}
+		reverse_proxy @demo {args[1]}
+
+		@team_java {
+			remote_ip {$ALLOWED_IPS}
+			path {args[3:]}
+		}
+		reverse_proxy @team_java {args[2]}
+		@team remote_ip {$ALLOWED_IPS}
+		reverse_proxy @team {args[1]}
+
+		respond 403
+	}
+}
+
 # Blue/Green — 지금 요청을 받는 쪽은 git 밖 upstream 파일 한 줄이 정한다 (J1).
 #   /opt/glp1-bg/upstreams/prod.caddy : import gate glp1-prod-api-green:8000 {args[0]}
 # bg-deploy.sh · bg-switch.sh 가 이 줄을 다시 쓰고 reload 한다. 키는 여기서 넘기므로 upstream
