@@ -120,6 +120,13 @@ class RuleEngineTest {
         assertThat(RuleEngine.scoreQuality(d("14"), null, null, TARGETS_70KG)).isEqualTo(50);
     }
 
+    /** 점수 반올림은 Python to_integral_value 와 같은 HALF_EVEN 이다 — 64.5 → 64, 65.5 → 66. */
+    @Test
+    void scoreRoundsHalfToEven() {
+        assertThat(RuleEngine.scoreQuality(d("18.06"), null, null, TARGETS_70KG)).isEqualTo(64);
+        assertThat(RuleEngine.scoreQuality(d("18.34"), null, null, TARGETS_70KG)).isEqualTo(66);
+    }
+
     @Test
     void qualityIsNullWithoutProtein() {
         assertThat(RuleEngine.scoreQuality(null, d("4"), d("500"), TARGETS_70KG)).isNull();
