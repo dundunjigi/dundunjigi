@@ -25,13 +25,14 @@ public final class AlembicPostgres {
     private AlembicPostgres() {}
 
     public static void register(DynamicPropertyRegistry registry) {
-        start();
+        ensureStarted();
         registry.add("db.url", () -> POSTGRES.getHost() + ":" + POSTGRES.getMappedPort(5432) + "/" + POSTGRES.getDatabaseName());
         registry.add("db.user", POSTGRES::getUsername);
         registry.add("db.password", POSTGRES::getPassword);
     }
 
-    private static synchronized void start() {
+    /** Postgres 를 띄우고 Alembic 으로 스키마까지 만든다. 이미 했으면 아무것도 하지 않는다. */
+    public static synchronized void ensureStarted() {
         if (ready) {
             return;
         }
@@ -46,5 +47,22 @@ public final class AlembicPostgres {
             alembic.start(); // 0 이 아닌 코드로 끝나면 여기서 예외 — 스키마 없이 테스트하지 않는다
         }
         ready = true;
+    }
+
+    /** 같은 DB 에 붙을 컨테이너(Python API 등)가 쓰는 네트워크. 그 안에서 DB 는 {@code db:5432} 다. */
+    public static Network network() {
+        return NETWORK;
+    }
+
+    public static String databaseName() {
+        return POSTGRES.getDatabaseName();
+    }
+
+    public static String username() {
+        return POSTGRES.getUsername();
+    }
+
+    public static String password() {
+        return POSTGRES.getPassword();
     }
 }
