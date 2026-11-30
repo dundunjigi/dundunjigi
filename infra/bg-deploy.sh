@@ -62,7 +62,6 @@ if has_java; then JAVA=1; fi
 # api 와 Caddy 를 뺀 나머지. worker · ai (+ COMPOSE_PROFILES=stub 이면 ai-stub). api-java-* 도 뺀다
 mapfile -t OTHERS < <("${COMPOSE[@]}" config --services | grep -vxE 'db|caddy|api-blue|api-green|api-java-blue|api-java-green|migrate')
 BUILD=("api-$NEXT")
-[ -z "$JAVA" ] || BUILD+=("api-java-$NEXT")
 for s in "${OTHERS[@]}"; do [ "$s" = worker ] || BUILD+=("$s"); done
 
 SWITCHED=
@@ -80,6 +79,9 @@ trap on_exit EXIT
 # 빌드하는 동안 지금 받는 쪽이 계속 요청을 받는다. 다른 쪽(api-$ACTIVE)은 빌드하지 않는다 —
 # 같은 태그로 지금 코드를 덮어쓰게 된다. Java 는 GIT_SHA · APP_VERSION 을 compose 빌드 인자로 받는다.
 "${COMPOSE[@]}" build "${BUILD[@]}"
+# Java(Gradle)는 따로, Python 빌드가 끝난 뒤에 빌드한다. compose 는 서비스를 동시에 빌드하는데 빌드 컨테이너는
+# mem_limit · oom_score_adj 가 없다 — 4GiB 서버에서 같이 돌면 운영 컨테이너가 OOM 으로 죽을 수 있다.
+[ -z "$JAVA" ] || "${COMPOSE[@]}" build "api-java-$NEXT"
 # 마이그레이션 전에 옛 워커를 내린다 — 행 잠금을 쥐고 있으면 ADD COLUMN 이 막히고, 새 enum 값을
 # 옛 코드가 읽으면 터진다 (예: 9a1c4e7b2d3f). 처리 중인 작업은 stop_grace_period(60초) 안에 끝낸다.
 "${COMPOSE[@]}" stop worker
