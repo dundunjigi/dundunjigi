@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# bg-lib.sh 의 문자열 처리만 확인한다 (docker 를 부르지 않는다). 사용: bash infra/test-bg-lib.sh
+# 배포에는 쓰지 않는다. 서버의 docker · Caddy 를 건드리는 함수는 셸 함수로 덮어 쓴다.
+# 운영 검사는 괄호(서브셸) 안에서 ENV · UPSTREAM 을 바꾼다 — 밖으로 새지 않는 게 의도다.
+# shellcheck disable=SC2031
+set -euo pipefail
+cd "$(dirname "$0")"
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+fail() { echo "FAIL: $*" >&2; exit 1; }
+
+# 진짜 docker 가 불리면 바로 실패한다. has_java 검사에서만 서비스 목록을 흉내 낸다.
+SERVICES=
+docker() {
+  [ "$*" = "compose -f docker-compose.prod.yml -f docker-compose.staging.yml --env-file .env.staging config --services" ] \
+    || [ "$*" = "compose -f docker-compose.prod.yml --env-file .env.prod config --services" ] \
+    || fail "docker 를 불렀다: $*"
+  # shellcheck disable=SC2086  # 공백으로 나눠 한 줄에 하나씩
+  printf '%s\n' $SERVICES
+}
+
+export GLP1_BG_DIR=$TMP ENV=staging
+. ./bg-lib.sh
+
+# 바꾸기 전 구현 (1e23810). 운영 경로가 글자 하나까지 같은지 비교한다.
+old_write_upstream() { printf 'import gate %s:8000 {args[0]}\n' "$2" >"$1.tmp"; mv "$1.tmp" "$1"; }
+old_serving() { sed -n 's/^import gate glp1-[a-z]*-api-\(blue\|green\):8000 .*/\1/p' "$1"; }
+
+ROUTES='/api/v1/users/profile /api/v1/users/me /api/v1/user-states /api/v1/user-states/latest'
+
+# --- 스테이징: 분기 줄 ---
+caddy_has_split() { return 0; }
+write_upstream "$TMP/a" glp1-staging-api-blue glp1-staging-api-java-blue
+grep -qx "import gate_split {args\[0\]} glp1-staging-api-blue:8000 glp1-staging-api-java-blue:8000 $ROUTES" "$TMP/a" \
+  || fail "split 줄: $(cat "$TMP/a")"
+write_upstream "$TMP/g" glp1-staging-api-green glp1-staging-api-java-green
+grep -qx "import gate_split {args\[0\]} glp1-staging-api-green:8000 glp1-staging-api-java-green:8000 $ROUTES" "$TMP/g" \
+  || fail "green split 줄: $(cat "$TMP/g")"
+
+write_upstream "$TMP/b" glp1-staging-api-blue ""
+grep -qx 'import gate glp1-staging-api-blue:8000 {args\[0\]}' "$TMP/b" || fail "java 없음 → gate"
+
+caddy_has_split() { return 1; }
+write_upstream "$TMP/c" glp1-staging-api-blue glp1-staging-api-java-blue
+grep -qx 'import gate glp1-staging-api-blue:8000 {args\[0\]}' "$TMP/c" || fail "Caddy 가 split 을 모르면 gate"
+caddy_has_split() { return 0; }
+
+# --- java_routes: CRLF 체크아웃 · 빈 목록 · 파일 없음 ---
+mkdir -p "$TMP/crlf/caddy" "$TMP/empty/caddy" "$TMP/none"
+printf '# 주석\r\n\r\n/api/v1/users/profile\r\n  # 들여쓴 주석\r\n/api/v1/users/me\r\n' >"$TMP/crlf/caddy/java-routes"
+printf '# 주석만 있다\n\n   \n' >"$TMP/empty/caddy/java-routes"
+# $(…) 로 비교하지 않는다 — Git Bash 의 명령 치환은 CR 을 지워 버려 서버(Linux)와 다르게 통과한다.
+(cd "$TMP/crlf" && java_routes) >"$TMP/routes"
+printf '/api/v1/users/profile /api/v1/users/me' >"$TMP/routes.want"
+cmp -s "$TMP/routes" "$TMP/routes.want" || fail "CR 이 남는다: $(od -c "$TMP/routes")"
+(cd "$TMP/crlf" && write_upstream "$TMP/r" glp1-staging-api-blue glp1-staging-api-java-blue)
+grep -q $'\r' "$TMP/r" && fail "upstream 파일에 CR"
+grep -qx 'import gate_split {args\[0\]} glp1-staging-api-blue:8000 glp1-staging-api-java-blue:8000 /api/v1/users/profile /api/v1/users/me' "$TMP/r" \
+  || fail "CRLF 목록 split 줄: $(cat "$TMP/r")"
+(cd "$TMP/empty" && write_upstream "$TMP/e" glp1-staging-api-blue glp1-staging-api-java-blue)
+grep -qx 'import gate glp1-staging-api-blue:8000 {args\[0\]}' "$TMP/e" || fail "빈 java-routes → gate: $(cat "$TMP/e")"
+(cd "$TMP/none" && write_upstream "$TMP/n" glp1-staging-api-blue glp1-staging-api-java-blue)
+grep -qx 'import gate glp1-staging-api-blue:8000 {args\[0\]}' "$TMP/n" || fail "java-routes 없음 → gate: $(cat "$TMP/n")"
+
+# --- serving_color: 두 줄 형식 · 두 색 · 옛 단일 api ---
+[ "$(serving_color "$TMP/a")" = blue ] || fail "split 줄에서 색"
+[ "$(serving_color "$TMP/g")" = green ] || fail "green split 줄에서 색"
+[ "$(serving_color "$TMP/b")" = blue ] || fail "gate 줄에서 색"
+write_upstream "$TMP/s" glp1-staging-api ""
+[ -z "$(serving_color "$TMP/s")" ] || fail "옛 단일 api 는 빈 값"
+
+# --- has_java · java_of ---
+SERVICES='db caddy api-blue api-green api-java-blue api-java-green migrate worker ai'
+has_java || fail "staging compose 에 Java 가 있다"
+[ "$(java_of green)" = glp1-staging-api-java-green ] || fail "java_of green"
+SERVICES='db caddy api-blue api-green migrate worker ai'
+HAS_JAVA=  # 캐시를 비운다
+has_java && fail "Java 서비스가 없으면 false"
+[ -z "$(java_of blue)" ] || fail "Java 가 없으면 java_of 는 빈 값"
+
+# --- 운영: 바꾸기 전과 글자 하나까지 같다 ---
+(
+  ENV=prod
+  . ./bg-lib.sh
+  # 운영에서는 Caddy 를 들여다보지 않는다 — 불리면 실패
+  caddy_has_split() { fail "운영에서 caddy_has_split 을 불렀다"; }
+  SERVICES='db caddy api-blue api-green migrate worker ai'; HAS_JAVA=
+  for c in glp1-prod-api glp1-prod-api-blue glp1-prod-api-green glp1-staging-api; do
+    write_upstream "$TMP/new" "$c"; old_write_upstream "$TMP/old" "$c"
+    cmp -s "$TMP/new" "$TMP/old" || fail "운영 write_upstream 이 달라졌다: $c"
+    [ "$(serving_color "$TMP/new")" = "$(old_serving "$TMP/old")" ] || fail "운영 serving_color 가 달라졌다: $c"
+  done
+  # switch_to 는 Java 를 끌 인자가 없어도 운영에서 gate 한 줄을 쓴다
+  caddy_reload() { :; }
+  mkdir -p "$TMP/upstreams"; old_write_upstream "$UPSTREAM" glp1-prod-api-blue
+  for c in green blue; do
+    switch_to "$c"; old_write_upstream "$TMP/old" "glp1-prod-api-$c"
+    cmp -s "$UPSTREAM" "$TMP/old" || fail "운영 switch_to $c: $(cat "$UPSTREAM")"
+  done
+  [ ! -e "$UPSTREAM.bak" ] || fail ".bak 이 남았다"
+  # reload 실패면 파일을 되돌린다 (기존 동작)
+  caddy_reload() { return 1; }
+  cp "$UPSTREAM" "$TMP/before"
+  switch_to green 2>/dev/null && fail "reload 실패인데 성공"
+  cmp -s "$UPSTREAM" "$TMP/before" || fail "reload 실패 후 되돌리지 않았다"
+)
+
+# --- 스테이징 switch_to: 두 번째 인자로 Java 를 끈다 (bg-switch 의 첫 Java 롤백) ---
+# 위 괄호 안(운영)에서 바꾼 ENV · UPSTREAM 은 밖으로 새지 않는다 — 여기서는 다시 스테이징 값이다.
+caddy_reload() { :; }
+SERVICES='db caddy api-blue api-green api-java-blue api-java-green migrate'; HAS_JAVA=
+ensure_upstreams
+switch_to green
+[ "$(cat "$UPSTREAM")" = "import gate_split {args[0]} glp1-staging-api-green:8000 glp1-staging-api-java-green:8000 $ROUTES" ] \
+  || fail "staging switch_to green: $(cat "$UPSTREAM")"
+switch_to blue ""
+[ "$(cat "$UPSTREAM")" = 'import gate glp1-staging-api-blue:8000 {args[0]}' ] || fail "Java 를 끈 switch_to: $(cat "$UPSTREAM")"
+echo ok

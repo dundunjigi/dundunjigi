@@ -30,10 +30,43 @@ write_state() { # ACTIVE
   mv "$STATE.tmp" "$STATE"
 }
 
+# Java api 쌍이 있는 환경인가 (스테이징만). 운영 compose 에는 없다 — 운영 배포 경로는 그대로다.
+# grep -q 는 쓰지 않는다 — 먼저 끝나면 compose 가 SIGPIPE 로 죽고 pipefail 이 그걸 "없다" 로 읽는다.
+# 한 번만 묻고 기억한다 (switch_to 가 다시 부른다).
+has_java() {
+  if [ -z "${HAS_JAVA:-}" ]; then
+    if "${COMPOSE[@]}" config --services | grep -x api-java-blue >/dev/null; then HAS_JAVA=yes; else HAS_JAVA=no; fi
+  fi
+  [ "$HAS_JAVA" = yes ]
+}
+
+# 운영 Caddy 가 (gate_split) 을 아는가. Caddyfile 은 운영 checkout 에서 마운트되므로 main 릴리스 전에는 없다.
+caddy_has_split() { docker exec "$CADDY" grep -q '^(gate_split)' /etc/caddy/Caddyfile 2>/dev/null; }
+
+# caddy/java-routes 의 경로들 (주석 · 빈 줄 제외), 공백으로 잇는다. 파일이 없거나 비면 빈 값.
+# CR 을 지운다 — 저장소는 LF 지만 Windows 체크아웃은 CRLF 로 받아 경로 끝에 \r 이 붙는다.
+java_routes() {
+  [ -f caddy/java-routes ] || return 0
+  tr -d '\r' <caddy/java-routes | { grep -vE '^[[:space:]]*(#|$)' || true; } | tr '\n' ' ' | sed 's/ *$//'
+}
+
 # {args[0]} 은 Caddyfile 사이트 블록이 넘긴 데모 키다. 키는 Caddy 가 풀므로 파일에는 글자 그대로 둔다.
-write_upstream() { # 파일 컨테이너
-  printf 'import gate %s:8000 {args[0]}\n' "$2" >"$1.tmp"
+# Java 컨테이너가 있고 Caddy 가 gate_split 을 알고 경로가 하나라도 있으면 분기, 아니면 기존 gate 한 줄.
+# Java 를 넘기지 않으면(운영 · ensure_upstreams) Caddy 도 들여다보지 않고 예전과 같은 줄을 쓴다.
+write_upstream() { # 파일 python컨테이너 [java컨테이너]
+  local routes=""
+  if [ -n "${3:-}" ] && caddy_has_split; then routes=$(java_routes); fi
+  if [ -n "$routes" ]; then
+    printf 'import gate_split {args[0]} %s:8000 %s:8000 %s\n' "$2" "$3" "$routes" >"$1.tmp"
+  else
+    printf 'import gate %s:8000 {args[0]}\n' "$2" >"$1.tmp"
+  fi
   mv "$1.tmp" "$1"
+}
+
+# upstream 파일이 가리키는 Python 색 (gate · gate_split 둘 다). 옛 단일 api 면 빈 값.
+serving_color() { # 파일
+  sed -n 's/^import gate\(_split {args\[0\]}\)\{0,1\} glp1-[a-z]*-api-\(blue\|green\):8000 .*/\2/p' "$1"
 }
 
 # Caddyfile 이 두 파일을 다 import 한다. 하나라도 없으면 Caddy 설정 전체가 파싱에 실패한다.
@@ -53,7 +86,7 @@ ensure_upstreams() {
 # 확인에서 실패했으면 upstream 은 blue 인데 blue 는 내려가 있다. 받는 사용자가 없으므로 그대로 진행한다.
 check_state() {
   local serving
-  serving=$(sed -n 's/^import gate glp1-[a-z]*-api-\(blue\|green\):8000 .*/\1/p' "$UPSTREAM")
+  serving=$(serving_color "$UPSTREAM")
   [ "$serving" = "$ACTIVE" ] && return 0
   if [ -z "$ACTIVE" ] && [ "$(docker container inspect -f '{{.State.Running}}' "glp1-$ENV-api-$serving" 2>/dev/null)" != true ]; then
     return 0
@@ -69,6 +102,12 @@ caddy_reload() { docker exec "$CADDY" caddy reload --config /etc/caddy/Caddyfile
 caddy_can_reach() { # color
   docker exec "$CADDY" wget -qO /dev/null "http://glp1-$ENV-api-$1:8000/health/ready"
 }
+caddy_can_reach_java() { # color
+  docker exec "$CADDY" wget -qO /dev/null "http://glp1-$ENV-api-java-$1:8000/health/ready"
+}
+
+# 그 색의 Java 컨테이너 이름. Java 가 없는 환경이면 빈 값
+java_of() { if has_java; then echo "glp1-$ENV-api-java-$1"; fi; }
 
 # 운영 Caddy 컨테이너가 있는지 (정지 상태 포함). 없으면 새 서버다 — 받던 쪽도 없다.
 caddy_exists() { docker container inspect "$CADDY" >/dev/null 2>&1; }
@@ -79,9 +118,11 @@ caddy_is_bg() { docker exec "$CADDY" test -d /etc/caddy-upstreams 2>/dev/null; }
 # upstream 을 바꾸고 reload. 진행 중인 요청은 옛 설정으로 끝까지 처리된다.
 # reload 가 실패하면 Caddy 는 옛 설정으로 계속 돈다. 파일도 되돌린다 — 깨진 파일을 남기면
 # 다른 환경의 다음 reload 까지 실패한다.
-switch_to() { # color
+# 두 번째 인자를 넘기면(빈 값 포함) 그 Java 컨테이너를 쓴다 — 빈 값이면 Java 없이 gate 한 줄.
+# bg-switch 가 Java 이미지가 없는 쪽(첫 Java 배포 전)으로 되돌릴 때 쓴다.
+switch_to() { # color [java컨테이너]
   cp "$UPSTREAM" "$UPSTREAM.bak"
-  write_upstream "$UPSTREAM" "glp1-$ENV-api-$1"
+  write_upstream "$UPSTREAM" "glp1-$ENV-api-$1" "${2-$(java_of "$1")}"
   if ! caddy_reload; then
     mv "$UPSTREAM.bak" "$UPSTREAM"
     echo "Caddy reload 실패 — upstream 을 되돌렸다" >&2
@@ -90,11 +131,14 @@ switch_to() { # color
   rm -f "$UPSTREAM.bak"
 }
 
-# glp1-<env>-be 중 blue · green 이 쓰는 태그만 남긴다 (롤백할 이미지 하나 + 지금 이미지)
+# glp1-<env>-be(-java) 중 blue · green 이 쓰는 태그만 남긴다 (롤백할 이미지 하나 + 지금 이미지).
+# Java 이미지가 없는 환경(운영)에서는 목록이 비어 아무것도 안 한다.
 prune_be_images() {
-  local tag
-  docker images "glp1-$ENV-be" --format '{{.Tag}}' | while read -r tag; do
-    [ "$tag" = "$BLUE_TAG" ] || [ "$tag" = "$GREEN_TAG" ] \
-      || docker rmi "glp1-$ENV-be:$tag" >/dev/null || true
+  local tag repo
+  for repo in "glp1-$ENV-be" "glp1-$ENV-be-java"; do
+    docker images "$repo" --format '{{.Tag}}' | while read -r tag; do
+      [ "$tag" = "$BLUE_TAG" ] || [ "$tag" = "$GREEN_TAG" ] \
+        || docker rmi "$repo:$tag" >/dev/null || true
+    done
   done
 }
