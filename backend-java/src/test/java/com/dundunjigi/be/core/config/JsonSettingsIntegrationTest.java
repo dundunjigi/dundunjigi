@@ -39,4 +39,14 @@ class JsonSettingsIntegrationTest extends IntegrationTest {
         assertThatThrownBy(() -> mapper.readValue("{\"name\":1.5,\"count\":2}", Req.class)).isInstanceOf(Exception.class);
         assertThatThrownBy(() -> mapper.readValue("{\"name\":true,\"count\":2}", Req.class)).isInstanceOf(Exception.class);
     }
+
+    enum Color { RED, GREEN }
+
+    record Paint(Color color) {}
+
+    @Test
+    void number_into_enum_is_rejected() {
+        assertThat(mapper.readValue("{\"color\":\"GREEN\"}", Paint.class)).isEqualTo(new Paint(Color.GREEN));
+        assertThatThrownBy(() -> mapper.readValue("{\"color\":1}", Paint.class)).isInstanceOf(Exception.class);
+    }
 }
