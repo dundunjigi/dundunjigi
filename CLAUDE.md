@@ -18,6 +18,7 @@
 |---|---|---|
 | `frontend/` | `FE` | [frontend/README.md](frontend/README.md) |
 | `backend/` | `BE` | [backend/README.md](backend/README.md) · 트랜잭션 규약 `backend/app/crud/__init__.py` |
+| `backend-java/` | `BE` | [backend-java/README.md](backend-java/README.md) · 규칙 정본은 backend/README.md (전환 중) |
 | `ai/` | `AI` | [ai/README.md](ai/README.md) · eval [ai/evals/README.md](ai/evals/README.md) |
 | `ai-stub/` | `BE` | BE ↔ AI 계약 `ai-stub/schemas.py` |
 | `infra/` | `INFRA` | [infra/README.md](infra/README.md) |
@@ -34,6 +35,7 @@
 
 ```bash
 cd backend && pytest -q          # Testcontainers 로 Postgres 를 띄운다 → Docker 가 켜져 있어야 한다
+cd backend-java && ./gradlew test   # Testcontainers 로 Postgres + Alembic 을 띄운다 → Docker 필요
 cd ai && python -m pytest -q     # 모델 호출은 모킹 — 키 불필요. CI(AI tests)와 같은 명령
 cd frontend && flutter analyze && flutter test
 ```
