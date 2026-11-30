@@ -49,4 +49,13 @@ class JsonSettingsIntegrationTest extends IntegrationTest {
         assertThat(mapper.readValue("{\"color\":\"GREEN\"}", Paint.class)).isEqualTo(new Paint(Color.GREEN));
         assertThatThrownBy(() -> mapper.readValue("{\"color\":1}", Paint.class)).isInstanceOf(Exception.class);
     }
+
+    @Test
+    void enum_names_must_match_exactly() {
+        assertThat(mapper.readValue("{\"color\":null}", Paint.class)).isEqualTo(new Paint(null));
+        for (String bad : new String[] {"\"1\"", "\" GREEN\"", "\"GREEN \"", "\"green\"", "\"\"", "true", "1.0", "[\"GREEN\"]"}) {
+            assertThatThrownBy(() -> mapper.readValue("{\"color\":" + bad + "}", Paint.class))
+                    .as(bad).isInstanceOf(Exception.class);
+        }
+    }
 }
