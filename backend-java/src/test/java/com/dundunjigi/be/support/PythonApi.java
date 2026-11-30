@@ -25,9 +25,8 @@ public final class PythonApi {
                     .withEnv("DB_PASSWORD", AlembicPostgres.password())
                     .withEnv("APP_ENV", "local")
                     .withExposedPorts(8000)
-                    // uvicorn 기본(5초)이면 테스트 클라이언트가 재사용하려던 유휴 연결을 서버가 먼저 닫는다 — 길게 둔다
-                    .withCommand("uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000",
-                            "--timeout-keep-alive", "600")
+                    // 테스트 이미지(PythonBackendImage)에는 CMD 가 없다 — backend/Dockerfile 의 기본 CMD 와 같게 준다
+                    .withCommand("uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000")
                     .waitingFor(Wait.forHttp("/health/ready").forStatusCode(200).withStartupTimeout(Duration.ofMinutes(2)));
             long started = System.nanoTime();
             try {
