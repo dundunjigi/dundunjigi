@@ -69,6 +69,8 @@ class RecordedAtParserTest {
         assertThat(RecordedAtParser.parse(F.numberNode(1763596800000L), NOW).toInstant())
                 .isEqualTo(Instant.parse("2025-11-20T00:00:00Z"));
         assertThat(instant("1763596800")).isEqualTo(Instant.parse("2025-11-20T00:00:00Z"));
+        assertThat(instant("1763596800.")).isEqualTo(Instant.parse("2025-11-20T00:00:00Z"));
+        assertThat(instant(".5")).isEqualTo(Instant.parse("1970-01-01T00:00:00.5Z"));
         assertThat(RecordedAtParser.parse(F.numberNode(-1), NOW).toInstant()).isEqualTo(Instant.parse("1969-12-31T23:59:59Z"));
     }
 
@@ -85,10 +87,17 @@ class RecordedAtParserTest {
         "2026-11-19T09:00:00", "2026-11-19", "2026-11-19T09+09:00", "2026-11-19T09:00:00+09",
         "2026-11-19T24:00:00Z", "2026-02-30T09:00:00Z", "2026-11-19T09:00:60Z", "2026-11-19T09:00:00+24:00",
         "2026-11-19T09:00:00+09:60", "20261119T090000Z", " 2026-11-19T09:00:00Z", "", "not-a-date",
-        "0000-01-01T00:00:00Z",
+        "0000-01-01T00:00:00Z", "0000-12-31T20:00:00-09:00", "0001-01-01T00:00:00+09:00", ".", "1.2.3",
     })
     void rejected_strings(String s) {
         assertThatThrownBy(() -> parse(s)).isInstanceOf(RequestValidationError.class);
+    }
+
+    @Test
+    void non_finite_numbers_are_rejected_not_500() {
+        assertThatThrownBy(() -> RecordedAtParser.parse(JSON.readTree("1e400"), NOW)).isInstanceOf(RequestValidationError.class);
+        assertThatThrownBy(() -> RecordedAtParser.parse(JSON.readTree("-1e400"), NOW)).isInstanceOf(RequestValidationError.class);
+        assertThatThrownBy(() -> RecordedAtParser.parse(F.numberNode(Double.NaN), NOW)).isInstanceOf(RequestValidationError.class);
     }
 
     @Test

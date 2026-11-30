@@ -35,7 +35,7 @@ public final class RecordedAtParser {
     private static final Pattern ISO = Pattern.compile(
             "^(\\d{4})-(\\d{2})-(\\d{2})[Tt ](\\d{2}):(\\d{2})(?::(\\d{2})(?:[.,](\\d+))?)?"
                     + "([Zz]|[+-]\\d{2}:?\\d{2})?$");
-    private static final Pattern EPOCH = Pattern.compile("^[+-]?\\d+(\\.\\d+)?$");
+    private static final Pattern EPOCH = Pattern.compile("^[+-]?(\\d+\\.?\\d*|\\.\\d+)$"); // "1763596800." · ".5" 도 받는다 (Python)
     /** speedate: 이보다 크면 초가 아니라 밀리초로 본다. */
     private static final BigDecimal MS_THRESHOLD = new BigDecimal("2e10");
 
@@ -47,14 +47,19 @@ public final class RecordedAtParser {
         }
         OffsetDateTime t;
         if (node.isNumber()) {
+            if (PydanticInt.isNonFinite(node)) { // 1e400 → Infinity. decimalValue() 가 던져 500 이 되지 않게
+                throw new RequestValidationError("recordedAt", "finite");
+            }
             t = fromEpoch(node.decimalValue());
         } else if (node.isString()) {
             t = fromString(node.asString());
         } else {
             throw new RequestValidationError("recordedAt", "type");
         }
-        if (t.getYear() < 1) { // Python datetime 은 1년부터다
-            throw new RequestValidationError("recordedAt", "format");
+        // UTC 로 1년 이전(예: 0001-01-01T00:00+09:00)은 저장 · KST 변환이 깨진다. Python 은 여기서 500 이 나는데
+        // (astimezone OverflowError) 처리되지 않은 오류를 따라 하지 않고 422 로 막는다 — 의도된 차이 (보고서 참고).
+        if (t.getYear() < 1) {
+            throw new RequestValidationError("recordedAt", "range");
         }
         if (t.isAfter(OffsetDateTime.now(clock).plus(FUTURE_TOLERANCE))) {
             throw new RequestValidationError("recordedAt", "future");
@@ -74,6 +79,9 @@ public final class RecordedAtParser {
             throw new RequestValidationError("recordedAt", "timezone");
         }
         try {
+            if (num(m, 1) < 1) { // Python datetime 은 1년부터 — 쓴 연도로 본다 (UTC 로 바꾼 연도가 아니라)
+                throw new RequestValidationError("recordedAt", "format");
+            }
             LocalDate date = LocalDate.of(num(m, 1), num(m, 2), num(m, 3));
             int nanos = 0;
             if (m.group(7) != null) {

@@ -1,5 +1,7 @@
 package com.dundunjigi.be.contract;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
@@ -115,6 +117,18 @@ class UserStatesContractTest extends ContractTest {
         "{\"weightKg\":70,\"recordedAt\":\"2026-11-20T09:00:00.9999999+09:00\"}",
         "{\"weightKg\":70,\"appetiteLevel\":\"3.\"}", "{\"weightKg\":70,\"appetiteLevel\":\"+3\"}",
         "{\"weightKg\":70,\"appetiteLevel\":false}", "{\"weightKg\":70,\"appetiteLevel\":5.000}",
+        // fix round 1 — 무한대(1e400 은 double 로 Infinity), 열거형 문자열 엄격, 에포크 문자열, 쓴 연도 0
+        "{\"weightKg\":70,\"recordedAt\":1e400}", "{\"weightKg\":70,\"recordedAt\":-1e400}",
+        "{\"weightKg\":70,\"appetiteLevel\":1e400}", "{\"weightKg\":70,\"appetiteLevel\":-1e400}",
+        "{\"weightKg\":1e400}", "{\"weightKg\":-1e400}",
+        "{\"weightKg\":70,\"giSymptoms\":[{\"code\":\"1\",\"severity\":\"MILD\"}]}",
+        "{\"weightKg\":70,\"giSymptoms\":[{\"code\":\" NAUSEA\",\"severity\":\"MILD\"}]}",
+        "{\"weightKg\":70,\"giSymptoms\":[{\"code\":\"NAUSEA \",\"severity\":\"MILD\"}]}",
+        "{\"weightKg\":70,\"giSymptoms\":[{\"code\":\"NAUSEA\",\"severity\":\" MILD\"}]}",
+        "{\"weightKg\":70,\"giSymptoms\":[{\"code\":\"NAUSEA\",\"severity\":\"0\"}]}",
+        "{\"weightKg\":70,\"giSymptoms\":[{\"code\":\"NAUSEA\",\"severity\":0}]}",
+        "{\"weightKg\":70,\"recordedAt\":\"1763596800.\"}", "{\"weightKg\":70,\"recordedAt\":\".5\"}",
+        "{\"weightKg\":70,\"recordedAt\":\"0000-12-31T20:00:00-09:00\"}",
         // giSymptoms · note · weightKg 모양
         "{\"weightKg\":70,\"giSymptoms\":{}}", "{\"weightKg\":70,\"giSymptoms\":[null]}",
         "{\"weightKg\":70,\"giSymptoms\":[\"NAUSEA\"]}", "{\"weightKg\":70,\"giSymptoms\":\"NAUSEA\"}",
@@ -126,6 +140,17 @@ class UserStatesContractTest extends ContractTest {
         "{\"weightKg\":499.996}", "{}", "[]", "null", "{",
     })
     void more_edge_bodies(String body) { post(user(), body); }
+
+    /**
+     * 의도된 차이: UTC 로 0년이 되는 시각. Python 은 처리되지 않은 오류(500)라 따라 하지 않고 Java 는 422 로 막는다.
+     * Python 이 고쳐지면(422) 이 테스트를 both(...) 비교로 바꾼다.
+     */
+    @Test void year_zero_in_utc_python_500_java_422() {
+        Vars v = user();
+        String body = "{\"weightKg\":70,\"recordedAt\":\"0001-01-01T00:00:00+09:00\"}";
+        assertThat(python("POST", "/api/v1/user-states", as("user"), body, v).status()).isEqualTo(500);
+        assertThat(java("POST", "/api/v1/user-states", as("user"), body, v).status()).isEqualTo(422);
+    }
 
     @Test void future_within_one_minute_is_accepted() {
         String t = OffsetDateTime.now(ZoneOffset.UTC).plusSeconds(30).toString();
