@@ -64,6 +64,17 @@ for path in (["/health"], ["/web/*"]):
     assert dial(rs[find(rs, path=path)]) == PYU, "%s 는 Python 으로 가야 한다" % path
 assert rs[-1]["handle"][0] == {"handler": "static_response", "status_code": 403}, "마지막이 403 이 아니다"
 assert "-java-" not in json.dumps(sites["localhost"]), "운영 사이트가 Java upstream 으로 간다"
+
+# gate 와 gate_split 의 공통 규칙이 같은지 — 스테이징에서 Java route 둘을 빼고 호스트 · 키 · upstream 이름을
+# 맞추면 운영(gate) 사이트와 글자 하나까지 같아야 한다. 한쪽만 고치면 여기서 걸린다.
+for k in ("header", "remote_ip"):
+    del rs[find(rs, path=ROUTES, **{k: None})]
+def norm(site, host, key, up):
+    return (json.dumps(site, sort_keys=True).replace(host, "HOST").replace('"%s"' % key, '"KEY"')
+            .replace(up, "UP"))
+gate = norm(sites["localhost"], "localhost", "k", "glp1-prod-api-blue:8000")
+split = norm(sites["staging.localhost"], "staging.localhost", "s", PYU)
+assert gate == split, "gate 와 gate_split 의 공통 규칙이 다르다 — 두 블록을 같이 고친다"
 PYEOF
 "$PY" -I -c "$CHECK" $ROUTES <"$TMP/out.json"
-echo "ok: gate · gate_split 모두 파싱, Java 경로 $ROUTES"
+echo "ok: gate · gate_split 모두 파싱 · 공통 규칙 같음, Java 경로 $ROUTES"

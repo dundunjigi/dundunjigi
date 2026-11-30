@@ -11,6 +11,7 @@
 # 데모 키({args[1]})만 다르다.
 # upstream 은 서비스 이름(api)이 아니라 컨테이너 이름이다 — 서비스 이름으로 찾으면 blue·green
 # 중 아무 쪽이나 걸릴 수 있다.
+# gate 를 고치면 gate_split 도 같이 고친다 — 두 블록의 공통 규칙(encode · request_body · /internal · /health · /web · 키 · IP · 403)은 같아야 한다.
 (gate) {
 	encode gzip
 
@@ -53,6 +54,7 @@
 # 인자: {args[0]} 데모 키 · {args[1]} Python upstream · {args[2]} Java upstream · {args[3:]} Java 경로.
 # upstream 파일 한 줄을 bg-deploy.sh 가 쓴다 — 경로는 배포하는 checkout 의 caddy/java-routes 에서.
 # /health · /web 은 Python 이 계속 받는다 (배포 확인 · 평가용 웹).
+# gate_split 을 고치면 gate 도 같이 고친다 — 공통 규칙은 위 gate 와 같아야 한다 (check-caddy.sh 가 비교한다).
 (gate_split) {
 	encode gzip
 	request_body {
