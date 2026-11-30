@@ -8,6 +8,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import ch.qos.logback.classic.Logger;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Min;
+import java.util.List;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import com.dundunjigi.be.core.error.ApiError;
@@ -22,12 +25,16 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 class GlobalExceptionHandlerTest {
 
     record Payload(int value) {}
+
+    record Bounded(@Min(30) int weightKg) {}
 
     @RestController
     static class Probe {
@@ -48,6 +55,15 @@ class GlobalExceptionHandlerTest {
 
         @PostMapping("/strict")
         void strict(@RequestBody Payload payload) {}
+
+        @PostMapping("/bounded")
+        void bounded(@Valid @RequestBody Bounded payload) {}
+
+        @GetMapping("/needs-param")
+        void needsParam(@RequestParam int count) {}
+
+        @GetMapping("/needs-header")
+        void needsHeader(@RequestHeader("X-Trace") String trace) {}
 
         @GetMapping("/http-error")
         void httpError() {
@@ -175,5 +191,51 @@ class GlobalExceptionHandlerTest {
                         {"success":false,"data":null,
                          "error":{"code":"INTERNAL_ERROR","message":"서버 오류가 발생했습니다."}}
                         """, JsonCompareMode.STRICT));
+    }
+
+    // ── 검증 실패 로그: 필드 이름과 오류 종류만, 값은 남기지 않는다 ──
+
+    @Test
+    void invalid_body_logs_field_and_constraint_only() throws Exception {
+        assertValidationLogged(post("/bounded").contentType(MediaType.APPLICATION_JSON).content("{\"weightKg\":12}"),
+                "[weightKg:Min]", "12");
+    }
+
+    @Test
+    void missing_param_logs_param_name() throws Exception {
+        assertValidationLogged(get("/needs-param"), "[count:missing]", null);
+    }
+
+    @Test
+    void param_type_mismatch_logs_name_not_value() throws Exception {
+        assertValidationLogged(get("/needs-param").param("count", "secret-81kg"), "[count:type]", "secret-81kg");
+    }
+
+    @Test
+    void missing_header_logs_header_name() throws Exception {
+        assertValidationLogged(get("/needs-header"), "[X-Trace:missing]", null);
+    }
+
+    private void assertValidationLogged(
+            org.springframework.test.web.servlet.RequestBuilder request, String fields, String forbidden) throws Exception {
+        Logger logger = (Logger) LoggerFactory.getLogger(GlobalExceptionHandler.class);
+        ListAppender<ILoggingEvent> appender = new ListAppender<>();
+        appender.start();
+        logger.addAppender(appender);
+        try {
+            mvc.perform(request)
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(content().json("""
+                            {"success":false,"data":null,
+                             "error":{"code":"VALIDATION_ERROR","message":"요청 형식이 올바르지 않습니다."}}
+                            """, JsonCompareMode.STRICT));
+        } finally {
+            logger.detachAppender(appender);
+        }
+        List<String> logged = appender.list.stream().map(ILoggingEvent::getFormattedMessage).toList();
+        org.assertj.core.api.Assertions.assertThat(logged).singleElement().asString().endsWith("fields=" + fields);
+        if (forbidden != null) {
+            org.assertj.core.api.Assertions.assertThat(logged.get(0)).doesNotContain(forbidden);
+        }
     }
 }
