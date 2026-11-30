@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: backend-java
+  # backend/.env 와 같은 KEY=VALUE 형식. 없으면 무시한다. 운영은 compose 가 환경변수로 준다.
+  config:
+    import: optional:file:.env[.properties]
+
+server:
+  # Python api 와 같은 컨테이너 포트. 호스트에서 둘을 함께 띄우면 SERVER_PORT 로 바꾼다.
+  port: 8000
