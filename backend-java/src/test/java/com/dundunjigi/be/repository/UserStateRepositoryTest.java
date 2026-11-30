@@ -2,6 +2,9 @@ package com.dundunjigi.be.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.dundunjigi.be.domain.user.GiSeverity;
+import com.dundunjigi.be.domain.user.GiSymptom;
+import com.dundunjigi.be.domain.user.GiSymptomCode;
 import com.dundunjigi.be.domain.user.User;
 import com.dundunjigi.be.domain.user.UserState;
 import com.dundunjigi.be.support.IntegrationTest;
@@ -93,5 +96,21 @@ class UserStateRepositoryTest extends IntegrationTest {
         UUID u = user();
         Optional<UserState> latest = inTx(() -> states.latest(u));
         assertThat(latest).isEmpty();
+    }
+
+    /**
+     * 두 BE 가 같은 행을 쓰는 동안 Python 이 gi_symptoms 원소에 키를 더해도 Java 가 그 행을 읽어야 한다.
+     * Hibernate 는 Spring 의 JsonMapper 가 아니라 자기 Jackson3JsonFormatMapper 를 쓰고, 그 기본값은 모르는 키를
+     * 거부했다(UnrecognizedPropertyException → 조회 500). JpaJsonConfig 가 모르는 키를 버리는 매퍼로 고정한다.
+     * 대소문자가 다른 값("mild")은 넣지 않는다 — Python 은 enum 값(대문자)만 쓴다.
+     */
+    @Test
+    void reads_gi_symptoms_with_keys_it_does_not_know() {
+        UUID u = user();
+        state(u, "80", "2026-11-01T00:00:00Z");
+        jdbc.update("update user_states set gi_symptoms = ?::jsonb where user_id = ?",
+                "[{\"code\":\"NAUSEA\",\"severity\":\"MILD\",\"extra\":1}]", u);
+        Optional<List<GiSymptom>> symptoms = inTx(() -> states.latest(u).map(UserState::getGiSymptoms));
+        assertThat(symptoms).contains(List.of(new GiSymptom(GiSymptomCode.NAUSEA, GiSeverity.MILD)));
     }
 }
