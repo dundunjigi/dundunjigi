@@ -8,3 +8,8 @@ spring:
 server:
   # Python api 와 같은 컨테이너 포트. 호스트에서 둘을 함께 띄우면 SERVER_PORT 로 바꾼다.
   port: 8000
+
+app:
+  env: ${APP_ENV:local}
+  version: ${APP_VERSION:}
+  git-sha: ${GIT_SHA:}
