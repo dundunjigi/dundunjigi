@@ -1,0 +1,60 @@
+package com.dundunjigi.be.arch;
+
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.tngtech.archunit.core.domain.JavaClasses;
+import com.tngtech.archunit.core.importer.ClassFileImporter;
+import com.tngtech.archunit.core.importer.ImportOption;
+import org.junit.jupiter.api.Test;
+
+class LayerRulesTest {
+
+    private static final String PROD = "com.dundunjigi.be";
+    private static final String FIXTURE = "com.dundunjigi.be.archfixture";
+
+    private static final JavaClasses PRODUCTION = new ClassFileImporter()
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .importPackages(PROD);
+
+    private static final JavaClasses VIOLATIONS = new ClassFileImporter().importPackages(FIXTURE);
+
+    // ── 규칙이 위반을 실제로 잡는가 ──────────────────────────────
+
+    @Test
+    void catches_service_to_service_dependency() {
+        assertThatThrownBy(() -> LayerRules.servicesDoNotDependOnEachOther(FIXTURE).check(VIOLATIONS))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("AService");
+    }
+
+    @Test
+    void catches_repository_used_outside_service() {
+        assertThatThrownBy(() -> LayerRules.repositoriesOnlyUsedByServices(FIXTURE).check(VIOLATIONS))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("LeakyController");
+    }
+
+    @Test
+    void catches_transactional_outside_service() {
+        assertThatThrownBy(() -> LayerRules.transactionalOnlyInServices(FIXTURE).check(VIOLATIONS))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("TxController");
+    }
+
+    // ── 운영 코드는 지킨다 ───────────────────────────────────────
+
+    @Test
+    void production_services_do_not_depend_on_each_other() {
+        LayerRules.servicesDoNotDependOnEachOther(PROD).check(PRODUCTION);
+    }
+
+    @Test
+    void production_repositories_are_only_used_by_services() {
+        LayerRules.repositoriesOnlyUsedByServices(PROD).check(PRODUCTION);
+    }
+
+    @Test
+    void production_transactions_are_only_in_services() {
+        LayerRules.transactionalOnlyInServices(PROD).check(PRODUCTION);
+    }
+}
