@@ -3,8 +3,13 @@ package com.dundunjigi.be.core.auth;
 import com.dundunjigi.be.core.config.AppProperties;
 import com.dundunjigi.be.core.error.ApiError;
 import com.dundunjigi.be.core.error.ErrorCode;
+import com.dundunjigi.be.core.error.RequestValidationError;
+import com.dundunjigi.be.core.web.JsonBodyFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.Arrays;
 import java.util.UUID;
 import org.springframework.core.MethodParameter;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.support.WebDataBinderFactory;
 import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
@@ -33,6 +38,12 @@ public class CurrentUserIdResolver implements HandlerMethodArgumentResolver {
             ModelAndViewContainer mavContainer,
             NativeWebRequest webRequest,
             WebDataBinderFactory binderFactory) {
+        // FastAPI 는 JSON 문법 오류(422)를 헤더(401)보다 먼저 본다. 값 검증은 헤더 다음이라 여기서 보지 않는다
+        // (UsersContractTest.patch_broken_json_without_header · patch_invalid_value_with_bad_header).
+        HttpServletRequest request = webRequest.getNativeRequest(HttpServletRequest.class);
+        if (request != null && hasRequestBody(parameter) && JsonBodyFilter.hasSyntaxError(request)) {
+            throw new RequestValidationError("body", "json_invalid");
+        }
         if (app.isProduction()) {
             // 타인의 UUID 로 민감 건강정보를 읽고 쓸 수 있다. 조용히 동작하느니 명확히 죽는다 → 500.
             throw new IllegalStateException(
@@ -48,5 +59,11 @@ public class CurrentUserIdResolver implements HandlerMethodArgumentResolver {
         } catch (IllegalArgumentException e) {
             throw new ApiError(ErrorCode.UNAUTHORIZED, "X-User-Id 형식이 올바르지 않습니다.", 401);
         }
+    }
+
+    /** FastAPI 는 본문 파라미터가 있는 엔드포인트에서만 본문을 읽는다. */
+    private static boolean hasRequestBody(MethodParameter parameter) {
+        return Arrays.stream(parameter.getExecutable().getParameters())
+                .anyMatch(p -> p.isAnnotationPresent(RequestBody.class));
     }
 }
