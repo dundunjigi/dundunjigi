@@ -4,6 +4,17 @@ spring:
   # backend/.env 와 같은 KEY=VALUE 형식. 없으면 무시한다. 운영은 compose 가 환경변수로 준다.
   config:
     import: optional:file:.env[.properties]
+  jpa:
+    # 컨트롤러에서 lazy loading 이 일어나지 않게 한다. 서비스 경계 밖으로는 DTO 만 나간다.
+    open-in-view: false
+    show-sql: ${DB_ECHO:false}
+    hibernate:
+      # 스키마는 Alembic(backend/) 소유. Java 는 어긋나면 기동하지 않을 뿐 DDL 을 만들지 않는다.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
 
 server:
   # Python api 와 같은 컨테이너 포트. 호스트에서 둘을 함께 띄우면 SERVER_PORT 로 바꾼다.
@@ -13,3 +24,10 @@ app:
   env: ${APP_ENV:local}
   version: ${APP_VERSION:}
   git-sha: ${GIT_SHA:}
+
+db:
+  url: ${DB_URL:}
+  user: ${DB_USER:}
+  password: ${DB_PASSWORD:}
+  pool-size: ${DB_POOL_SIZE:5}
+  max-overflow: ${DB_MAX_OVERFLOW:10}
