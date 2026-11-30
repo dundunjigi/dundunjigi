@@ -4,7 +4,7 @@ Python `backend/` 를 Java + Spring Boot 로 옮기는 중이다. 설계와 전�
 전환이 끝날 때까지 두 BE 가 **같은 DB** 를 쓰고, 엔드포인트 묶음별로 Caddy 경로를 넘긴다.
 
 - 스택: Java 21 · Spring Boot · Spring Data JPA · PostgreSQL
-- 지금 상태: **M0 (기반)** — 트래픽을 받지 않는다. `/health` · `/health/ready` 만 있다.
+- 지금 상태: **M1 (채점기)** — 트래픽을 받지 않는다. `/health` · `/health/ready` 와 Q/Q/S 채점기(라이브러리)만 있다.
 
 ## 이 파트가 지켜야 하는 절대 규칙
 
@@ -32,6 +32,14 @@ cp .env.example .env
 
 첫 `./gradlew test` 는 Alembic 이미지(`backend/requirements.txt` 로 인라인 빌드)를 만드느라 수 분 걸린다. Windows 에서 Testcontainers 가
 포트 매핑 오류로 죽으면 `$env:TESTCONTAINERS_RYUK_DISABLED = "true"` 를 준다.
+
+## Q/Q/S 채점기
+
+`domain/scoring/` — Python `backend/app/services/evaluation/` 의 `rule_engine.py` · `stage_profile.py` · 반올림 헬퍼를 옮긴 순수 함수다
+(규칙 문서 `docs/be-qqs-scoring-rule.md`). 평가 서비스와 워커가 같이 쓰므로 `service` 가 아니라 `domain` 에 둔다.
+
+- **수치는 Python `Decimal` 기본 컨텍스트와 같다** — 연산마다 `RuleEngine.MC`(28자리 · HALF_EVEN). `BigDecimal` 연산에 MathContext 를 빼먹으면 경계에서 1점이 갈린다.
+- `PythonParityTest` 가 테스트 이미지에서 **Python 정본을 직접 돌려** 수천 개 사례를 대조한다. 공존 기간에 규칙을 바꾸면 Python · Java 를 같은 PR 에서 바꾼다 — 한쪽만 바꾸면 이 테스트가 깨진다.
 
 ## 엔티티 매핑 규칙
 
