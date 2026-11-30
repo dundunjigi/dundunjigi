@@ -6,6 +6,9 @@ import com.dundunjigi.be.domain.GoalStatus;
 import com.dundunjigi.be.support.IntegrationTest;
 import jakarta.persistence.EntityManager;
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
@@ -47,6 +50,31 @@ class UserMappingTest extends IntegrationTest {
                 .getSingleResult();
         assertThat(stored).isEqualTo("ACTIVE");
         assertThat(em.find(UserGoal.class, goal.getId()).getStatus()).isEqualTo(GoalStatus.ACTIVE);
+    }
+
+    @Test
+    void user_state_round_trips_jsonb_symptoms_and_db_rounding() {
+        User u = new User("매핑", new BigDecimal("650"));
+        em.persist(u);
+        UserState st = new UserState(u.getId(), new BigDecimal("78.456"), OffsetDateTime.parse("2026-11-30T00:00:00Z"),
+                3, List.of(new GiSymptom(GiSymptomCode.NAUSEA, GiSeverity.MILD)), "메모");
+        em.persist(st);
+        em.flush();
+        em.refresh(st);
+        assertThat(st.getWeightKg()).isEqualByComparingTo("78.46"); // Numeric(5,2) 반올림
+        UUID stateId = st.getId();
+        em.clear();
+
+        UserState read = em.find(UserState.class, stateId);
+        assertThat(read.getGiSymptoms()).containsExactly(new GiSymptom(GiSymptomCode.NAUSEA, GiSeverity.MILD));
+        assertThat(read.getCreatedAt()).isNotNull();
+    }
+
+    @Test
+    void medication_record_maps_under_validate() {
+        // 부팅이 validate 를 통과하면 매핑이 맞다. 쿼리 한 번으로 컬럼 이름도 확인한다.
+        assertThat(em.createQuery("select count(m) from MedicationRecord m", Long.class).getSingleResult())
+                .isNotNull();
     }
 
     @Test
