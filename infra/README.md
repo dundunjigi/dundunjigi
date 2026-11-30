@@ -423,6 +423,50 @@ docker compose -p glp1-staging stop                  # 데모 당일 등 잠시 
 | glp1-staging-ai | 35.6MiB / 256MiB |
 | glp1-staging-db | 44.5MiB / 384MiB |
 
+### Java BE 공존
+
+Python → Java 전환 기간(`backend-java/`)에는 두 BE 가 **같은 DB** 를 쓰고, 엔드포인트 묶음별로 Caddy 가 경로를 나눠 보낸다.
+
+- **Java 는 스테이징에만 있다.** `docker-compose.staging.yml` 의 `api-java-blue` · `api-java-green` 이 Java 쌍이고, 운영 compose 에는 없다(메모리 측정 뒤 올린다).
+- **Python 과 Java 는 같은 색으로 움직인다.** `bg-deploy.sh` 가 `api-<색>` 과 `api-java-<색>` 을 함께 빌드 · 기동 · 전환 · 정지하고, `bg-switch.sh` 도 함께 되돌린다.
+  롤백 대상 태그의 Java 이미지가 없으면 Python 만 되돌리고 Java 경로도 Python 이 받는다.
+- **`caddy/java-routes` 가 Java 로 보낼 경로 목록이다.** 한 줄에 하나, **정확한 경로만** 적는다. `/*` 같은 와일드카드를 쓰지 않는 이유: Python 은 끝에 `/` 가 붙은 경로를
+  307 로 돌려보내는데 Java 는 이를 옮기지 않아 404 이다. 정확 매칭이면 그런 변형은 계속 Python 으로 간다. `/health` · `/web` 은 항상 Python 이 받는다.
+- 각 환경의 배포는 **자기 checkout 의 `caddy/java-routes`** 를 읽는다(스테이징 = develop, 운영 = main). 그래서 스테이징에서 먼저 보고 main 릴리스로 운영에 넘긴다.
+- Caddy 는 `(gate_split)` 로 `gate` 와 같은 접근 규칙(데모 키 · 팀원 IP)을 적용한 뒤, 경로가 목록에 있으면 Java upstream 으로 보낸다. upstream 파일 한 줄을 `bg-deploy.sh` 가 쓴다:
+
+  ```bash
+  cat /opt/glp1-bg/upstreams/staging.caddy
+  # import gate_split {args[0]} glp1-staging-api-green:8000 glp1-staging-api-java-green:8000 /api/v1/users/profile /api/v1/users/me ...
+  ```
+
+**경로 옮기기** — `caddy/java-routes` 에 한 줄을 더하고 develop 에 머지한 뒤 스테이징을 배포한다(`deploy-staging.sh`). 새 색이 healthy 가 된 다음에야 Caddy 가 바뀐다.
+
+**되돌리기** — 그 줄을 지우고 다시 배포한다. 급하면 `bg-switch.sh staging` 으로 직전 색(옛 이미지)으로 돌아간다. 이때 경로 목록은 checkout 의 현재 `java-routes` 를 다시 읽으므로, 목록 자체를 바꾸는 것은 파일을 고쳐 배포해야 한다.
+목록을 비우면 `bg-deploy.sh` 는 `gate_split` 대신 기존 `gate` 줄을 쓴다 — 분기 없이 전부 Python 이다.
+
+**새 Caddyfile 은 운영 릴리스 뒤에 효력이 있다.** Caddy 는 운영 checkout 의 `caddy/Caddyfile` 을 마운트하고 스테이징 사이트도 이 Caddy 가 맡는다.
+`(gate_split)` 이 main 에 들어가 운영 checkout 에 반영되기 전에는 `caddy_has_split` 가 이를 알아보고 배포가 `gate` 한 줄만 쓴다 — 스테이징에서 Java 로 가는 경로가 아직 없다는 뜻이다.
+`develop` → `main` 릴리스 PR 로 Caddyfile 이 올라간 **운영 배포 뒤**, 스테이징을 한 번 더 배포해야 분기가 켜진다.
+
+> **공유 Caddy 의 결합 위험.** 스테이징의 `/opt/glp1-bg/upstreams/staging.caddy` 에 `import gate_split` 가 한 번 들어가면, 운영을 `(gate_split)` 이 **없는** 버전의 Caddyfile 로
+> 배포(롤백 · 옛 태그 재배포)할 때 Caddy 설정을 읽지 못해 **`caddy reload` 가 전부 실패**한다. 운영 배포도 그 reload 를 쓰므로 운영 배포가 막힌다.
+> 복구: 스테이징을 `caddy/java-routes` 를 비운 상태로 다시 배포하거나(그러면 `gate` 한 줄로 바뀐다), 서버에서 `staging.caddy` 를 평범한 줄로 직접 고쳐 쓴 뒤 reload 한다.
+>
+> ```bash
+> printf 'import gate glp1-staging-api-<지금 색>:8000 {args[0]}\n' > /opt/glp1-bg/upstreams/staging.caddy
+> docker exec glp1-prod-caddy caddy reload --config /etc/caddy/Caddyfile
+> ```
+>
+> 운영을 옛 버전으로 내리기 **전에** 하면 가장 안전하다. 내린 뒤라도 같은 순서로 풀린다. 이후 운영이 다시 새 Caddyfile 로 올라가면 스테이징을 재배포해 분기를 되살린다.
+
+로컬 검증(배포에는 쓰지 않는다):
+
+| 스크립트 | 확인하는 것 |
+|---|---|
+| `bash infra/check-caddy.sh` | Docker 로 `caddy adapt` 를 돌려 `gate` · `gate_split` 두 형식을 파싱하고, 경로가 Java · 나머지가 Python 으로 가며 순서(`/internal` → `/health` · `/web` → 키 · IP)가 맞는지 구조로 확인 |
+| `bash infra/test-bg-lib.sh` | `bg-lib.sh` 의 문자열 처리(`java-routes` 읽기 · upstream 줄 쓰기 · 분기 / 단일 선택). docker 를 부르지 않는다 |
+
 ### 로컬에서 운영 구성 확인
 
 `DOMAIN=localhost` 로 띄우면 Caddy 가 내부 인증서를 쓴다. 개발 환경과 함께 떠 있어도 된다 —
