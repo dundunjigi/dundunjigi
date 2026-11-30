@@ -35,10 +35,6 @@ import tools.jackson.databind.node.StringNode;
         properties = {"app.version=", "app.git-sha="})
 public abstract class ContractTest {
 
-    private static final HttpClient HTTP = HttpClient.newBuilder()
-            .version(HttpClient.Version.HTTP_1_1) // h2c 업그레이드 시도 없이 두 서버를 같은 조건으로 부른다
-            .connectTimeout(Duration.ofSeconds(10))
-            .build();
     private static final Duration REQUEST_TIMEOUT = Duration.ofSeconds(30);
     protected static final JsonMapper JSON = JsonMapper.builder().build();
 
@@ -112,8 +108,14 @@ public abstract class ContractTest {
         headers.forEach((name, value) -> h.put(name, sub(value, vars)));
         h.forEach(request::header);
         HttpResponse<String> response;
-        try {
-            response = HTTP.send(request.build(), HttpResponse.BodyHandlers.ofString());
+        // 요청마다 새 클라이언트(= 새 연결)를 쓴다. Python 이 500 을 내면 uvicorn 이 그 연결을 닫는데,
+        // 연결을 풀에 두고 재사용하면 다음 POST 가 닫힌 소켓에 나가 "header parser received no bytes" 로 깨진다
+        // (JDK 는 POST 를 재시도하지 않는다). h2c 업그레이드 시도 없이 두 서버를 같은 조건으로 부르려고 HTTP/1.1 로 고정한다.
+        try (HttpClient http = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
+                .connectTimeout(Duration.ofSeconds(10))
+                .build()) {
+            response = http.send(request.build(), HttpResponse.BodyHandlers.ofString());
         } catch (IOException e) {
             throw new IllegalStateException(method + " " + base + path + " 요청 실패", e);
         } catch (InterruptedException e) {
