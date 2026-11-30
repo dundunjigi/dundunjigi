@@ -242,4 +242,17 @@ class UsersContractTest extends ContractTest {
     void get_profile_path_is_405() {
         both("GET", "/api/v1/users/profile", Map.of(), null);
     }
+
+    // Caddy 의 path 매처는 대소문자를 가리지 않고 메서드도 보지 않는다 — 아래 요청도 공존 기간에 Java 로 간다.
+    @Test
+    void options_goes_through_the_same_rules() {
+        both("OPTIONS", "/api/v1/users/me", Map.of(), null);
+        both("OPTIONS", "/api/v1/users/profile", Map.of(), null);
+    }
+
+    @Test
+    void upper_case_path() {
+        Vars v = created();
+        both("GET", "/API/V1/USERS/ME", as("user"), null, v);
+    }
 }

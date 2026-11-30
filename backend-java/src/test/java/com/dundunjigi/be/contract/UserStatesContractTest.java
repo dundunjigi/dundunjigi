@@ -253,4 +253,10 @@ class UserStatesContractTest extends ContractTest {
         both("GET", "/api/v1/user-states", Map.of(), null);
         both("POST", "/api/v1/user-states/latest", Map.of(), null);
     }
+
+    // Caddy 의 path 매처는 메서드를 보지 않는다 — OPTIONS 도 공존 기간에 Java 로 간다.
+    @Test void options_goes_through_the_same_rules() {
+        both("OPTIONS", "/api/v1/user-states", Map.of(), null);
+        both("OPTIONS", "/api/v1/user-states/latest", Map.of(), null);
+    }
 }
