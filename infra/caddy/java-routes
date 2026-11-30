@@ -1,8 +1,10 @@
-# Caddy 가 Java BE 로 보내는 경로 (스테이징 · 운영 각자 배포하는 checkout 의 이 파일을 쓴다).
+# Caddy 가 Java BE 로 보내는 경로. 환경마다 배포하는 checkout 의 이 파일을 읽는다 (스테이징 = develop, 운영 = main).
 # 한 줄에 하나, 정확한 경로만 적는다 — `/*` 와일드카드를 쓰지 않는다.
 # Python(FastAPI)은 끝에 `/` 가 붙은 경로(/api/v1/users/me/)를 307 로 돌려보내는데 Java 는 404 이다.
 # 정확 매칭이면 그런 변형은 계속 Python 으로 간다.
-# 되돌리려면 지우고 다시 배포한다. 비우면 분기하지 않는다.
+# 되돌리기: 해당 줄을 지우고 다시 배포한다 (급하면 bg-switch.sh).
+# 목록을 비우면 Java 매처가 `path: null`(아무것도 안 맞음)이 되고, bg-deploy.sh 는 목록이 비었을 때
+# gate_split 대신 기존 `gate` 줄을 쓴다(Task 11). 그래서 "비우면 분기하지 않는다" 가 성립한다.
 # M2a — users · user-states
 /api/v1/users/profile
 /api/v1/users/me

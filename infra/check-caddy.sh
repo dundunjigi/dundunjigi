@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-ROUTES=$(grep -vE '^\s*(#|$)' caddy/java-routes | tr '\n' ' ')
+ROUTES=$(grep -vE '^[[:space:]]*(#|$)' caddy/java-routes | tr '\n' ' ')
 mkdir -p "$TMP/up"
 printf 'import gate glp1-prod-api-blue:8000 {args[0]}\n' >"$TMP/up/prod.caddy"
 printf 'import gate_split {args[0]} glp1-staging-api-blue:8000 glp1-staging-api-java-blue:8000 %s\n' "$ROUTES" >"$TMP/up/staging.caddy"
@@ -21,11 +21,49 @@ docker run --rm \
   -v "$CONF:/etc/caddy:ro" -v "$UP:/etc/caddy-upstreams:ro" \
   caddy:2.11.7-alpine caddy adapt --config /etc/caddy/Caddyfile >"$TMP/out.json"
 
-# Java 경로가 실제로 Java upstream 으로 가는지, 나머지는 Python 에 남는지 adapt 결과에서 확인
-grep -q 'glp1-staging-api-java-blue:8000' "$TMP/out.json"
-for r in $ROUTES; do grep -q "\"$r\"" "$TMP/out.json"; done
-grep -q 'glp1-prod-api-blue:8000' "$TMP/out.json"
-grep -q '"/health"' "$TMP/out.json"
-grep -q '"/web/\*"' "$TMP/out.json"
-grep -q '"status_code": *403' "$TMP/out.json"
+# adapt 결과에서 분기를 구조로 확인한다 — 문자열이 어딘가에 있다고 통과시키면 경로가 Python 으로 가거나
+# 순서가 뒤집혀도 놓친다. JSON 은 stdin 으로 읽는다.
+PY=$(command -v python3 || command -v python)
+read -r -d '' CHECK <<'PYEOF' || true
+import json, sys
+PYU, JAVA, ROUTES = "glp1-staging-api-blue:8000", "glp1-staging-api-java-blue:8000", sys.argv[1:]
+sites = {}
+for r in json.load(sys.stdin)["apps"]["http"]["servers"].popitem()[1]["routes"]:
+    sites[r["match"][0]["host"][0]] = r
+
+def inner(site):  # /health 가 있는 가장 안쪽 route 목록
+    def walk(rs):
+        for r in rs:
+            for h in r.get("handle", []):
+                if h["handler"] == "subroute":
+                    if any(m.get("path") == ["/health"] for x in h["routes"] for m in x.get("match", [])):
+                        return h["routes"]
+                    found = walk(h["routes"])
+                    if found:
+                        return found
+    return walk(site["handle"][0]["routes"])
+
+def dial(r):
+    h = r["handle"][0]
+    return h["upstreams"][0]["dial"] if h["handler"] == "reverse_proxy" else h["handler"]
+
+def find(rs, **want):  # 매처 키 집합이 want 와 같은 첫 route 의 위치
+    for i, r in enumerate(rs):
+        m = r.get("match", [{}])[0]
+        if set(m) == set(want) and all(v is None or m[k] == v for k, v in want.items()):
+            return i
+    raise SystemExit("route 없음: %s" % want)
+
+rs = inner(sites["staging.localhost"])
+for k in ("header", "remote_ip"):
+    j, p = find(rs, path=ROUTES, **{k: None}), find(rs, **{k: None})
+    assert dial(rs[j]) == JAVA, "%s Java 경로가 Java upstream 으로 안 간다" % k
+    assert dial(rs[p]) == PYU, "%s 일반 route 가 Python upstream 으로 안 간다" % k
+    assert j < p, "%s Java 경로가 일반 route 보다 뒤에 있다" % k
+for path in (["/health"], ["/web/*"]):
+    assert dial(rs[find(rs, path=path)]) == PYU, "%s 는 Python 으로 가야 한다" % path
+assert rs[-1]["handle"][0] == {"handler": "static_response", "status_code": 403}, "마지막이 403 이 아니다"
+assert "-java-" not in json.dumps(sites["localhost"]), "운영 사이트가 Java upstream 으로 간다"
+PYEOF
+"$PY" -I -c "$CHECK" $ROUTES <"$TMP/out.json"
 echo "ok: gate · gate_split 모두 파싱, Java 경로 $ROUTES"
