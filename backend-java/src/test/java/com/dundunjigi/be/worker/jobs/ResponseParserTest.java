@@ -175,14 +175,18 @@ class ResponseParserTest {
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {"12|12.00", "1_0|10.00", "' 3 '|3.00", "' 3 '|3.00", "1__0|10.00",
             "_1|1.00", "1e_1|10.00", "1_.5|1.50", ".5|0.50", "5.|5.00", "+1|1.00", "1E+2|100.00", "١٢|12.00",
-            "-0|0.00", "1e-999999999|0.00", "'\u001c3'|3.00"})
+            "-0|0.00", "1e-999999999|0.00", "'\u001c3'|3.00",
+            // 지수가 int 를 넘어도 Python decimal maxcontext 안이면 읽는다 (AnalyzeMealParityTest 로 확인)
+            "1E-2147483649|0.00", "-1E-2147483649|0.00", "0E+2147483648|0.00", "0E+999999999999999999|0.00",
+            "1E-1999999999999999997|0.00", "0.1E-1999999999999999996|0.00"})
     void amountStringsFollowPythonDecimal(String text, String expected) {
         assertThat(parseOne(item("estimatedAmount", text)).amount()).isEqualByComparingTo(expected).hasScaleOf(2);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"abc", "", "_", "0x10", "1 0", "​3", "NaN", "Infinity", "-inf", "sNaN", "1e999999",
-            "1e999999999"})
+            "1e999999999", "1E+2147483648", "0E+1000000000000000000", "1E-1999999999999999998",
+            "10E-1999999999999999998"})
     void unreadableAmountStringsFail(String text) {
         rejects(item("estimatedAmount", text));
     }
@@ -194,6 +198,24 @@ class ResponseParserTest {
         rejects(item("estimatedAmount", List.of(1)));
         rejects(item("estimatedAmount", Double.NaN));
         rejects(item("estimatedAmount", Double.POSITIVE_INFINITY));
+    }
+
+    @Test
+    void rawKeepsJsonFloatsAsPythonFloats() {
+        Map<String, Object> m = item("clarifyQuestion", new BigDecimal("0.1000000000000000000001"));
+        m.put("estimatedAmount", new BigDecimal("1E-400"));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> kept = (Map<String, Object>) parseOne(m).raw().get("item");
+        assertThat(kept.get("clarifyQuestion")).isEqualTo(new BigDecimal("0.1"));
+        assertThat((BigDecimal) kept.get("estimatedAmount")).isEqualByComparingTo("0");
+        assertThat(kept.get("unit")).isEqualTo("g");
+    }
+
+    /** Python 은 float inf 를 {@code Infinity} 로 써 jsonb 가 거부한다 — 쓰기 실패와 같은 AI 실패로 미리 던진다. */
+    @Test
+    void infiniteFloatAnywhereInRawFails() {
+        rejects(item("clarifyQuestion", new BigDecimal("1E+999")));
+        rejects(item("clarifyQuestion", List.of(Map.of("x", new BigDecimal("-1E+999")))));
     }
 
     // ── confidence ───────────────────────────────────────────

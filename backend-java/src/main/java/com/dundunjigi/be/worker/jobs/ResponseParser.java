@@ -29,6 +29,10 @@ public final class ResponseParser {
     /** 이 크기를 넘으면 어느 범위에도 들지 않는다 — 거대한 지수를 setScale 하지 않고 바로 거른다. */
     private static final BigDecimal TOO_LARGE = new BigDecimal("1E+7");
 
+    /** Python decimal 의 maxcontext 지수 범위 (MAX_EMAX · MIN_ETINY, 64비트). */
+    private static final BigInteger EMAX = new BigInteger("999999999999999999");
+    private static final BigInteger ETINY = new BigInteger("-1999999999999999997");
+
     /** 밑줄 · 공백은 미리 정리한 뒤라 숫자만 본다 (PydanticDecimal 과 같은 모양). */
     private static final Pattern NUMBER = Pattern.compile("[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?");
     private static final Pattern NON_FINITE =
@@ -96,7 +100,36 @@ public final class ResponseParser {
         kept.put("modelVersion", modelVersion);
         kept.put("safetyStatus", safetyStatus);
         kept.put("item", raw);
-        return new Recognized(name, amount, unit, confidence, (String) foodRefId, Collections.unmodifiableMap(kept));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> asPython = (Map<String, Object>) pythonFloats(kept);
+        return new Recognized(name, amount, unit, confidence, (String) foodRefId,
+                Collections.unmodifiableMap(asPython));
+    }
+
+    /**
+     * raw_ai_result 에 남길 값을 Python 이 남기는 값으로 옮긴다. Python 은 JSON 실수를 float 로 읽어 그대로 저장한다 —
+     * 17자리를 넘는 꼬리는 사라지고 아주 작은 수는 0.0 이다. 무한대(1e999)는 Python 이 {@code Infinity} 로 써서 jsonb 가
+     * 거부한다(쓰기 실패 → AI 실패와 같은 처리) — 여기서 미리 던져 같은 결과를 낸다.
+     */
+    private static Object pythonFloats(Object value) {
+        if (value instanceof Map<?, ?> map) {
+            Map<Object, Object> out = new LinkedHashMap<>();
+            map.forEach((k, v) -> out.put(k, pythonFloats(v)));
+            return out;
+        }
+        if (value instanceof List<?> list) {
+            List<Object> out = new ArrayList<>(list.size());
+            list.forEach(v -> out.add(pythonFloats(v)));
+            return out;
+        }
+        if (value instanceof BigDecimal || value instanceof Double || value instanceof Float) {
+            double d = ((Number) value).doubleValue();
+            if (!Double.isFinite(d)) {
+                throw new IllegalArgumentException("raw_ai_result 에 유한하지 않은 수가 있다");
+            }
+            return BigDecimal.valueOf(d);
+        }
+        return value;
     }
 
     /** 앞뒤 공백(Python {@code str.strip})을 떼고 컬럼에 들어갈 수 있는지 본다. NUL 은 Postgres 가 거부한다. */
@@ -147,9 +180,27 @@ public final class ResponseParser {
         }
         try {
             return new BigDecimal(s);
-        } catch (NumberFormatException e) { // 지수가 int 를 넘는다 — Python 은 읽지만 quantize 에서 InvalidOperation
+        } catch (NumberFormatException e) { // 지수가 int 를 넘는다
+            return hugeExponent(s);
+        }
+    }
+
+    /**
+     * {@code new BigDecimal} 이 못 읽는 지수(scale 이 int 를 넘는다). Python {@code Decimal(str)} 은 maxcontext 에서 정확히
+     * 읽히면 받는다 — 지수(소수 자리를 뺀 값)가 {@link #ETINY} 이상이고, 0 이 아니면 양의 지수가 아니고(그 크기면 quantize 가
+     * InvalidOperation), 0 이면 {@link #EMAX} 이하. 받는 값은 전부 quantize 하면 0 이다. 나머지는 InvalidOperation.
+     */
+    private static BigDecimal hugeExponent(String s) {
+        String[] parts = s.split("[eE]", 2);
+        String mantissa = parts[0];
+        int dot = mantissa.indexOf('.');
+        int fractionDigits = dot < 0 ? 0 : mantissa.length() - dot - 1;
+        BigInteger exp = new BigInteger(parts[1]).subtract(BigInteger.valueOf(fractionDigits));
+        boolean zero = mantissa.chars().noneMatch(ch -> ch >= '1' && ch <= '9');
+        if (exp.compareTo(ETINY) < 0 || (exp.signum() > 0 && (!zero || exp.compareTo(EMAX) > 0))) {
             throw new IllegalArgumentException("수로 읽을 수 없다");
         }
+        return BigDecimal.ZERO;
     }
 
     private static String asciiDigits(String s) {
