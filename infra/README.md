@@ -431,8 +431,10 @@ Python → Java 전환 기간(`backend-java/`)에는 두 BE 가 **같은 DB** �
 - **Java 는 스테이징에만 있다.** `docker-compose.staging.yml` 의 `api-java-blue` · `api-java-green` 이 Java 쌍이고, 운영 compose 에는 없다(메모리 측정 뒤 올린다).
 - **Python 과 Java 는 같은 색으로 움직인다.** `bg-deploy.sh` 가 `api-<색>` 과 `api-java-<색>` 을 함께 빌드 · 기동 · 전환 · 정지하고, `bg-switch.sh` 도 함께 되돌린다.
   롤백 대상 태그의 Java 이미지가 없으면 Python 만 되돌리고 Java 경로도 Python 이 받는다.
-- **`caddy/java-routes` 가 Java 로 보낼 경로 목록이다.** 한 줄에 하나, **정확한 경로만** 적는다. `/*` 같은 와일드카드를 쓰지 않는 이유: Python 은 끝에 `/` 가 붙은 경로를
+- **`caddy/java-routes` 가 Java 로 보낼 경로 목록이다.** 한 줄에 하나, 원칙은 **정확한 경로만** 적는다. `/*` 같은 와일드카드를 피하는 이유: Python 은 끝에 `/` 가 붙은 경로를
   307 로 돌려보내는데 Java 는 이를 옮기지 않아 404 이다. 정확 매칭이면 그런 변형은 계속 Python 으로 간다. `/health` · `/web` 은 항상 Python 이 받는다.
+  **예외는 `/api/v1/medications/*` 하나다** (M2c) — `PATCH /api/v1/medications/{recordId}` 는 경로에 id 가 있어 정확한 경로로 적을 수 없다.
+  그래서 `/api/v1/medications/…/` 처럼 끝에 `/` 가 붙은 요청은 Java 404 가 된다. FE 는 끝 `/` 를 보내지 않아 받아들였다.
 - 각 환경의 배포는 **자기 checkout 의 `caddy/java-routes`** 를 읽는다(스테이징 = develop, 운영 = main). 그래서 스테이징에서 먼저 보고 main 릴리스로 운영에 넘긴다.
 - Caddy 는 `(gate_split)` 로 `gate` 와 같은 접근 규칙(데모 키 · 팀원 IP)을 적용한 뒤, 경로가 목록에 있으면 Java upstream 으로 보낸다. upstream 파일 한 줄을 `bg-deploy.sh` 가 쓴다:
 
