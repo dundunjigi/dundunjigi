@@ -31,6 +31,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import org.assertj.core.api.SoftAssertions;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -115,19 +116,21 @@ class AnalyzeMealParityTest extends IntegrationTest {
                 new LocalDiskStorage(new StorageProperties("local", MEDIA_BASE)), props);
         Heartbeat heartbeat = new Heartbeat(tmp.resolve("worker-heartbeat"));
         SoftAssertions soft = new SoftAssertions();
-        try {
-            for (Map<String, Object> c : CASES) {
-                Map<String, Object> py = PYTHON.get((Integer) c.get("id"));
-                if (py != null) { // 빠진 사례는 pythonAnsweredEveryCase 가 잡는다
-                    compare(soft, c, py, job, heartbeat);
-                }
+        for (Map<String, Object> c : CASES) {
+            Map<String, Object> py = PYTHON.get((Integer) c.get("id"));
+            if (py != null) { // 빠진 사례는 pythonAnsweredEveryCase 가 잡는다
+                compare(soft, c, py, job, heartbeat);
             }
-        } finally {
-            jdbc.update("DELETE FROM task_queue");
-            jdbc.update("DELETE FROM meal_items WHERE food_ref_id LIKE ?", REF_PREFIX + "%");
-            jdbc.update("DELETE FROM food_refs WHERE id LIKE ?", REF_PREFIX + "%");
         }
         soft.assertAll();
+    }
+
+    /** Python 이 {@link #runPython} 에서 넣은 food_refs 는 비교가 돌지 않았어도(필터 · 실패) 지운다 — DB 는 클래스끼리 같이 쓴다. */
+    @AfterAll
+    static void cleanUp(@Autowired JdbcTemplate jdbc) {
+        jdbc.update("DELETE FROM task_queue");
+        jdbc.update("DELETE FROM meal_items WHERE food_ref_id LIKE ?", REF_PREFIX + "%");
+        jdbc.update("DELETE FROM food_refs WHERE id LIKE ?", REF_PREFIX + "%");
     }
 
     // ─────────────────────────── 비교 ───────────────────────────

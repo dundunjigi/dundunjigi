@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -62,13 +63,19 @@ class AnalyzeMealJobTest extends IntegrationTest {
 
     @BeforeEach
     void setUp(@TempDir Path tmp) {
+        cleanUp(jdbc);
+        job = new AnalyzeMealJob(meals, nutrition,
+                new LocalDiskStorage(new StorageProperties("local", "https://signed.example")), props);
+        heartbeat = new Heartbeat(tmp.resolve("worker-heartbeat"));
+    }
+
+    /** 마지막 테스트가 심은 food_refs 도 남기지 않는다 — DB 는 테스트 클래스끼리 같이 쓴다. */
+    @AfterAll
+    static void cleanUp(@Autowired JdbcTemplate jdbc) {
         jdbc.update("DELETE FROM task_queue");
         jdbc.update("DELETE FROM meal_items WHERE food_ref_id IN (SELECT id FROM food_refs WHERE dataset_version = ?)",
                 DATASET);
         jdbc.update("DELETE FROM food_refs WHERE dataset_version = ?", DATASET);
-        job = new AnalyzeMealJob(meals, nutrition,
-                new LocalDiskStorage(new StorageProperties("local", "https://signed.example")), props);
-        heartbeat = new Heartbeat(tmp.resolve("worker-heartbeat"));
     }
 
     // ─────────────────────────── Fake ───────────────────────────
@@ -155,6 +162,13 @@ class AnalyzeMealJobTest extends IntegrationTest {
         jdbc.update("INSERT INTO food_refs (id, name, category, serving_size, calories, protein_g, fat_g,"
                 + " carbohydrate_g, fiber_g, sodium_mg, dataset_version) VALUES (?, ?, 'GENERAL', 100.000, 50.000,"
                 + " 3.000, 1.500, 4.000, 0.500, 600.000, ?)", id, name, DATASET);
+    }
+
+    /** 전제: 이 이름으로 걸리는 food_ref 가 없다. 다른 테스트 클래스가 심은 행이 남으면 여기서 분명히 실패한다. */
+    private void assumeNoNameMatch(String name) {
+        assertThat(queue.read(() -> nutrition.resolveByName(name)))
+                .as("공유 DB 에 '%s' 와 이름이 걸리는 food_ref 가 남아 있다 — 다른 테스트의 픽스처가 새지 않았는지 본다", name)
+                .isEmpty();
     }
 
     private UUID mealItem(UUID meal, String name, String source) {
@@ -313,6 +327,7 @@ class AnalyzeMealJobTest extends IntegrationTest {
     @Test
     void existingFoodRefIsLinkedAndUnknownOneBecomesNull() {
         foodRef("D000123", "참치김밥");
+        assumeNoNameMatch("삶은 계란");
         UUID meal = analyzingMeal();
         run(meal, new FakeAi().items(item("참치김밥", 250, "g", "D000123"), item("삶은 계란", 2, "개", "NOT_IN_DB")));
 
@@ -371,6 +386,7 @@ class AnalyzeMealJobTest extends IntegrationTest {
 
     @Test
     void unlinkedItemKeepsTheAiName() {
+        assumeNoNameMatch("삶은 계란");
         UUID meal = analyzingMeal();
         run(meal, new FakeAi().items(item("삶은 계란", 2, "개", "NOT_IN_DB")));
 
