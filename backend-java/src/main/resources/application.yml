@@ -46,3 +46,24 @@ db:
   password: ${DB_PASSWORD:}
   pool-size: ${DB_POOL_SIZE:5}
   max-overflow: ${DB_MAX_OVERFLOW:10}
+
+queue:
+  poll-interval-sec: ${QUEUE_POLL_INTERVAL_SEC:1.0}
+  max-attempts: ${QUEUE_MAX_ATTEMPTS:3}
+  backoff-base-sec: ${QUEUE_BACKOFF_BASE_SEC:30}
+  lease-sec: ${QUEUE_LEASE_SEC:120}
+  worker-threads: ${QUEUE_WORKER_THREADS:4}
+  # Java 워커가 맡는 작업 타입. Python 워커는 이 타입을 빼고 집는다 (설계 M3a 2절)
+  java-task-types: ${JAVA_TASK_TYPES:}
+
+ai:
+  service-base-url: ${AI_SERVICE_BASE_URL:http://localhost:8001}
+  # 분석은 10~30초 걸린다 (Python AiSettings 와 같은 값)
+  timeout-sec: ${AI_TIMEOUT_SEC:45.0}
+  # ai-stub 실패 경로 손잡이. 로컬에서만 채운다
+  stub-scenario: ${AI_STUB_SCENARIO:}
+
+storage:
+  # local | s3. Java 는 M3a 에서 local 만 — s3 면 워커가 기동하지 않는다 (WorkerChecks, M3b 에서 S3)
+  type: ${STORAGE_TYPE:local}
+  local-base-url: ${LOCAL_STORAGE_BASE_URL:http://127.0.0.1:8000/media}

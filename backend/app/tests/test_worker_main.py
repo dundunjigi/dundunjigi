@@ -202,3 +202,18 @@ def test_thread_count_within_the_pool_is_accepted(threads):
 
 def test_default_is_four_threads():
     assert QueueSettings(_env_file=None).QUEUE_WORKER_THREADS == 4
+
+
+def test_python_claims_every_job_type_except_java_ones():
+    from app import worker_main
+    from app.worker import dispatch
+
+    settings = QueueSettings(_env_file=None, JAVA_TASK_TYPES="meal.analyze")
+    assert worker_main.claim_types(settings) == dispatch.task_types() - {"meal.analyze"}
+
+
+def test_python_claims_every_job_type_by_default():
+    from app import worker_main
+    from app.worker import dispatch
+
+    assert worker_main.claim_types(QueueSettings(_env_file=None)) == dispatch.task_types()

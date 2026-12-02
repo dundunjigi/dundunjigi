@@ -4,7 +4,7 @@ Python `backend/` 를 Java + Spring Boot 로 옮기는 중이다. 설계와 전�
 전환이 끝날 때까지 두 BE 가 **같은 DB** 를 쓰고, 엔드포인트 묶음별로 Caddy 경로를 넘긴다.
 
 - 스택: Java 21 · Spring Boot · Spring Data JPA · PostgreSQL
-- 지금 상태: **M2c — users · user-states · 영양정보 후보 검색 · 투약.** 트래픽은 **스테이징에서만** 받는다 — Caddy 가 `infra/caddy/java-routes` 의 경로만 Java 로 보낸다([infra/README.md](../infra/README.md#java-be-공존)). 운영은 아직 Python 이 전부 받는다.
+- 지금 상태: **M3a — M2c(users · user-states · 영양정보 후보 검색 · 투약) + 워커(`meal.analyze` 작업).** 워커는 스테이징 전용이다(아래 「워커 실행」). 트래픽은 **스테이징에서만** 받는다 — Caddy 가 `infra/caddy/java-routes` 의 경로만 Java 로 보낸다([infra/README.md](../infra/README.md#java-be-공존)). 운영은 아직 Python 이 전부 받는다.
 
 | 엔드포인트 | 비고 |
 |---|---|
@@ -21,6 +21,22 @@ Python `backend/` 를 Java + Spring Boot 로 옮기는 중이다. 설계와 전�
 
 Q/Q/S 채점기(`domain/scoring/`)는 M1 에서 들어온 라이브러리이고 아직 호출하는 엔드포인트가 없다.
 투약 단계 판정(`domain/medication/MedicationRules`)도 순수 함수라 `domain` 에 둔다 — 대시보드(M4)가 같이 쓴다. 용량은 `BigDecimal.compareTo` 로만 비교한다(Python `Decimal` 의 `==` 는 자릿수를 보지 않는다).
+
+| 작업 `meal.analyze` | 큐 claim · AI 호출 · 결과 저장을 Java 워커가 처리. `JAVA_TASK_TYPES` 에 든 타입만 — 스테이징 전용 |
+
+## 워커 실행
+
+HTTP 서버 대신 작업 큐를 도는 프로필이다.
+
+```bash
+SPRING_PROFILES_ACTIVE=worker JAVA_TASK_TYPES=meal.analyze ./gradlew bootRun
+# 컨테이너: cd infra && JAVA_TASK_TYPES=meal.analyze docker compose -f docker-compose.yml -f docker-compose.be.yml -f docker-compose.ai-stub.yml -f docker-compose.be-java.yml --profile java-worker up -d --build
+```
+
+- `JAVA_TASK_TYPES` — Java 워커가 맡을 작업 타입(쉼표 구분). Python 워커는 이 타입을 claim 하지 않는다. 비면 Java 워커는 일을 안 한다. Java 가 없는 환경에서 값이 있으면 배포 · 롤백이 중단된다.
+- 기동 검사(Python 과 같은 식): `1 ≤ threads ≤ pool+overflow`, `lease > timeout`. 어긋나면 부팅 시점에 실패한다.
+- 하트비트로 lease 를 연장한다. SIGTERM 이면 진행 중인 작업을 끝낸 뒤 종료한다(release 하지 않음).
+- 쓰기는 JdbcTemplate SQL 이다. JPA 엔티티 · S3 · enqueue 는 M3b.
 
 ## 이 파트가 지켜야 하는 절대 규칙
 
@@ -97,6 +113,7 @@ Python(FastAPI · pydantic v2)이 받고 내는 JSON 과 같아야 한다. 그�
 | 끝에 `/` 가 붙은 `/api/v1/medications/…/` | 307 리다이렉트 | 404 — `java-routes` 가 PATCH 의 id 때문에 `/api/v1/medications/*` 와일드카드라 Java 가 받는다. FE 는 끝 `/` 를 보내지 않는다 |
 | `injectionCount` 가 int 범위 밖 (`2147483648`) | 500 (INTEGER 컬럼 오류) | 422 — 처리되지 않은 오류를 따라 하지 않는다 (`MedicationsContractTest`) |
 | 투약 본문에서 한 필드를 두 이름으로 함께 (`{"doseMg":0.5,"dose_mg":1}`) | **pydantic 버전에 따라 다르다** — 테스트 이미지(requirements.txt 에 pydantic 미고정, 빌드 때 최신)는 422, 로컬 pydantic 2.13.5 는 별칭 값을 쓰고 200 | 422 — 계약 비교의 정본(테스트 이미지)에 맞췄다. 운영 Python 이미지가 다른 버전으로 빌드되면 갈릴 수 있다 |
+| AI 응답에 `NaN` · `Infinity` 리터럴 | `json` 이 받아 들인다 | Jackson 이 거부해 재시도 가능한 실패(`AiUnavailableException`)가 된다. 실제 AI(FastAPI, `allow_nan=False`)는 보내지 않는다 |
 
 ## 계약 비교 테스트
 

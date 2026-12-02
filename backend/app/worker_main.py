@@ -30,8 +30,8 @@ from typing import Protocol
 
 from app.core.config import get_settings
 from app.infra.ai import AiClient, AiSettings, build_ai_client
-from app.infra.queue import QueueSettings, TaskQueue, build_task_queue
-from app.worker import loop
+from app.infra.queue import QueueSettings, TaskQueue, build_task_queue, java_task_types
+from app.worker import dispatch, loop
 
 logger = logging.getLogger("worker")
 
@@ -63,6 +63,11 @@ def check_threads(queue_settings: QueueSettings, db_settings: _PoolSettings) -> 
             f"QUEUE_WORKER_THREADS({threads}) 는 1 이상, "
             f"DB_POOL_SIZE + DB_MAX_OVERFLOW({limit}) 이하여야 한다"
         )
+
+
+def claim_types(queue_settings: QueueSettings) -> frozenset[str]:
+    """Python 워커가 집을 타입 = 구현한 타입 − Java 가 맡은 타입."""
+    return dispatch.task_types() - java_task_types(queue_settings)
 
 
 def run_threads(queue: TaskQueue, ai: AiClient, settings: QueueSettings) -> int:
@@ -115,8 +120,10 @@ def main() -> None:
     check_lease(queue_settings, ai_settings)
     check_threads(queue_settings, get_settings())
 
+    types = claim_types(queue_settings)
     logger.info("워커 스레드 %d개로 시작한다.", queue_settings.QUEUE_WORKER_THREADS)
-    sys.exit(run_threads(build_task_queue(queue_settings), build_ai_client(ai_settings), queue_settings))
+    logger.info("집는 작업 타입: %s", ", ".join(sorted(types)) or "(없음)")
+    sys.exit(run_threads(build_task_queue(queue_settings, types=types), build_ai_client(ai_settings), queue_settings))
 
 
 if __name__ == "__main__":

@@ -33,6 +33,7 @@ if has_java; then
   JAVA=1
   if docker image inspect "glp1-$ENV-be-java:$TARGET_TAG" >/dev/null 2>&1; then JAVA_TARGET=1; fi
 fi
+require_empty_task_types_without_java "$JAVA" || exit 1
 echo "롤백: $ENV $ACTIVE → $TARGET ($TARGET_TAG)"
 if [ -n "$JAVA" ] && [ -z "$JAVA_TARGET" ]; then
   echo "glp1-$ENV-be-java:$TARGET_TAG 이미지가 없다 — Python 만 되돌리고 Java 경로도 Python 이 받는다"
@@ -46,9 +47,17 @@ write_state "$TARGET"
 
 # 워커도 같은 버전으로 맞춘다. 옛 api 를 내린 뒤에 띄워야 api 별칭이 한쪽만 가리킨다 (bg-deploy.sh 와 같다).
 # ai 는 되돌리지 않는다 — 롤백 뒤에는 새 ai 가 옛 api 의 /internal 을 부른다 (Deployment.md J4).
-"${COMPOSE[@]}" stop worker
+"${COMPOSE[@]}" stop worker ${JAVA:+worker-java}
 sleep 15
 # 옛 쪽 Java 도 내린다 — Java 없이 되돌렸으면 Caddy 가 더는 그쪽으로 보내지 않는다.
 "${COMPOSE[@]}" stop -t 30 "api-$ACTIVE" ${JAVA:+"api-java-$ACTIVE"}
 "${COMPOSE[@]}" up -d --wait --no-deps worker
+# Java 워커도 TARGET 색 이미지로 다시 올린다 (JAVA_TASK_TYPES 가 있을 때만 — 비면 Python worker 가 전부 맡는다).
+if java_worker_wanted; then
+  if [ -n "$JAVA_TARGET" ]; then
+    WORKER_JAVA_TAG=$TARGET_TAG "${COMPOSE[@]}" up -d --wait --no-deps worker-java
+  else
+    echo "경고: worker-java 를 띄우지 못했다 — JAVA_TASK_TYPES 를 비우고 worker 를 재기동해야 그 타입이 처리된다" >&2
+  fi
+fi
 echo "완료: $ENV → $TARGET ($TARGET_TAG)"

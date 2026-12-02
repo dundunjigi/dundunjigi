@@ -6,7 +6,7 @@
 #  - 프로젝트 이름 → 볼륨·기본 네트워크가 glp1-staging_* 로 갈린다. 운영 DB 볼륨을 건드릴 길이 없다
 #  - 컨테이너 이름·이미지 태그 → 스테이징 빌드가 운영 이미지(glp1-prod-*)를 develop 코드로 덮어쓰지 않는다
 #  - caddy → 띄우지 않는다. 80/443 은 운영 Caddy 하나가 맡고 glp1-edge 로 스테이징 api 에 닿는다
-#  - mem_limit 은 스테이징이 쓸 수 있는 양을 묶고(합 약 2.3GiB(Java api 512MiB 포함), 배포 중 api 두 쌍이 겹칠 때만 +1GiB), oom_score_adj 는 서버 전체 메모리가 모자랄 때
+#  - mem_limit 은 스테이징이 쓸 수 있는 양을 묶고(합 약 2.7GiB(Java api 512MiB · Java 워커 384MiB 포함), 배포 중 api 두 쌍이 겹칠 때만 +1GiB), oom_score_adj 는 서버 전체 메모리가 모자랄 때
 #    OOM killer 가 운영 대신 스테이징을 먼저 고르게 한다 (4GiB 서버)
 #
 # .env.staging 은 .env.prod 를 복사해 DB_PASSWORD · INTERNAL_SERVICE_TOKEN 만 새로 만든다.
@@ -75,6 +75,44 @@ services:
     <<: *api-java
     image: glp1-staging-be-java:${GREEN_TAG:-none}
     container_name: glp1-staging-api-java-green
+
+  # Java 워커 — JAVA_TASK_TYPES(.env.staging) 에 든 작업만 집는다. Python worker 는 같은 값을 보고 그 타입을 뺀다.
+  # 값이 비면 bg-deploy.sh 가 이 서비스를 올리지 않는다(Java 는 빈 값이면 기동하지 않는다) — 되돌릴 때 값을 비운다.
+  # 이미지는 지금 활성 색의 Java 이미지다 (bg-deploy.sh · bg-switch.sh 가 WORKER_JAVA_TAG 를 넘긴다). HTTP 를 듣지 않는다.
+  # 커넥션: 스레드 4(기본)에 풀 2 + 초과 3 = 5 로 충분하다 — 스테이징 Postgres 합계는 infra/README.md 참고.
+  worker-java:
+    image: glp1-staging-be-java:${WORKER_JAVA_TAG:-none}
+    container_name: glp1-staging-worker-java
+    environment:
+      SPRING_PROFILES_ACTIVE: worker
+      APP_ENV: local
+      DB_URL: db:5432/${DB_NAME:?}
+      DB_USER: ${DB_USER:?}
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      DB_POOL_SIZE: "2"
+      DB_MAX_OVERFLOW: "3"
+      JAVA_TASK_TYPES: ${JAVA_TASK_TYPES:-}
+      # 아래 둘은 운영 compose 의 be-env 와 같은 값이다 (Python worker 와 같은 AI · 같은 사진 주소)
+      AI_SERVICE_BASE_URL: ${AI_SERVICE_BASE_URL:-http://ai:8000}
+      LOCAL_STORAGE_BASE_URL: http://api:8000/media
+      STORAGE_TYPE: ${STORAGE_TYPE:-local}
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
+    depends_on:
+      db:
+        condition: service_healthy
+    # 하트비트 파일(java.io.tmpdir = /tmp)이 1분 넘게 안 바뀌면 스레드가 멈춘 것이다.
+    # 폴링은 1초, AI 호출은 최대 AI_TIMEOUT_SEC(45초)라 그 스레드가 45초까지 갱신하지 못한다.
+    # 하트비트는 가장 오래된 스레드 기준인데 -mmin -1(60초)이 45초보다 길어 정상이면 걸리지 않는다.
+    healthcheck:
+      test: ["CMD-SHELL", "test -n \"$$(find /tmp/worker-heartbeat -mmin -1 2>/dev/null)\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    stop_grace_period: 60s
+    mem_limit: 384m
+    oom_score_adj: 500
+    restart: unless-stopped
 
   migrate:
     image: glp1-staging-be:${BE_TAG:-none}

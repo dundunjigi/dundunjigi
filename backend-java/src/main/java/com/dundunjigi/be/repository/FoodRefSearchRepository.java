@@ -4,7 +4,12 @@ import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -80,6 +85,26 @@ public class FoodRefSearchRepository {
         String sql = "SELECT " + COLUMNS + " FROM food_refs WHERE " + where
                 + " ORDER BY (" + score + ") DESC, " + CANDIDATE_ORDER + " LIMIT :limit";
         return jdbc.query(sql, params, MAPPER);
+    }
+
+    /** 넘긴 id 중 실재하는 것 (Python {@code crud.food.existing_ids}). 성분을 읽지 않는다 — NaN 행이어도 안전하다. */
+    public Set<String> existingIds(Set<String> ids) {
+        if (ids.isEmpty()) {
+            return Set.of();
+        }
+        return new HashSet<>(jdbc.queryForList("SELECT id FROM food_refs WHERE id IN (:ids)",
+                Map.of("ids", ids), String.class));
+    }
+
+    /** 실재하는 id 의 이름. 없는 id 는 결과에서 빠진다 (Python {@code get_names_by_ids}). */
+    public Map<String, String> namesByIds(Set<String> ids) {
+        Map<String, String> names = new HashMap<>();
+        if (ids.isEmpty()) {
+            return names;
+        }
+        jdbc.query("SELECT id, name FROM food_refs WHERE id IN (:ids)", Map.of("ids", ids),
+                (RowCallbackHandler) rs -> names.put(rs.getString("id"), rs.getString("name")));
+        return names;
     }
 
     private static String contains(String param) {

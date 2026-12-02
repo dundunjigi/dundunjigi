@@ -62,6 +62,20 @@ class LayerRulesTest {
                 .hasMessageContaining("JakartaTxController");
     }
 
+    @Test
+    void catches_transaction_template_outside_queue() {
+        assertThatThrownBy(() -> LayerRules.programmaticTransactionsOnlyInQueue(FIXTURE).check(VIOLATIONS))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("TxTemplateController");
+    }
+
+    @Test
+    void catches_jdbc_outside_repository_and_queue() {
+        assertThatThrownBy(() -> LayerRules.jdbcOnlyInRepositoriesAndQueue(FIXTURE).check(VIOLATIONS))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("JdbcController");
+    }
+
     // ── 운영 코드는 지킨다 ───────────────────────────────────────
 
     @Test
@@ -87,5 +101,15 @@ class LayerRulesTest {
     @Test
     void production_transactions_are_only_in_services() {
         LayerRules.transactionalOnlyInServices(PROD).check(PRODUCTION);
+    }
+
+    @Test
+    void production_programmatic_transactions_are_only_in_queue() {
+        LayerRules.programmaticTransactionsOnlyInQueue(PROD).check(PRODUCTION);
+    }
+
+    @Test
+    void production_jdbc_is_only_in_repositories_and_queue() {
+        LayerRules.jdbcOnlyInRepositoriesAndQueue(PROD).check(PRODUCTION);
     }
 }

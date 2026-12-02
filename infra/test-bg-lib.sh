@@ -88,6 +88,42 @@ has_java && fail "Java 서비스가 없으면 false"
   [ -z "$(java_of blue)" ] || fail "export HAS_JAVA=yes 인데 운영 java_of 가 값을 냈다"
 )
 
+# --- java_task_types · java_worker_wanted: 셸 값이 .env 파일보다 앞서고, 비면 Java 워커를 띄우지 않는다 ---
+(
+  ENV_FILE="$TMP/worker.env"
+  SERVICES='db caddy api-blue api-green api-java-blue api-java-green migrate worker worker-java ai'; HAS_JAVA=
+  unset JAVA_TASK_TYPES
+  printf 'DB_NAME=x\nJAVA_TASK_TYPES=meal.analyze\r\n' >"$ENV_FILE"
+  [ "$(java_task_types)" = meal.analyze ] || fail "파일 값(CRLF): $(java_task_types)"
+  java_worker_wanted || fail "값이 있으면 Java 워커를 띄운다"
+  printf 'JAVA_TASK_TYPES="meal.analyze, meal.other"\n' >"$ENV_FILE"
+  [ "$(java_task_types)" = "meal.analyze,meal.other" ] || fail "따옴표 · 공백: $(java_task_types)"
+  printf 'JAVA_TASK_TYPES=\n' >"$ENV_FILE"
+  [ -z "$(java_task_types)" ] || fail "빈 값"
+  java_worker_wanted && fail "빈 값이면 Java 워커를 띄우지 않는다"
+  printf 'DB_NAME=x\n' >"$ENV_FILE"
+  java_worker_wanted && fail "키가 없으면 Java 워커를 띄우지 않는다"
+  (JAVA_TASK_TYPES=meal.analyze; [ "$(java_task_types)" = meal.analyze ] || fail "셸 값이 앞선다")
+  printf 'JAVA_TASK_TYPES=meal.analyze\n' >"$ENV_FILE"
+  (JAVA_TASK_TYPES=; [ -z "$(java_task_types)" ] || fail "셸의 빈 값이 파일을 이긴다")
+  # Java 서비스가 없는 환경(운영)에서는 값이 있어도 띄우지 않는다
+  SERVICES='db caddy api-blue api-green migrate worker ai'; HAS_JAVA=
+  if java_worker_wanted; then fail "운영(Java 없음)에서 Java 워커를 띄운다"; fi
+)
+
+# --- export 접두 · 앞 공백 · 운영(Java 없음)에서 값이 차 있으면 거부 ---
+(
+  ENV_FILE="$TMP/worker2.env"; unset JAVA_TASK_TYPES
+  printf '  export JAVA_TASK_TYPES=meal.analyze
+' >"$ENV_FILE"
+  [ "$(java_task_types)" = meal.analyze ] || fail "export 접두: $(java_task_types)"
+  require_empty_task_types_without_java "" 2>/dev/null && fail "Java 없는데 값이 차 있으면 거부해야 한다"
+  require_empty_task_types_without_java 1 || fail "Java 가 있으면 통과"
+  printf 'JAVA_TASK_TYPES=
+' >"$ENV_FILE"
+  require_empty_task_types_without_java "" || fail "빈 값이면 통과"
+)
+
 # --- 운영: 바꾸기 전과 글자 하나까지 같다 ---
 (
   ENV=prod

@@ -1,0 +1,9 @@
+package com.dundunjigi.be.infra.ai;
+
+import java.util.Map;
+
+/** 작업이 아는 AI 호출 모양 — HTTP 인지 가짜인지 모른다. */
+public interface AiClient {
+    /** 식사 분석 요청을 보내고 응답 JSON 을 그대로 돌려준다. 검증은 호출자가 한다. */
+    Map<String, Object> analyzeMeal(Map<String, Object> request);
+}

@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -84,6 +85,18 @@ class NutritionContractTest extends ContractTest {
             // 이모지 · 비 BMP 글자
             food("NCT_EMOJI", "😀😀스낵", "PROCESSED");
             seeded = true;
+        }
+    }
+
+    /**
+     * 심은 행을 지운다 — DB 는 테스트 클래스끼리 같이 쓴다. 남기면 다른 클래스의 이름 매칭(퍼지)이 {@code NCT_*} 를 집는다.
+     */
+    @AfterAll
+    static void cleanUp(@Autowired JdbcTemplate jdbc) {
+        synchronized (NutritionContractTest.class) {
+            jdbc.update("DELETE FROM meal_items WHERE food_ref_id LIKE ?", "NCT\\_%");
+            jdbc.update("DELETE FROM food_refs WHERE id LIKE ?", "NCT\\_%");
+            seeded = false;
         }
     }
 

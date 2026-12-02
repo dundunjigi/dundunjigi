@@ -365,7 +365,7 @@ glp1-staging.duckdns.org ┘   (80/443 하나)     └─▶ glp1-staging-api-{b
 
 - 80/443 은 운영 Caddy 하나가 맡고 도메인으로 나눈다. 스테이징 api 에는 외부 네트워크 `glp1-edge` 로 닿는다
 - DB·사진·큐는 볼륨이 따로라(`glp1-staging_*`) 운영 데이터와 섞이지 않는다. 데모 키는 따로다(`STAGING_DEMO_KEY`, 운영 `.env.prod` 에 둔다). 스테이징 APK 는 이 키로 빌드한다
-- 스테이징 컨테이너에는 `mem_limit`(쓸 수 있는 양, 합 약 2.3GiB — Java api 512MiB 포함. 배포 중 api 두 쌍(Python + Java)이 겹치는 몇십 초만 +1GiB)과 `oom_score_adj: 500`(서버 메모리가 모자랄 때 OOM killer 가 운영 대신 스테이징을 먼저 고름)이 있다
+- 스테이징 컨테이너에는 `mem_limit`(쓸 수 있는 양, 합 약 2.7GiB — Java api 512MiB · Java 워커 384MiB 포함. 배포 중 api 두 쌍(Python + Java)이 겹치는 몇십 초만 +1GiB)과 `oom_score_adj: 500`(서버 메모리가 모자랄 때 OOM killer 가 운영 대신 스테이징을 먼저 고름)이 있다
 - `deploy.sh` 와 `deploy-staging.sh` 는 같은 잠금(`/tmp/glp1-deploy.lock`)을 써서 한 번에 하나씩 돈다
 - 운영 `.env.prod` 에 `STAGING_DOMAIN` · `STAGING_DEMO_KEY` 가 **반드시** 있어야 한다 (비면 운영 배포가 기동 전에 멈춘다)
 - 두 스택이 함께 쓰는 외부 네트워크 `glp1-edge` 는 `deploy.sh` 가 없으면 만든다
@@ -428,7 +428,7 @@ docker compose -p glp1-staging stop                  # 데모 당일 등 잠시 
 
 Python → Java 전환 기간(`backend-java/`)에는 두 BE 가 **같은 DB** 를 쓰고, 엔드포인트 묶음별로 Caddy 가 경로를 나눠 보낸다.
 
-- **Java 는 스테이징에만 있다.** `docker-compose.staging.yml` 의 `api-java-blue` · `api-java-green` 이 Java 쌍이고, 운영 compose 에는 없다(메모리 측정 뒤 올린다).
+- **Java 는 스테이징에만 있다.** `docker-compose.staging.yml` 의 `api-java-blue` · `api-java-green` 이 Java 쌍이고(작업 큐용 `worker-java` 는 아래 「작업 타입을 Java 워커로 넘기기」), 운영 compose 에는 없다(메모리 측정 뒤 올린다).
 - **Python 과 Java 는 같은 색으로 움직인다.** `bg-deploy.sh` 가 `api-<색>` 과 `api-java-<색>` 을 함께 빌드 · 기동 · 전환 · 정지하고, `bg-switch.sh` 도 함께 되돌린다.
   롤백 대상 태그의 Java 이미지가 없으면 Python 만 되돌리고 Java 경로도 Python 이 받는다.
 - **`caddy/java-routes` 가 Java 로 보낼 경로 목록이다.** 한 줄에 하나, 원칙은 **정확한 경로만** 적는다. `/*` 같은 와일드카드를 피하는 이유: Python 은 끝에 `/` 가 붙은 경로를
@@ -465,6 +465,50 @@ Python → Java 전환 기간(`backend-java/`)에는 두 BE 가 **같은 DB** �
 > ```
 >
 > 운영을 옛 버전으로 내리기 **전에** 하면 가장 안전하다. 내린 뒤라도 같은 순서로 풀린다. 이후 운영이 다시 새 Caddyfile 로 올라가면 스테이징을 재배포해 분기를 되살린다.
+
+### 작업 타입을 Java 워커로 넘기기 · 되돌리기
+
+`task_queue` 의 작업 타입(예: `meal.analyze`)을 Python worker 대신 Java 워커(`worker-java`)가 집게 한다. 스테이징에만 있다(운영 compose 에는 없다).
+
+- Java 워커는 같은 Java 이미지를 `SPRING_PROFILES_ACTIVE=worker` 로 띄운다. HTTP 를 듣지 않고, `JAVA_TASK_TYPES` 에 든 타입만 집는다. 값이 비면 **기동하지 않는다.**
+- Python worker 는 같은 `JAVA_TASK_TYPES` 를 보고 그 타입을 집지 않는다. **두 워커가 같은 값을 받아야** 한다(둘 다 `.env.staging` 한 곳에서 읽는다). 값이 비면 Python worker 가 전부 집는다 — 운영이 이 상태다.
+- 이미지는 지금 받는 색의 Java 이미지(`glp1-staging-be-java:<태그>`)다. `bg-deploy.sh` · `bg-switch.sh` 가 `WORKER_JAVA_TAG` 로 넘긴다.
+- 배포 순서는 그대로다: **두 워커를 내림 → 마이그레이션 → 새 색 기동 → Caddy 전환 → 워커 기동.** 값이 비어 있으면 `worker-java` 는 올리지 않고 내려 둔다.
+
+넘기기:
+
+1. 서버의 `.env.staging` 에 `JAVA_TASK_TYPES=meal.analyze` 를 더한다 (여러 타입이면 쉼표).
+2. 스테이징을 배포한다(`deploy-staging.sh`). worker · worker-java 가 같은 값으로 다시 만들어진다.
+3. 확인: `docker logs -f glp1-staging-worker-java`, `docker ps` 에서 `glp1-staging-worker-java` 가 healthy.
+
+되돌리기:
+
+1. `.env.staging` 에서 값을 비운다 (`JAVA_TASK_TYPES=`).
+2. Python worker 를 새 값으로 다시 만들고 Java 워커를 내린다. 배포 없이 하려면 (`-f` · `--env-file` 은 `bg-lib.sh` 의 스테이징 값과 같게):
+
+   ```bash
+   cd /opt/glp1-staging/infra
+   C="docker compose -f docker-compose.prod.yml -f docker-compose.staging.yml --env-file .env.staging"
+   $C stop worker-java && $C up -d --no-deps worker
+   ```
+
+   `BE_TAG` 가 비면 이미지가 `:none` 이 된다 — `/opt/glp1-bg/staging.env` 의 태그를 `BE_TAG` 로 export 한 뒤 부른다. 다음 배포를 해도 값이 비어 있으면 같은 상태가 된다.
+3. 처리 중이던 작업(PROCESSING)은 lease(`QUEUE_LEASE_SEC` 120초)가 지나면 회수되어 Python worker 가 집는다.
+
+`bg-switch.sh staging` 롤백은 두 워커를 함께 내리고 TARGET 색 이미지로 올린다. TARGET 색에 Java 이미지가 없으면(Java 를 처음 넣은 배포를 되돌릴 때) `worker-java` 를 올리지 못하고
+**경고**를 낸다 — 이때는 `JAVA_TASK_TYPES` 를 비우고 `worker` 를 다시 올려야 그 타입이 처리된다.
+
+커넥션 예산: 스테이징 Postgres(기본 `max_connections` 100)에 붙는 합 = 각 프로세스의 `DB_POOL_SIZE + DB_MAX_OVERFLOW`. Python api(두 색) + Python worker + Java api(두 색)가 기본 15 씩 75,
+Java 워커는 `DB_POOL_SIZE=2` · `DB_MAX_OVERFLOW=3`(합 5, 스레드 4 를 감당. compose 에 직접 적었다)이라 80 이다. Java 워커는 스레드 수가 풀 + 초과보다 크면 기동하지 않는다.
+
+로컬에서 켜기 (기본은 꺼져 있다 — profile `java-worker`). Python worker 에도 같은 값이 가야 한다:
+
+```bash
+JAVA_TASK_TYPES=meal.analyze docker compose -f docker-compose.yml -f docker-compose.ai-stub.yml \
+  -f docker-compose.be.yml -f docker-compose.be-java.yml --profile java-worker up -d --build
+```
+
+Java 워커를 켤 때는 `JAVA_TASK_TYPES=meal.analyze` 를 **두 쪽(worker · worker-java)에** 준다 — 한쪽만 주면 그 타입을 둘 다 집거나 아무도 집지 않는다.
 
 로컬 검증(배포에는 쓰지 않는다):
 
