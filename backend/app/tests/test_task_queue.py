@@ -484,3 +484,76 @@ def test_live_lease_is_not_reclaimed(sessions, queue):
         row = _row(db, put.id)
         assert row.status is TaskStatus.PROCESSING
         assert row.lease_token == lease.token
+
+
+# ─────────────────── 작업 타입 (Java 전환, 설계 M3a 2절) ───────────────────
+
+
+def _queue_for(sessions, types):
+    from app.infra.queue import DbTaskQueue, QueueSettings
+
+    return DbTaskQueue(
+        session_factory=sessions,
+        settings=QueueSettings(_env_file=None),
+        types=types,
+    )
+
+
+def test_claim_only_picks_listed_types(sessions):
+    from app.infra.queue import enqueue
+
+    with sessions() as db:
+        enqueue(db, "meal.analyze", {"n": 1})
+        enqueue(db, "feedback.meal", {"n": 2})
+        db.commit()
+
+    lease = _queue_for(sessions, frozenset({"feedback.meal"})).claim()
+
+    assert lease is not None
+    assert lease.task.type == "feedback.meal"
+    with sessions() as db:
+        left = db.execute(select(Task).where(Task.type == "meal.analyze")).scalar_one()
+        assert left.status is TaskStatus.PENDING
+        assert left.attempts == 0
+
+
+def test_claim_with_no_types_claims_nothing(sessions):
+    from app.infra.queue import enqueue
+
+    with sessions() as db:
+        enqueue(db, "meal.analyze", {"n": 1})
+        db.commit()
+
+    assert _queue_for(sessions, frozenset()).claim() is None
+
+
+def test_claim_still_reclaims_expired_leases_of_other_types(sessions):
+    """만료 회수는 타입과 무관하다 — 어느 워커가 회수해도 결과가 같다."""
+    from app.infra.queue import enqueue
+
+    with sessions() as db:
+        enqueue(db, "meal.analyze", {"n": 1})
+        db.commit()
+    _queue_for(sessions, frozenset({"meal.analyze"})).claim()
+    with sessions() as db:
+        db.execute(update(Task).values(lease_expires_at=func.now() - text("interval '1 second'")))
+        db.commit()
+
+    assert _queue_for(sessions, frozenset({"feedback.meal"})).claim() is None
+
+    with sessions() as db:
+        assert db.execute(select(Task.status)).scalar_one() is TaskStatus.PENDING
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("", frozenset()),
+        ("meal.analyze", frozenset({"meal.analyze"})),
+        (" meal.analyze , feedback.meal ,, ", frozenset({"meal.analyze", "feedback.meal"})),
+    ],
+)
+def test_java_task_types_parses_a_comma_list(raw, expected):
+    from app.infra.queue import QueueSettings, java_task_types
+
+    assert java_task_types(QueueSettings(_env_file=None, JAVA_TASK_TYPES=raw)) == expected

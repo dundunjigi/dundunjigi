@@ -48,6 +48,11 @@ _JOBS: dict[str, Job] = {
 _NOT_IMPLEMENTED: dict[str, str] = {}
 
 
+def task_types() -> frozenset[str]:
+    """이 워커가 구현한 작업 타입 전부."""
+    return frozenset(_JOBS)
+
+
 def get_job(task_type: str) -> Job:
     """작업 타입에 맞는 `Job` 을 준다.
 

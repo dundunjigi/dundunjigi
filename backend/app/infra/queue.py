@@ -60,6 +60,14 @@ class QueueSettings(BaseSettings):
     """워커 프로세스 하나가 돌리는 폴링 스레드 수 = 동시에 처리하는 작업 수. 작업 시간은 거의
     AI 응답 대기라 스레드로 충분하다. LLM API 의 동시 처리량을 재고 나서 맞춘다. 스레드 하나가
     한순간에 커넥션을 하나씩만 짧게 쓰므로 DB 풀 상한을 넘을 수 없다 — 워커가 기동할 때 확인한다."""
+    JAVA_TASK_TYPES: str = ""
+    """Java 워커가 맡는 작업 타입 (쉼표 목록). Python 워커는 이 타입을 집지 않는다.
+    운영은 비운다 — Java 워커가 없다. 설계 `2026-12-02-be-java-m3a-worker-design.md` 2절."""
+
+
+def java_task_types(settings: QueueSettings) -> frozenset[str]:
+    """`JAVA_TASK_TYPES` 를 읽는다. 공백은 떼고 빈 항목은 버린다. Java `QueueProperties.javaTaskTypes` 와 같은 규칙."""
+    return frozenset(t.strip() for t in settings.JAVA_TASK_TYPES.split(",") if t.strip())
 
 
 def enqueue(db: Session, task_type: str, payload: dict[str, Any]) -> None:
@@ -141,19 +149,26 @@ class DbTaskQueue:
         session_factory: Callable[[], Session] = SessionLocal,
         *,
         settings: QueueSettings | None = None,
+        types: frozenset[str] | None = None,
     ) -> None:
         self._session_factory = session_factory
+        self._types = types  # None 이면 타입 조건 없음
         self._settings = settings or QueueSettings()
 
     def claim(self) -> Lease | None:
         """만료된 lease 를 회수한 뒤 작업 하나를 빌린다. 빌린 사실은 곧바로 커밋한다."""
+        if self._types is not None and not self._types:
+            return None  # 맡은 타입이 없다 — 회수도 하지 않는다(다른 워커가 한다)
         with self._session_factory() as db:
             self._reclaim_expired(db)
             db.commit()
 
+            stmt = select(Task).where(Task.status == TaskStatus.PENDING, Task.next_run_at <= func.now())
+            if self._types is not None:
+                # 타입은 필터일 뿐 정렬 키가 아니다 — ix_task_queue_pending(next_run_at, created_at) 그대로 탄다.
+                stmt = stmt.where(Task.type.in_(sorted(self._types)))
             row = db.execute(
-                select(Task)
-                .where(Task.status == TaskStatus.PENDING, Task.next_run_at <= func.now())
+                stmt
                 # 정렬 키는 `ix_task_queue_pending` 의 컬럼 순서(next_run_at, created_at)와
                 # 같아야 한다. `ORDER BY created_at` 만 쓰면 선두 컬럼이 어긋나 인덱스가
                 # 정렬을 못 태우고, LIMIT 1 이전에 조건에 맞는 PENDING 을 전부 읽어
@@ -354,5 +369,5 @@ class TaskQueue(Protocol):
     def release(self, lease: Lease) -> None: ...
 
 
-def build_task_queue(settings: QueueSettings | None = None) -> TaskQueue:
-    return DbTaskQueue(settings=settings)
+def build_task_queue(settings: QueueSettings | None = None, types: frozenset[str] | None = None) -> TaskQueue:
+    return DbTaskQueue(settings=settings, types=types)
