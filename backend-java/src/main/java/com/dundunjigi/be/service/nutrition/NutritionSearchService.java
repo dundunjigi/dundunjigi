@@ -2,6 +2,7 @@ package com.dundunjigi.be.service.nutrition;
 
 import com.dundunjigi.be.core.error.ApiError;
 import com.dundunjigi.be.core.error.ErrorCode;
+import com.dundunjigi.be.core.text.PythonStrings;
 import com.dundunjigi.be.repository.FoodRefSearchRepository;
 import com.dundunjigi.be.repository.FoodRefSearchRepository.Match;
 import java.math.BigDecimal;
@@ -69,7 +70,7 @@ public class NutritionSearchService {
         List<String> tokens = new ArrayList<>();
         StringBuilder current = new StringBuilder();
         query.codePoints().forEach(cp -> {
-            if (isPythonSpace(cp)) {
+            if (PythonStrings.isSpace(cp)) {
                 addNormalized(tokens, current);
             } else {
                 current.appendCodePoint(cp);
@@ -85,14 +86,6 @@ public class NutritionSearchService {
             tokens.add(normalized);
         }
         raw.setLength(0);
-    }
-
-    /**
-     * Python {@code str.isspace()}. Java {@link Character#isWhitespace} 와 다르다 — NBSP(U+00A0 · U+2007 · U+202F)와
-     * U+0085 도 공백이다.
-     */
-    static boolean isPythonSpace(int cp) {
-        return Character.isWhitespace(cp) || cp == 0x85 || cp == 0xA0 || cp == 0x2007 || cp == 0x202F;
     }
 
     /**
