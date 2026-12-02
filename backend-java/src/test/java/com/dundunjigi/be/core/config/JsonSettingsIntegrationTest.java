@@ -3,6 +3,7 @@ package com.dundunjigi.be.core.config;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.dundunjigi.be.domain.medication.DrugName;
 import com.dundunjigi.be.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -55,6 +56,19 @@ class JsonSettingsIntegrationTest extends IntegrationTest {
         assertThat(mapper.readValue("{\"color\":null}", Paint.class)).isEqualTo(new Paint(null));
         for (String bad : new String[] {"\"1\"", "\" GREEN\"", "\"GREEN \"", "\"green\"", "\"\"", "true", "1.0", "[\"GREEN\"]"}) {
             assertThatThrownBy(() -> mapper.readValue("{\"color\":" + bad + "}", Paint.class))
+                    .as(bad).isInstanceOf(Exception.class);
+        }
+    }
+
+    record Prescription(DrugName drug) {}
+
+    /** 값이 한글인 열거형은 @JsonValue 값으로 읽고 쓴다 — 상수 이름은 받지 않는다. */
+    @Test
+    void json_value_enum_uses_its_value_strictly() {
+        assertThat(mapper.readValue("{\"drug\":\"위고비\"}", Prescription.class)).isEqualTo(new Prescription(DrugName.WEGOVY));
+        assertThat(mapper.writeValueAsString(new Prescription(DrugName.MOUNJARO))).isEqualTo("{\"drug\":\"마운자로\"}");
+        for (String bad : new String[] {"\"WEGOVY\"", "\" 위고비\"", "\"위고비 \"", "\"0\"", "0"}) {
+            assertThatThrownBy(() -> mapper.readValue("{\"drug\":" + bad + "}", Prescription.class))
                     .as(bad).isInstanceOf(Exception.class);
         }
     }
