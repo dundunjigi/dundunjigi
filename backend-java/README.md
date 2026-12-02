@@ -4,7 +4,7 @@ Python `backend/` 를 Java + Spring Boot 로 옮기는 중이다. 설계와 전�
 전환이 끝날 때까지 두 BE 가 **같은 DB** 를 쓰고, 엔드포인트 묶음별로 Caddy 경로를 넘긴다.
 
 - 스택: Java 21 · Spring Boot · Spring Data JPA · PostgreSQL
-- 지금 상태: **M2a — users · user-states.** 트래픽은 **스테이징에서만** 받는다 — Caddy 가 `infra/caddy/java-routes` 의 경로만 Java 로 보낸다([infra/README.md](../infra/README.md#java-be-공존)). 운영은 아직 Python 이 전부 받는다.
+- 지금 상태: **M2b — users · user-states · 영양정보 후보 검색.** 트래픽은 **스테이징에서만** 받는다 — Caddy 가 `infra/caddy/java-routes` 의 경로만 Java 로 보낸다([infra/README.md](../infra/README.md#java-be-공존)). 운영은 아직 Python 이 전부 받는다.
 
 | 엔드포인트 | 비고 |
 |---|---|
@@ -12,6 +12,7 @@ Python `backend/` 를 Java + Spring Boot 로 옮기는 중이다. 설계와 전�
 | `GET` · `PATCH /api/v1/users/me` | `X-User-Id` 필요 |
 | `POST /api/v1/user-states` | 201 |
 | `GET /api/v1/user-states/latest` | `recorded_at` 이 가장 늦은 기록 |
+| `GET /api/v1/nutrition/candidates` | 공공 DB 후보 검색(부분일치 → 퍼지). 쿼리는 Starlette 처럼 직접 읽는다(`core/web/PythonQuery`) — 같은 키는 마지막 값 |
 | `/health` · `/health/ready` | Caddy 는 `/health` 를 계속 Python 으로 보낸다 |
 
 Q/Q/S 채점기(`domain/scoring/`)는 M1 에서 들어온 라이브러리이고 아직 호출하는 엔드포인트가 없다.
@@ -71,6 +72,8 @@ Python(FastAPI · pydantic v2)이 받고 내는 JSON 과 같아야 한다. 그�
 - **열거형은 상수 이름과 정확히 같은 문자열만** 받는다 (`StrictEnumDeserializer`) — 대소문자 · 공백 변형을 받지 않는다.
 - **정수 필드는 `accept-float-as-int: false`** — `2.5` 는 422. 다만 pydantic lax 모드가 받는 `3.0` · `"3"` · `" 3 "` 은 받아야 하는 필드가 있어
   그런 곳은 노드로 받아 직접 읽는다 (`PydanticInt`, `RecordedAtParser`). 규칙은 계약 비교 테스트로 Python 과 맞춘 것이다.
+- **쿼리 파라미터 정수는 `core/validation/PydanticIntString`** — pydantic lax 규칙(`" 5"` · `"+5"` · `"5.0"` · `"1_0"` 받음, `"5."` · `"1e1"` · `"1__0"` 거부).
+  쿼리 검증(422)은 `X-User-Id`(401) 다음이다 — FastAPI 는 의존성을 먼저 푼다. 그래서 `@RequestParam` 대신 컨트롤러 본문에서 읽는다.
 - **시각 문자열은 `core/time/PythonTime` 으로 만든다.** KST 로 바꾼 `isoformat()` 과 글자까지 같다 — 마이크로초가 0 이면 생략, 아니면 6자리.
 - **JSON 문법 오류는 `X-User-Id` 검사보다 먼저 422 로 나간다.** FastAPI 는 문법 → 의존성(헤더) → 본문 검증 순인데 Spring 은 인자 순서대로 풀기 때문에
   `core/web/JsonBodyFilter` 가 `/api/**` 의 본문을 미리 읽어 문법만 먼저 본다. 미리 읽는 본문은 1 MiB 까지고, 넘으면 이 선검사만 건너뛴다.
@@ -81,6 +84,7 @@ Python(FastAPI · pydantic v2)이 받고 내는 JSON 과 같아야 한다. 그�
 |---|---|---|
 | 끝에 `/` 가 붙은 경로 (`/api/v1/users/me/`) | 307 리다이렉트 | 404 — 옮기지 않았다. 그래서 Caddy 는 `java-routes` 에 **정확한 경로**만 적고, 이런 변형은 Python 이 받는다 |
 | `recordedAt` 이 UTC 기준 1년 이전 (`0001-01-01T00:00:00+09:00`) | 500 (`astimezone` OverflowError) | 422 — 처리되지 않은 오류를 따라 하지 않는다 |
+| 쿼리 문자열에 인코딩하지 않은 `{ } \| ^ " < > \` · 백틱 | uvicorn 이 그대로 넘겨 Python 이 처리한다 | Spring 에 닿기 전에 Tomcat 이 400(자체 HTML)으로 끊는다. 클라이언트(Flutter `Uri`)는 늘 인코딩해 보내므로 옮기지 않았다. 쿼리의 인코딩하지 않은 비 ASCII 바이트는 확인하지 않았다(JDK 클라이언트로 보낼 수 없다) |
 
 ## 계약 비교 테스트
 
