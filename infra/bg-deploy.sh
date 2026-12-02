@@ -59,6 +59,7 @@ echo "배포: $ENV ${ACTIVE:-(첫 전환)} → $NEXT ($TAG)"
 # 운영 compose 에는 없어 JAVA 가 빈 값이고, 아래 ${JAVA:+…} 는 모두 사라져 예전 명령 그대로다.
 JAVA=
 if has_java; then JAVA=1; fi
+require_empty_task_types_without_java "$JAVA" || exit 1
 # api 와 Caddy 를 뺀 나머지. worker · ai (+ COMPOSE_PROFILES=stub 이면 ai-stub). api-java-* 도 뺀다.
 # worker-java 도 뺀다 — 이미지 태그(WORKER_JAVA_TAG)를 따로 주고 JAVA_TASK_TYPES 가 있을 때만 올린다 (아래).
 mapfile -t OTHERS < <("${COMPOSE[@]}" config --services | grep -vxE 'db|caddy|api-blue|api-green|api-java-blue|api-java-green|migrate|worker-java')
@@ -66,6 +67,8 @@ BUILD=("api-$NEXT")
 for s in "${OTHERS[@]}"; do [ "$s" = worker ] || BUILD+=("$s"); done
 
 SWITCHED=
+# 배포 전에 Java 워커가 떠 있었는가 — 실패 복구가 안 떠 있던 컨테이너를 켜지 않게
+WORKER_JAVA_WAS=
 # 전환 전에 실패하면 새 쪽을 내리고(api 별칭으로 ai 의 역호출을 받지 않게) 옛 워커를 다시 켠다.
 # 워커는 전환 전까지 정지만 하고 다시 만들지 않으므로 그대로 start 하면 옛 이미지다.
 on_exit() {
@@ -74,7 +77,7 @@ on_exit() {
   echo "전환 전에 실패 — $NEXT 를 내리고 옛 워커를 다시 켠다. 사용자는 계속 ${ACTIVE:-옛 api} 를 쓴다" >&2
   "${COMPOSE[@]}" stop "api-$NEXT" ${JAVA:+"api-java-$NEXT"} || true
   docker start "glp1-$ENV-worker" >/dev/null 2>&1 || true
-  [ -z "$JAVA" ] || docker start "glp1-$ENV-worker-java" >/dev/null 2>&1 || true
+  [ -z "$WORKER_JAVA_WAS" ] || docker start "glp1-$ENV-worker-java" >/dev/null 2>&1 || true
 }
 trap on_exit EXIT
 
@@ -86,6 +89,9 @@ trap on_exit EXIT
 [ -z "$JAVA" ] || "${COMPOSE[@]}" build "api-java-$NEXT"
 # 마이그레이션 전에 옛 워커를 내린다 — 행 잠금을 쥐고 있으면 ADD COLUMN 이 막히고, 새 enum 값을
 # 옛 코드가 읽으면 터진다 (예: 9a1c4e7b2d3f). 처리 중인 작업은 stop_grace_period(60초) 안에 끝낸다.
+if [ -n "$JAVA" ]; then
+  WORKER_JAVA_WAS=$(docker ps -q -f "name=^glp1-$ENV-worker-java$")
+fi
 "${COMPOSE[@]}" stop worker ${JAVA:+worker-java}
 # 옛 api 가 계속 요청을 받는 중이다. 옛 코드와 호환되는 마이그레이션만 넣는다 (J4).
 "${COMPOSE[@]}" run --rm migrate
@@ -129,7 +135,10 @@ OTHERS_RC=0
 # Java 워커는 새 색의 Java 이미지로, JAVA_TASK_TYPES 가 있을 때만 띄운다. Python worker 와 같은 값을 받는다.
 # 값이 비었으면 위에서 내린 채로 둔다 (되돌리기 — infra/README.md).
 if java_worker_wanted; then
-  WORKER_JAVA_TAG=$TAG "${COMPOSE[@]}" up -d --wait --no-deps worker-java || OTHERS_RC=$?
+  WORKER_JAVA_TAG=$TAG "${COMPOSE[@]}" up -d --wait --no-deps worker-java || {
+    OTHERS_RC=$?
+    echo "worker-java 를 띄우지 못했다 — JAVA_TASK_TYPES 를 비우고 worker 를 재기동해야 그 타입이 처리된다" >&2
+  }
 fi
 
 # 디스크는 50GB 고정이다. 롤백용 태그 하나와 지금 태그만 남긴다.

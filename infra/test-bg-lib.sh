@@ -111,6 +111,19 @@ has_java && fail "Java 서비스가 없으면 false"
   if java_worker_wanted; then fail "운영(Java 없음)에서 Java 워커를 띄운다"; fi
 )
 
+# --- export 접두 · 앞 공백 · 운영(Java 없음)에서 값이 차 있으면 거부 ---
+(
+  ENV_FILE="$TMP/worker2.env"; unset JAVA_TASK_TYPES
+  printf '  export JAVA_TASK_TYPES=meal.analyze
+' >"$ENV_FILE"
+  [ "$(java_task_types)" = meal.analyze ] || fail "export 접두: $(java_task_types)"
+  require_empty_task_types_without_java "" 2>/dev/null && fail "Java 없는데 값이 차 있으면 거부해야 한다"
+  require_empty_task_types_without_java 1 || fail "Java 가 있으면 통과"
+  printf 'JAVA_TASK_TYPES=
+' >"$ENV_FILE"
+  require_empty_task_types_without_java "" || fail "빈 값이면 통과"
+)
+
 # --- 운영: 바꾸기 전과 글자 하나까지 같다 ---
 (
   ENV=prod

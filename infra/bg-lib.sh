@@ -49,10 +49,20 @@ java_task_types() {
   if [ -n "${JAVA_TASK_TYPES+x}" ]; then
     v=$JAVA_TASK_TYPES
   else
-    v=$({ grep -E '^JAVA_TASK_TYPES=' "$ENV_FILE" 2>/dev/null || true; } | tail -n 1 | cut -d= -f2-)
+    # compose 의 dotenv 처럼 앞 공백과 `export ` 접두를 받아들인다
+    v=$({ grep -E '^[[:space:]]*(export[[:space:]]+)?JAVA_TASK_TYPES=' "$ENV_FILE" 2>/dev/null || true; } | tail -n 1 | sed -E 's/^[^=]*=//')
   fi
   v=${v//$'\r'/}; v=${v//\"/}; v=${v//\'/}; v=${v// /}
   printf '%s' "$v"
+}
+
+# Java 워커가 없는 환경(운영)에서 JAVA_TASK_TYPES 가 차 있으면 Python worker 가 그 타입을 영영 집지 않는다.
+# 인자: Java 서비스가 있으면 비어 있지 않은 값 (bg-deploy.sh · bg-switch.sh 의 $JAVA). 걸리면 아무것도 바꾸기 전에 멈춘다.
+require_empty_task_types_without_java() { # JAVA
+  if [ -z "${1:-}" ] && [ -n "$(java_task_types)" ]; then
+    echo "JAVA_TASK_TYPES 는 Java 워커가 없는 $ENV 에서 비어 있어야 한다" >&2
+    return 1
+  fi
 }
 
 # Java 워커를 띄워야 하는가: Java 서비스가 있는 환경이고 JAVA_TASK_TYPES 가 비어 있지 않다.

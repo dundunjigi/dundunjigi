@@ -33,6 +33,7 @@ if has_java; then
   JAVA=1
   if docker image inspect "glp1-$ENV-be-java:$TARGET_TAG" >/dev/null 2>&1; then JAVA_TARGET=1; fi
 fi
+require_empty_task_types_without_java "$JAVA" || exit 1
 echo "롤백: $ENV $ACTIVE → $TARGET ($TARGET_TAG)"
 if [ -n "$JAVA" ] && [ -z "$JAVA_TARGET" ]; then
   echo "glp1-$ENV-be-java:$TARGET_TAG 이미지가 없다 — Python 만 되돌리고 Java 경로도 Python 이 받는다"
@@ -52,7 +53,7 @@ sleep 15
 "${COMPOSE[@]}" stop -t 30 "api-$ACTIVE" ${JAVA:+"api-java-$ACTIVE"}
 "${COMPOSE[@]}" up -d --wait --no-deps worker
 # Java 워커도 TARGET 색 이미지로 다시 올린다 (JAVA_TASK_TYPES 가 있을 때만 — 비면 Python worker 가 전부 맡는다).
-if [ -n "$JAVA" ] && [ -n "$(java_task_types)" ]; then
+if java_worker_wanted; then
   if [ -n "$JAVA_TARGET" ]; then
     WORKER_JAVA_TAG=$TARGET_TAG "${COMPOSE[@]}" up -d --wait --no-deps worker-java
   else
