@@ -4,13 +4,13 @@ import java.util.UUID;
 import java.util.regex.Pattern;
 
 /** Python {@code uuid.UUID(str)} 와 같은 규칙으로 UUID 문자열을 읽는다. */
-final class PythonUuid {
+public final class PythonUuid {
 
     private static final Pattern HEX32 = Pattern.compile("[0-9a-fA-F]{32}");
 
     private PythonUuid() {}
 
-    static UUID parse(String raw) {
+    public static UUID parse(String raw) {
         String hex = raw.replace("urn:", "").replace("uuid:", "");
         hex = stripBraces(hex).replace("-", "");
         if (!HEX32.matcher(hex).matches()) {

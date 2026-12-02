@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,14 +44,42 @@ public class NutritionSearchService {
     @Transactional(readOnly = true)
     public NutritionCandidates search(String query, int limit) {
         List<String> tokens = tokenize(query);
+        String rejected = rejection(tokens);
+        if (rejected != null) {
+            throw new ApiError(ErrorCode.VALIDATION_ERROR, rejected, 422);
+        }
+        return new NutritionCandidates(find(tokens, limit).stream().map(NutritionSearchService::toCandidate).toList());
+    }
+
+    /**
+     * 음식명으로 찾은 1위 후보의 id — Python {@code services.nutrition.resolve_by_name}. 후보 목록 맨 위와 같은 음식이다
+     * ({@code limit=1} 이어도 1위는 같다: 부분일치는 같은 정렬의 LIMIT, 퍼지는 부분일치가 0건일 때만 1위를 채운다).
+     * 후보가 없거나 검색어로 쓸 수 없는 이름(정규화하면 빈 문자열 · 단어 수 초과)이면 empty.
+     *
+     * <p>바깥 트랜잭션이 있으면 거기 참여한다(REQUIRED) — readOnly 는 참여한 트랜잭션을 바꾸지 않는다.
+     */
+    @Transactional(readOnly = true)
+    public Optional<String> resolveByName(String name) {
+        List<String> tokens = tokenize(name);
+        if (rejection(tokens) != null) {
+            return Optional.empty();
+        }
+        return find(tokens, 1).stream().findFirst().map(Match::id);
+    }
+
+    /** 검색어 규칙 위반이면 그 메시지 (Python {@code _search_food_refs} 의 ValueError), 아니면 null. */
+    private static String rejection(List<String> tokens) {
         int longest = tokens.stream().mapToInt(t -> t.codePointCount(0, t.length())).max().orElse(0);
         if (longest < MIN_QUERY_LENGTH) {
-            throw new ApiError(ErrorCode.VALIDATION_ERROR, "검색어를 입력해 주세요.", 422);
+            return "검색어를 입력해 주세요.";
         }
         if (tokens.size() > MAX_QUERY_TOKENS) {
-            throw new ApiError(ErrorCode.VALIDATION_ERROR, "검색어는 " + MAX_QUERY_TOKENS + " 단어까지 가능합니다.", 422);
+            return "검색어는 " + MAX_QUERY_TOKENS + " 단어까지 가능합니다.";
         }
+        return null;
+    }
 
+    private List<Match> find(List<String> tokens, int limit) {
         List<Match> exact = foods.searchByTokens(tokens, limit);
         List<Match> found = new ArrayList<>(exact);
         // 조각이 하나뿐이면 2단계 조건이 1단계와 같아져 새로 찾는 게 없다 — 돌리지 않는다(Python 과 같은 가드).
@@ -59,7 +88,7 @@ public class NutritionSearchService {
             found.addAll(foods.searchByBigrams(bigrams, minOverlap(bigrams), limit - found.size(),
                     exact.stream().map(Match::id).toList()));
         }
-        return new NutritionCandidates(found.stream().map(NutritionSearchService::toCandidate).toList());
+        return found;
     }
 
     /**

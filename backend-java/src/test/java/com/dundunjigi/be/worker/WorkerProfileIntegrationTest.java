@@ -2,22 +2,19 @@ package com.dundunjigi.be.worker;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.dundunjigi.be.infra.ai.AiClient;
-import com.dundunjigi.be.infra.queue.ClaimedTask;
 import com.dundunjigi.be.support.AlembicPostgres;
-import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.web.server.context.WebServerApplicationContext;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.annotation.Bean;
-import org.springframework.context.annotation.Import;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
-/** worker 프로파일: 웹 서버 없이 뜨고 WorkerRunner 가 있다. autostart=false 라 검사만 하고 돌아온다. */
+/**
+ * worker 프로파일: 웹 서버 없이 뜨고 WorkerRunner 가 있다. autostart=false 라 검사만 하고 돌아온다.
+ * meal.analyze 는 실제 {@code AnalyzeMealJob} 빈이 맡는다 (WorkerChecks 가 타입마다 작업이 있는지 본다).
+ */
 @SpringBootTest(
         properties = {
             "spring.profiles.active=worker",
@@ -26,40 +23,11 @@ import org.springframework.test.context.DynamicPropertySource;
             "worker.autostart=false",
             "spring.main.web-application-type=none"
         })
-@Import(WorkerProfileIntegrationTest.TestJobs.class)
 class WorkerProfileIntegrationTest {
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
         AlembicPostgres.register(registry);
-    }
-
-    @TestConfiguration
-    static class TestJobs {
-        @Bean
-        Job<Object, Object> fakeAnalyze() {
-            return new Job<>() {
-                @Override
-                public String type() {
-                    return "meal.analyze";
-                }
-
-                @Override
-                public Object load(ClaimedTask task) {
-                    return null;
-                }
-
-                @Override
-                public Object callAi(Object ctx, AiClient ai) {
-                    return null;
-                }
-
-                @Override
-                public Map<String, Object> apply(ClaimedTask task, Object ctx, Object response) {
-                    return null;
-                }
-            };
-        }
     }
 
     @Autowired
