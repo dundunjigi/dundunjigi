@@ -60,4 +60,22 @@ public final class LayerRules {
                         .orShould().beAnnotatedWith(JAKARTA_TX)
                         .allowEmptyShould(true));
     }
+
+    /** 트랜잭션을 코드로 여닫는 건 큐뿐이다. 나머지는 service 의 @Transactional 로 경계를 정한다. */
+    public static ArchRule programmaticTransactionsOnlyInQueue(String root) {
+        return noClasses().that().resideInAPackage(root + "..")
+                .and().resideOutsideOfPackage(root + ".infra.queue..")
+                .should().dependOnClassesThat().haveFullyQualifiedName(
+                        "org.springframework.transaction.support.TransactionTemplate")
+                .allowEmptyShould(true);
+    }
+
+    /** SQL 직접 실행은 repository 와 큐에서만 (헬스체크 제외). */
+    public static ArchRule jdbcOnlyInRepositoriesAndQueue(String root) {
+        return noClasses().that().resideInAPackage(root + "..")
+                .and().resideOutsideOfPackages(
+                        root + ".repository..", root + ".infra.queue..", root + ".core.health..")
+                .should().dependOnClassesThat().resideInAPackage("org.springframework.jdbc.core..")
+                .allowEmptyShould(true);
+    }
 }

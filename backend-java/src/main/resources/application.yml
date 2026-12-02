@@ -46,3 +46,12 @@ db:
   password: ${DB_PASSWORD:}
   pool-size: ${DB_POOL_SIZE:5}
   max-overflow: ${DB_MAX_OVERFLOW:10}
+
+queue:
+  poll-interval-sec: ${QUEUE_POLL_INTERVAL_SEC:1.0}
+  max-attempts: ${QUEUE_MAX_ATTEMPTS:3}
+  backoff-base-sec: ${QUEUE_BACKOFF_BASE_SEC:30}
+  lease-sec: ${QUEUE_LEASE_SEC:120}
+  worker-threads: ${QUEUE_WORKER_THREADS:4}
+  # Java 워커가 맡는 작업 타입. Python 워커는 이 타입을 빼고 집는다 (설계 M3a 2절)
+  java-task-types: ${JAVA_TASK_TYPES:}
