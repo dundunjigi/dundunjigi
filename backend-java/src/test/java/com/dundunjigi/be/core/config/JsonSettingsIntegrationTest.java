@@ -72,4 +72,30 @@ class JsonSettingsIntegrationTest extends IntegrationTest {
                     .as(bad).isInstanceOf(Exception.class);
         }
     }
+
+    /** 필드에 단 @JsonValue. */
+    enum Size {
+        SMALL("s"), LARGE("l");
+        @com.fasterxml.jackson.annotation.JsonValue private final String code;
+        Size(String code) { this.code = code; }
+    }
+
+    /** 비공개 메서드에 단 @JsonValue. */
+    enum Tone {
+        LOUD("큰");
+        private final String label;
+        Tone(String label) { this.label = label; }
+        @com.fasterxml.jackson.annotation.JsonValue private String label() { return label; }
+    }
+
+    record Order(Size size, Tone tone) {}
+
+    /** 공개 메서드가 아닌 @JsonValue 도 직렬화와 같은 값으로 읽는다 — 조용히 상수 이름으로 돌아가지 않는다. */
+    @Test
+    void json_value_on_field_or_private_method_is_honoured() {
+        assertThat(mapper.writeValueAsString(new Order(Size.LARGE, Tone.LOUD))).isEqualTo("{\"size\":\"l\",\"tone\":\"큰\"}");
+        assertThat(mapper.readValue("{\"size\":\"l\",\"tone\":\"큰\"}", Order.class)).isEqualTo(new Order(Size.LARGE, Tone.LOUD));
+        assertThatThrownBy(() -> mapper.readValue("{\"size\":\"LARGE\"}", Order.class)).isInstanceOf(Exception.class);
+        assertThatThrownBy(() -> mapper.readValue("{\"tone\":\"LOUD\"}", Order.class)).isInstanceOf(Exception.class);
+    }
 }
