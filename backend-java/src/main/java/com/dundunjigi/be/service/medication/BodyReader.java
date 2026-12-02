@@ -34,7 +34,8 @@ final class BodyReader {
         for (String f : camelFields) {
             known.add(f);
             known.add(snake(f));
-            if (body.has(f) && body.has(snake(f))) {
+            // 한 단어 필드(snake 와 이름이 같다)는 두 이름이 아니다 — 빼지 않으면 그 필드가 늘 422 가 된다
+            if (!f.equals(snake(f)) && body.has(f) && body.has(snake(f))) {
                 throw new RequestValidationError("body", "alias_and_name");
             }
         }
