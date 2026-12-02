@@ -1,6 +1,7 @@
 package com.dundunjigi.be.service.userstate;
 
 import com.dundunjigi.be.core.error.RequestValidationError;
+import com.dundunjigi.be.core.validation.PydanticInt;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;

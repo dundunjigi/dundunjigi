@@ -1,5 +1,6 @@
 package com.dundunjigi.be.service.userstate;
 
+import com.dundunjigi.be.core.validation.PydanticInt;
 import com.dundunjigi.be.domain.user.GiSeverity;
 import com.dundunjigi.be.domain.user.GiSymptomCode;
 import com.fasterxml.jackson.annotation.JsonProperty;
