@@ -25,15 +25,16 @@ export GLP1_BG_DIR=$TMP ENV=staging
 old_write_upstream() { printf 'import gate %s:8000 {args[0]}\n' "$2" >"$1.tmp"; mv "$1.tmp" "$1"; }
 old_serving() { sed -n 's/^import gate glp1-[a-z]*-api-\(blue\|green\):8000 .*/\1/p' "$1"; }
 
-ROUTES='/api/v1/users/profile /api/v1/users/me /api/v1/user-states /api/v1/user-states/latest'
+# 지금 caddy/java-routes 의 목록. 경로를 더하면 여기도 같이 고친다. 와일드카드(`*`)가 있어 아래 비교는 고정 문자열(-F)이다.
+ROUTES='/api/v1/users/profile /api/v1/users/me /api/v1/user-states /api/v1/user-states/latest /api/v1/nutrition/candidates /api/v1/medications /api/v1/medications/*'
 
 # --- 스테이징: 분기 줄 ---
 caddy_has_split() { return 0; }
 write_upstream "$TMP/a" glp1-staging-api-blue glp1-staging-api-java-blue
-grep -qx "import gate_split {args\[0\]} glp1-staging-api-blue:8000 glp1-staging-api-java-blue:8000 $ROUTES" "$TMP/a" \
+grep -qxF "import gate_split {args[0]} glp1-staging-api-blue:8000 glp1-staging-api-java-blue:8000 $ROUTES" "$TMP/a" \
   || fail "split 줄: $(cat "$TMP/a")"
 write_upstream "$TMP/g" glp1-staging-api-green glp1-staging-api-java-green
-grep -qx "import gate_split {args\[0\]} glp1-staging-api-green:8000 glp1-staging-api-java-green:8000 $ROUTES" "$TMP/g" \
+grep -qxF "import gate_split {args[0]} glp1-staging-api-green:8000 glp1-staging-api-java-green:8000 $ROUTES" "$TMP/g" \
   || fail "green split 줄: $(cat "$TMP/g")"
 
 write_upstream "$TMP/b" glp1-staging-api-blue ""

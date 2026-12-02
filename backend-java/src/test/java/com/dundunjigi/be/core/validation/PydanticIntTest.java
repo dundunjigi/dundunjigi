@@ -1,4 +1,4 @@
-package com.dundunjigi.be.service.userstate;
+package com.dundunjigi.be.core.validation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -9,7 +9,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import tools.jackson.databind.json.JsonMapper;
 
-/** 규칙은 UserStatesContractTest 로 Python 과 맞춘 것. */
+/** 규칙은 UserStatesContractTest · MedicationsContractTest 로 Python 과 맞춘 것. */
 class PydanticIntTest {
 
     static final JsonMapper JSON = JsonMapper.builder().build();
@@ -29,6 +29,7 @@ class PydanticIntTest {
         assertThat(parse("\" 3 \"")).isEqualTo(3);
         assertThat(parse("\"3.0\"")).isEqualTo(3);
         assertThat(parse("\"+3\"")).isEqualTo(3);
+        assertThat(parse("\"1_0\"")).isEqualTo(10);
     }
 
     @ParameterizedTest

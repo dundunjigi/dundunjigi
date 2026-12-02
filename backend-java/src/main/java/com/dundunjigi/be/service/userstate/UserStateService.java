@@ -4,6 +4,7 @@ import com.dundunjigi.be.core.error.ApiError;
 import com.dundunjigi.be.core.error.ErrorCode;
 import com.dundunjigi.be.core.error.RequestValidationError;
 import com.dundunjigi.be.core.time.PythonTime;
+import com.dundunjigi.be.core.validation.PydanticInt;
 import com.dundunjigi.be.domain.user.GiSymptom;
 import com.dundunjigi.be.domain.user.UserState;
 import com.dundunjigi.be.repository.UserRepository;

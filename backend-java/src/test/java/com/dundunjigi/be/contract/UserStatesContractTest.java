@@ -141,6 +141,17 @@ class UserStatesContractTest extends ContractTest {
     })
     void more_edge_bodies(String body) { post(user(), body); }
 
+    /** PydanticInt 를 core.validation 으로 옮기며 문자열을 PydanticIntString 으로 읽게 된 뒤의 모양 (M2c). */
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "\"0_3\"", "\"+3\"", "\" 3\"", "\"3 \"", "\"\\u00a03\\u00a0\"", "\"\\u30003\"", "\"\\t3\\n\"", "\"3_\"", "\"_3\"", "\"0__3\"",
+        "\"+_3\"", "\"03\"", "\"-0\"", "\"3.00\"", "\"3.0_0\"", "\"٣\"", "\"３\"", "\"0x3\"", "\"3e0\"", "\" \"", "\"+\"",
+        "\"2_147_483_648\"", "\"4_0\"", "\"0_0_3\"", "\"0__3_\"", "\"0_\"", "\"0__0\"", "\"0__3.0\"",
+    })
+    void appetite_level_string_shapes(String level) {
+        post(user(), "{\"weightKg\":70,\"appetiteLevel\":" + level + "}");
+    }
+
     /**
      * 의도된 차이: UTC 로 0년이 되는 시각. Python 은 처리되지 않은 오류(500)라 따라 하지 않고 Java 는 422 로 막는다.
      * Python 이 고쳐지면(422) 이 테스트를 both(...) 비교로 바꾼다.

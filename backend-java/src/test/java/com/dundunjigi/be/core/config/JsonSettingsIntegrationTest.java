@@ -3,6 +3,7 @@ package com.dundunjigi.be.core.config;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.dundunjigi.be.domain.medication.DrugName;
 import com.dundunjigi.be.support.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -57,5 +58,44 @@ class JsonSettingsIntegrationTest extends IntegrationTest {
             assertThatThrownBy(() -> mapper.readValue("{\"color\":" + bad + "}", Paint.class))
                     .as(bad).isInstanceOf(Exception.class);
         }
+    }
+
+    record Prescription(DrugName drug) {}
+
+    /** 값이 한글인 열거형은 @JsonValue 값으로 읽고 쓴다 — 상수 이름은 받지 않는다. */
+    @Test
+    void json_value_enum_uses_its_value_strictly() {
+        assertThat(mapper.readValue("{\"drug\":\"위고비\"}", Prescription.class)).isEqualTo(new Prescription(DrugName.WEGOVY));
+        assertThat(mapper.writeValueAsString(new Prescription(DrugName.MOUNJARO))).isEqualTo("{\"drug\":\"마운자로\"}");
+        for (String bad : new String[] {"\"WEGOVY\"", "\" 위고비\"", "\"위고비 \"", "\"0\"", "0"}) {
+            assertThatThrownBy(() -> mapper.readValue("{\"drug\":" + bad + "}", Prescription.class))
+                    .as(bad).isInstanceOf(Exception.class);
+        }
+    }
+
+    /** 필드에 단 @JsonValue. */
+    enum Size {
+        SMALL("s"), LARGE("l");
+        @com.fasterxml.jackson.annotation.JsonValue private final String code;
+        Size(String code) { this.code = code; }
+    }
+
+    /** 비공개 메서드에 단 @JsonValue. */
+    enum Tone {
+        LOUD("큰");
+        private final String label;
+        Tone(String label) { this.label = label; }
+        @com.fasterxml.jackson.annotation.JsonValue private String label() { return label; }
+    }
+
+    record Order(Size size, Tone tone) {}
+
+    /** 공개 메서드가 아닌 @JsonValue 도 직렬화와 같은 값으로 읽는다 — 조용히 상수 이름으로 돌아가지 않는다. */
+    @Test
+    void json_value_on_field_or_private_method_is_honoured() {
+        assertThat(mapper.writeValueAsString(new Order(Size.LARGE, Tone.LOUD))).isEqualTo("{\"size\":\"l\",\"tone\":\"큰\"}");
+        assertThat(mapper.readValue("{\"size\":\"l\",\"tone\":\"큰\"}", Order.class)).isEqualTo(new Order(Size.LARGE, Tone.LOUD));
+        assertThatThrownBy(() -> mapper.readValue("{\"size\":\"LARGE\"}", Order.class)).isInstanceOf(Exception.class);
+        assertThatThrownBy(() -> mapper.readValue("{\"tone\":\"LOUD\"}", Order.class)).isInstanceOf(Exception.class);
     }
 }
