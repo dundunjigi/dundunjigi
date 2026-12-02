@@ -10,3 +10,5 @@
 /api/v1/users/me
 /api/v1/user-states
 /api/v1/user-states/latest
+# M2b — nutrition
+/api/v1/nutrition/candidates
