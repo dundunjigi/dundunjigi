@@ -14,6 +14,7 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.SourceType;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -26,8 +27,13 @@ import org.hibernate.type.SqlTypes;
  * <p><b>행 하나 = 용량 변경 1건</b>이다. 투약 1회가 아니다. 부분 UNIQUE 인덱스({@code user_id WHERE effective_to IS NULL})
  * 때문에 새 행을 열기 전에 현재 행을 닫고 flush 해야 한다. DB ENUM {@code medication_stage} 에는 REDUCED 가 있다
  * (Alembic 817327c34a0e).
+ *
+ * <p><b>{@code @DynamicUpdate} — 바뀐 칸만 UPDATE 한다</b> (SQLAlchemy 와 같다). Hibernate 기본은 전체 칸을 쓰는데, 그러면
+ * 잠금 없이 읽어 둔 인스턴스(POST 의 현재 행 · 정정 캐스케이드가 잠그기 전에 올라온 이웃)를 고쳐 커밋할 때 그 사이 다른
+ * 트랜잭션이 커밋한 정정(dose_mg · stage · effective_from …)을 옛 값으로 되돌린다 ({@code MedicationServiceTest}).
  */
 @Entity
+@DynamicUpdate
 @Table(name = "medication_records")
 public class MedicationRecord {
 
