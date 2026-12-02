@@ -37,6 +37,42 @@ class FailureMessageTest {
     }
 
     @Test
+    void wrappedSqlExceptionKeepsOnlyTheTopLevelClassName() {
+        // 감싼 쪽 메시지가 원인 메시지(바인딩 값)를 옮겨 싣는 흔한 모양
+        java.sql.SQLException cause = new java.sql.SQLException("value 비밀");
+        assertThat(FailureMessage.of(new IllegalStateException("wrapped: " + cause.getMessage(), cause)))
+                .isEqualTo("IllegalStateException");
+    }
+
+    @Test
+    void wrappedDataAccessExceptionDeepInTheChainKeepsOnlyTheTopLevelClassName() {
+        Exception cause = new org.springframework.dao.DataIntegrityViolationException("Key (name)=(비밀)");
+        RuntimeException top = new RuntimeException("outer 비밀", new IllegalArgumentException("mid 비밀", cause));
+        assertThat(FailureMessage.of(top)).isEqualTo("RuntimeException");
+    }
+
+    @Test
+    void wrappedHibernateJdbcExceptionKeepsOnlyTheTopLevelClassName() {
+        Exception cause = new org.hibernate.JDBCException("비밀", new java.sql.SQLException("비밀"));
+        assertThat(FailureMessage.of(new IllegalStateException("비밀", cause))).isEqualTo("IllegalStateException");
+    }
+
+    @Test
+    void causeCycleDoesNotLoop() {
+        IllegalStateException a = new IllegalStateException("a");
+        IllegalArgumentException b = new IllegalArgumentException("b", a);
+        a.initCause(b);
+        assertThat(FailureMessage.of(a)).isEqualTo("IllegalStateException: a");
+    }
+
+    @Test
+    void anonymousClassUsesTheFullName() {
+        RuntimeException anon = new RuntimeException("boom") {};
+        assertThat(FailureMessage.of(anon)).isEqualTo(anon.getClass().getName() + ": boom");
+        assertThat(anon.getClass().getName()).isNotEmpty();
+    }
+
+    @Test
     void nullMessageIsPythonEmptyString() {
         assertThat(FailureMessage.of(new IllegalStateException())).isEqualTo("IllegalStateException: ");
     }
