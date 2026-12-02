@@ -83,10 +83,15 @@ public class WorkerRunner implements ApplicationRunner, ExitCodeGenerator {
                 Thread.currentThread().interrupt();
             }
         }, "worker-stop"));
-        exitCode = runThreads(() -> loop.run(types, running::get));
-        // 정상 종료든 스레드 죽음이든 프로세스를 끝낸다 — compose restart 가 다시 띄운다
-        int code = SpringApplication.exit((ConfigurableApplicationContext) context, () -> exitCode);
-        finished.countDown();
+        int code;
+        try {
+            exitCode = runThreads(() -> loop.run(types, running::get));
+            // 정상 종료든 스레드 죽음이든 프로세스를 끝낸다 — compose restart 가 다시 띄운다
+            code = SpringApplication.exit((ConfigurableApplicationContext) context, () -> exitCode);
+        } finally {
+            stop();
+            finished.countDown();
+        }
         System.exit(code);
     }
 
@@ -98,7 +103,12 @@ public class WorkerRunner implements ApplicationRunner, ExitCodeGenerator {
                     try {
                         body.run();
                     } catch (Throwable t) {
-                        log.error("워커 스레드가 죽었다. 나머지도 멈춘다. ({})", t.getClass().getSimpleName(), t);
+                        // 예외 메시지에는 SQL 값이 실릴 수 있다 — 클래스명만 남긴다. 스택은 Error(OOM 등)일 때만.
+                        if (t instanceof Error) {
+                            log.error("워커 스레드가 죽었다. 나머지도 멈춘다. ({})", t.getClass().getSimpleName(), t);
+                        } else {
+                            log.error("워커 스레드가 죽었다. 나머지도 멈춘다. ({})", t.getClass().getSimpleName());
+                        }
                         crashed.set(true);
                         stop();
                     }

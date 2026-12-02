@@ -42,6 +42,7 @@ class WorkerRunnerTest {
         }));
         host.start();
         host.join(10_000);
+        assertThat(host.isAlive()).isFalse();
         assertThat(together).isTrue();
     }
 
