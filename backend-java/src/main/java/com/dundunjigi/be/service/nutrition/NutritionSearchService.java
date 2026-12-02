@@ -11,6 +11,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,8 +58,10 @@ public class NutritionSearchService {
      * 후보가 없거나 검색어로 쓸 수 없는 이름(정규화하면 빈 문자열 · 단어 수 초과)이면 empty.
      *
      * <p>바깥 트랜잭션이 있으면 거기 참여한다(REQUIRED) — readOnly 는 참여한 트랜잭션을 바꾸지 않는다.
+     * DB 오류로 빠져나가도 바깥을 rollback-only 로 찍지 않는다({@code noRollbackFor}) — 분석 작업은 SAVEPOINT 안에서
+     * 이 메서드를 부르고, 실패하면 SAVEPOINT 만 되돌린 뒤 같은 트랜잭션으로 FAILED 를 커밋한다.
      */
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, noRollbackFor = DataAccessException.class)
     public Optional<String> resolveByName(String name) {
         List<String> tokens = tokenize(name);
         if (rejection(tokens) != null) {

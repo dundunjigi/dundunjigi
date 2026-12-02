@@ -2,6 +2,9 @@ package com.dundunjigi.be.worker.jobs;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.doAnswer;
 
 import com.dundunjigi.be.domain.meal.MealStatus;
 import com.dundunjigi.be.infra.ai.AiClient;
@@ -13,6 +16,7 @@ import com.dundunjigi.be.infra.queue.TaskQueue;
 import com.dundunjigi.be.infra.storage.LocalDiskStorage;
 import com.dundunjigi.be.infra.storage.StorageProperties;
 import com.dundunjigi.be.service.meal.MealAnalysisService;
+import com.dundunjigi.be.repository.FoodRefSearchRepository;
 import com.dundunjigi.be.service.nutrition.NutritionSearchService;
 import com.dundunjigi.be.support.IntegrationTest;
 import com.dundunjigi.be.worker.Heartbeat;
@@ -36,6 +40,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.IllegalTransactionStateException;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -56,6 +61,8 @@ class AnalyzeMealJobTest extends IntegrationTest {
     @Autowired MealAnalysisService meals;
     @Autowired NutritionSearchService nutrition;
     @Autowired JobRegistry registry;
+    /** 이름 매칭 중 DB 오류를 만든다. 테스트마다 실제 동작으로 되돌아간다. */
+    @MockitoSpyBean FoodRefSearchRepository foods;
 
     private final QueueProperties props = new QueueProperties(0.05, 3, 30, 120, 1, "");
     private AnalyzeMealJob job;
@@ -650,6 +657,34 @@ class AnalyzeMealJobTest extends IntegrationTest {
     void dbErrorWhileWritingBeforeLastAttemptPropagates() {
         UUID meal = analyzingMeal();
         FakeAi ai = new FakeAi().items(item("참치김밥", 250, "g", new BigDecimal("0.62"), null, "속재료\u0000가"));
+
+        runFails(meal, 0, ai);
+        assertThat(status(meal)).isEqualTo(MealStatus.ANALYZING);
+    }
+
+    /** 이름 매칭 읽기가 실제 DB 오류를 내 트랜잭션을 aborted 로 만든다 — Python 은 _link 도 begin_nested 안이다. */
+    private FakeAi nameMatchingFailsInTheDb() {
+        doAnswer(inv -> jdbc.queryForObject("SELECT 1/0", Integer.class)).when(foods).searchByTokens(anyList(), anyInt());
+        return new FakeAi().items(item("참치김밥", 250, "g", null));
+    }
+
+    @Test
+    void dbErrorWhileMatchingNamesOnLastAttemptMarksMealFailed() {
+        UUID meal = analyzingMeal();
+        mealItem(meal, "옛 인식", "MODEL");
+        FakeAi ai = nameMatchingFailsInTheDb();
+
+        Map<String, Object> result = run(meal, LAST_ATTEMPT, ai);
+
+        assertThat(result).isEqualTo(summary(meal, "FAILED", 0));
+        assertThat(status(meal)).isEqualTo(MealStatus.FAILED); // ANALYZING 에 멈추지 않는다
+        assertThat(items(meal)).extracting(i -> i.get("original_food_name")).containsExactly("옛 인식");
+    }
+
+    @Test
+    void dbErrorWhileMatchingNamesBeforeLastAttemptPropagates() {
+        UUID meal = analyzingMeal();
+        FakeAi ai = nameMatchingFailsInTheDb();
 
         runFails(meal, 0, ai);
         assertThat(status(meal)).isEqualTo(MealStatus.ANALYZING);

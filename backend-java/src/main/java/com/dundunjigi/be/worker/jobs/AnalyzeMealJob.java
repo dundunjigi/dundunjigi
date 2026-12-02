@@ -39,7 +39,7 @@ import tools.jackson.databind.json.JsonMapper;
  *   <li>callAi: AI 호출 + 응답 검증({@link ResponseParser}). DB 쓰기보다 먼저 전부 끝낸다
  *   <li>onAiError: 마지막 시도 전이면 던져 큐의 재시도에 맡기고, 마지막이거나 재시도해도 같은 실패(AI 4xx)면 FAILED
  *   <li>apply: 식사를 잠그고 다시 본 뒤 쓴다. 항목이 없으면 FAILED. 후보 id 는 실재하는 것만, 아니면 이름 검색 1위.
- *       기존 MODEL 항목을 SAVEPOINT 안에서 바꾸고 REVIEW_REQUIRED
+ *       후보 확인 · 이름 매칭과 기존 MODEL 항목 교체를 SAVEPOINT 안에서 하고 REVIEW_REQUIRED
  * </ol>
  * {@code safetyStatus} 는 상태 판단에 쓰지 않는다 — raw_ai_result 에만 남는다. 로그에는 mealId · 개수 · safetyStatus ·
  * 예외 클래스명만 남긴다 (음식명 · 이미지 키 · 예외 메시지 금지).
@@ -98,7 +98,8 @@ public class AnalyzeMealJob implements Job<AnalyzeMealContext, Analysis> {
             return finish(ctx.mealId(), MealStatus.FAILED, 0);
         }
         try {
-            meals.replaceModelItems(ctx.mealId(), toNewItems(analysis.items()));
+            // 후보 확인 · 이름 매칭도 SAVEPOINT 안에서 한다 (Python _link 가 begin_nested 안)
+            meals.replaceModelItems(ctx.mealId(), () -> toNewItems(analysis.items()));
         } catch (DataAccessException e) {
             return failOrThrow(task, ctx.mealId(), e);
         }
