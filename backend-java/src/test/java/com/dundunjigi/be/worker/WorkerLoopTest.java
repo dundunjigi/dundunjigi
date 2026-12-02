@@ -28,6 +28,7 @@ import java.util.function.Function;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -50,10 +51,10 @@ class WorkerLoopTest extends IntegrationTest {
     private Path heartbeatFile;
 
     @BeforeEach
-    void setUp() throws IOException {
+    void setUp(@TempDir Path tmp) throws IOException {
         jdbc.update("DELETE FROM task_queue");
         props = new QueueProperties(0.05, 3, 30, 120, 1, "");
-        heartbeatFile = Files.createTempFile("worker-heartbeat-test", "");
+        heartbeatFile = Files.createFile(tmp.resolve("worker-heartbeat"));
         heartbeat = new Heartbeat(heartbeatFile);
     }
 
@@ -308,6 +309,27 @@ class WorkerLoopTest extends IntegrationTest {
         assertThat(row.get("status")).isEqualTo("PENDING");
         assertThat(row.get("attempts")).isEqualTo(0);
         assertThat(row.get("last_error")).isNull();
+    }
+
+    @Test
+    void interruptDuringAiFailureSkipsOnAiErrorAndReleases() {
+        UUID id = insert(TYPE);
+        FakeJob job = new FakeJob();
+        job.callAi = ctx -> {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException("interrupted");
+        };
+        job.onAiError = (task, exc) -> Map.of("failed", true);
+        try {
+            loop(job).run(Set.of(TYPE), () -> true);
+        } finally {
+            Thread.interrupted();
+        }
+
+        Map<String, Object> row = row(id);
+        assertThat(row.get("status")).isEqualTo("PENDING");
+        assertThat(row.get("attempts")).isEqualTo(0);
+        assertThat(row.get("result")).isNull();
     }
 
     @Test

@@ -60,6 +60,10 @@ public class WorkerLoop {
         try {
             response = job.callAi(ctx, ai);
         } catch (RuntimeException exc) {
+            // 종료 신호는 도메인 결과로 기록하지 않는다 — run 이 lease 를 놓는다 (Python 은 KeyboardInterrupt 가 on_ai_error 를 건너뛴다).
+            if (Thread.currentThread().isInterrupted()) {
+                throw exc;
+            }
             // onAiError 기본 구현은 다시 던진다 — complete 트랜잭션이 롤백되고 run 이 fail 로 기록한다.
             queue.complete(lease, () -> job.onAiError(task, ctx, exc));
             return;
@@ -99,7 +103,13 @@ public class WorkerLoop {
                     continue;
                 } catch (RuntimeException e) {
                     if (Thread.currentThread().isInterrupted()) {
-                        queue.release(lease);
+                        // 플래그가 선 채로는 커넥션을 못 얻을 수 있다 — 잠시 내리고 release 뒤 되세운다.
+                        Thread.interrupted();
+                        try {
+                            queue.release(lease);
+                        } finally {
+                            Thread.currentThread().interrupt();
+                        }
                         return;
                     }
                     log.error("작업 처리 실패 type={} error={}. 재시도에 맡긴다.",
