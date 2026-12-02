@@ -11,8 +11,9 @@ import tools.jackson.databind.JsonNode;
  * 투약 요청 본문을 pydantic {@code CamelModel(extra="forbid")} 처럼 읽는다.
  *
  * <p>{@code CamelModel} 이 {@code populate_by_name=True} 라 Python 은 camelCase 별칭과 snake_case 필드 이름을 <b>둘 다</b> 받는다
- * ({@code "doseMg"} · {@code "dose_mg"}). 둘 다 오면 <b>별칭이 이긴다</b> — 순서와 상관없고 남는 쪽은 모르는 필드로 치지 않는다.
- * Jackson {@code @JsonAlias} 는 "마지막 값" 이라 이 규칙을 낼 수 없어 노드를 직접 읽는다.
+ * ({@code "doseMg"} · {@code "dose_mg"}). 한 필드를 두 이름으로 <b>함께</b> 보내면 422 다 (테스트 이미지의 pydantic —
+ * 로컬 pydantic 2.13 은 별칭을 고르고 넘어가지만 계약 비교는 이미지 쪽이 정본이다). Jackson {@code @JsonAlias} 로는 이 조합을
+ * 낼 수 없어 노드를 직접 읽는다.
  */
 final class BodyReader {
 
@@ -33,6 +34,9 @@ final class BodyReader {
         for (String f : camelFields) {
             known.add(f);
             known.add(snake(f));
+            if (body.has(f) && body.has(snake(f))) {
+                throw new RequestValidationError("body", "alias_and_name");
+            }
         }
         for (Iterator<String> it = body.propertyNames().iterator(); it.hasNext(); ) {
             String key = it.next();
@@ -43,7 +47,7 @@ final class BodyReader {
         return new BodyReader(body);
     }
 
-    /** 필드 노드. 없으면 null, 명시 null 이면 NullNode. 별칭(camelCase)이 먼저다. */
+    /** 필드 노드 (camelCase 또는 snake_case). 없으면 null, 명시 null 이면 NullNode. */
     JsonNode get(String camel) {
         JsonNode v = body.get(camel);
         return v != null ? v : body.get(snake(camel));
