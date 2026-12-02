@@ -1,6 +1,7 @@
 package com.dundunjigi.be.worker;
 
 import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
@@ -44,7 +45,11 @@ public class Heartbeat {
         long oldest = Collections.min(last.values());
         try {
             if (Files.notExists(file)) {
-                Files.createFile(file);
+                try {
+                    Files.createFile(file);
+                } catch (FileAlreadyExistsException ignored) {
+                    // 다른 스레드가 방금 만들었다 — 스레드들이 동시에 첫 박동을 한다
+                }
             }
             Files.setLastModifiedTime(file, FileTime.fromMillis(oldest));
         } catch (IOException | RuntimeException e) {
