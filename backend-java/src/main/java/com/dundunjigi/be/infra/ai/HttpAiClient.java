@@ -34,7 +34,8 @@ public class HttpAiClient implements AiClient {
         this.baseUrl = props.serviceBaseUrl().replaceAll("/+$", "");
         this.timeout = Duration.ofMillis((long) (props.timeoutSec() * 1000));
         this.stubScenario = props.stubScenario() == null ? "" : props.stubScenario();
-        this.http = HttpClient.newBuilder().connectTimeout(timeout).build();
+        // 기본값 HTTP/2 는 평문에서 `Upgrade: h2c` 를 보내고, uvicorn 은 그 요청의 본문을 버린다(→ 422). Python httpx 처럼 1.1 로 보낸다.
+        this.http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).connectTimeout(timeout).build();
     }
 
     @Override

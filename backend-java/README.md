@@ -113,6 +113,7 @@ Python(FastAPI · pydantic v2)이 받고 내는 JSON 과 같아야 한다. 그�
 | 끝에 `/` 가 붙은 `/api/v1/medications/…/` | 307 리다이렉트 | 404 — `java-routes` 가 PATCH 의 id 때문에 `/api/v1/medications/*` 와일드카드라 Java 가 받는다. FE 는 끝 `/` 를 보내지 않는다 |
 | `injectionCount` 가 int 범위 밖 (`2147483648`) | 500 (INTEGER 컬럼 오류) | 422 — 처리되지 않은 오류를 따라 하지 않는다 (`MedicationsContractTest`) |
 | 투약 본문에서 한 필드를 두 이름으로 함께 (`{"doseMg":0.5,"dose_mg":1}`) | **pydantic 버전에 따라 다르다** — 테스트 이미지(requirements.txt 에 pydantic 미고정, 빌드 때 최신)는 422, 로컬 pydantic 2.13.5 는 별칭 값을 쓰고 200 | 422 — 계약 비교의 정본(테스트 이미지)에 맞췄다. 운영 Python 이미지가 다른 버전으로 빌드되면 갈릴 수 있다 |
+| AI 응답에 `NaN` · `Infinity` 리터럴 | `json` 이 받아 들인다 | Jackson 이 거부해 재시도 가능한 실패(`AiUnavailableException`)가 된다. 실제 AI(FastAPI, `allow_nan=False`)는 보내지 않는다 |
 
 ## 계약 비교 테스트
 

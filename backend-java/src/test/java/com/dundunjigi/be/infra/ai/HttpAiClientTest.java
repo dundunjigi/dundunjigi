@@ -52,6 +52,13 @@ class HttpAiClientTest {
         assertThat(headers.get().getFirst("Content-Type")).startsWith("application/json");
         assertThat(headers.get().containsKey("X-stub-scenario")).isFalse();
     }
+    @Test void sendsHttp11WithoutH2cUpgrade() {
+        // uvicorn 은 h2c 업그레이드 요청의 본문을 버린다 → 422
+        client(5, "").analyzeMeal(Map.of("mealId", "m"));
+        assertThat(headers.get().containsKey("Upgrade")).isFalse();
+        assertThat(headers.get().containsKey("Http2-settings")).isFalse();
+        assertThat(body.get()).contains("\"mealId\":\"m\"");
+    }
     @Test void stubScenarioHeaderIsSentOnlyWhenSet() {
         client(5, "ai_timeout").analyzeMeal(Map.of());
         assertThat(headers.get().getFirst("X-Stub-Scenario")).isEqualTo("ai_timeout");
