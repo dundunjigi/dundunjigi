@@ -1,4 +1,4 @@
-# BE (Java) — M0 에는 api 만. worker 는 M3 에서 같은 이미지에 프로파일로 더한다.
+# BE (Java) — api 와 worker 가 같은 이미지다. worker 는 SPRING_PROFILES_ACTIVE=worker
 
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /src

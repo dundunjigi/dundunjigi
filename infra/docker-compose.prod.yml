@@ -35,6 +35,9 @@ x-be-env: &be-env
   STORAGE_TYPE: ${STORAGE_TYPE:-local}
   S3_BUCKET: ${S3_BUCKET:-}
   INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:?}
+  # Java 워커가 맡는 작업 타입(쉼표). Python worker 는 이 타입을 집지 않는다. 운영은 Java 워커가 없어 비워 둔다 —
+  # 비면 Python worker 가 전부 집는다. 같은 환경의 Java 워커(스테이징)와 같은 값을 받아야 한다.
+  JAVA_TASK_TYPES: ${JAVA_TASK_TYPES:-}
 
 # api · worker 는 같은 이미지다. 빌드 인자는 deploy.sh · deploy-staging.sh 가 git 에서 읽어
 # export 한다(H3) — 운영은 릴리스 태그와 전체 SHA, 스테이징은 SHA 만. 직접 compose 를 부르면

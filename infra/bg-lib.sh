@@ -42,6 +42,23 @@ has_java() {
   [ "$HAS_JAVA" = yes ]
 }
 
+# Java 워커에 넘길 작업 타입 (JAVA_TASK_TYPES). compose 와 같은 우선순위다 — 셸 값이 .env 파일보다 앞선다.
+# 값 앞뒤 공백 · CR · 따옴표는 지운다. 없거나 비면 빈 값 (= Java 워커 없이 Python worker 가 전부 집는다).
+java_task_types() {
+  local v
+  if [ -n "${JAVA_TASK_TYPES+x}" ]; then
+    v=$JAVA_TASK_TYPES
+  else
+    v=$({ grep -E '^JAVA_TASK_TYPES=' "$ENV_FILE" 2>/dev/null || true; } | tail -n 1 | cut -d= -f2-)
+  fi
+  v=${v//$'\r'/}; v=${v//\"/}; v=${v//\'/}; v=${v// /}
+  printf '%s' "$v"
+}
+
+# Java 워커를 띄워야 하는가: Java 서비스가 있는 환경이고 JAVA_TASK_TYPES 가 비어 있지 않다.
+# 비어 있으면 띄우지 않는다 — Java 워커는 빈 값이면 기동을 거부하고, 그때는 Python worker 가 전부 맡는다.
+java_worker_wanted() { has_java && [ -n "$(java_task_types)" ]; }
+
 # 운영 Caddy 가 (gate_split) 을 아는가. Caddyfile 은 운영 checkout 에서 마운트되므로 main 릴리스 전에는 없다.
 caddy_has_split() { docker exec "$CADDY" grep -q '^(gate_split)' /etc/caddy/Caddyfile 2>/dev/null; }
 

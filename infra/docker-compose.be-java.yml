@@ -30,3 +30,39 @@ services:
       retries: 3
       start_period: 30s
     restart: unless-stopped
+
+  # Java 워커 — 기본은 꺼져 있다. 켜는 법 (Python worker 도 같은 JAVA_TASK_TYPES 를 받아야 그 타입을 집지 않는다):
+  #   JAVA_TASK_TYPES=meal.analyze docker compose -f docker-compose.yml -f docker-compose.ai-stub.yml \
+  #     -f docker-compose.be.yml -f docker-compose.be-java.yml --profile java-worker up -d --build
+  # 사진 파일은 api 가 /media 로 서빙하고 워커는 URL 만 만든다.
+  worker-java:
+    build:
+      context: ../backend-java
+    image: glp1-be-java
+    container_name: glp1-worker-java
+    profiles: [java-worker]
+    environment:
+      SPRING_PROFILES_ACTIVE: worker
+      APP_ENV: local
+      DB_URL: db:5432/glp1_dev
+      DB_USER: glp1
+      DB_PASSWORD: glp1_local_dev
+      # 비면 Java 워커가 기동을 거부한다 — 켤 때 meal.analyze 처럼 준다
+      JAVA_TASK_TYPES: ${JAVA_TASK_TYPES:-}
+      # Python worker 와 같은 값 (docker-compose.be.yml)
+      AI_SERVICE_BASE_URL: ${BE_AI_SERVICE_BASE_URL:-http://ai-stub:8000}
+      AI_STUB_SCENARIO: ""
+      LOCAL_STORAGE_BASE_URL: http://api:8000/media
+      STORAGE_TYPE: local
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "test -n \"$$(find /tmp/worker-heartbeat -mmin -1 2>/dev/null)\""]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    stop_grace_period: 60s
+    mem_limit: 384m
+    restart: unless-stopped

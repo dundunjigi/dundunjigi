@@ -28,6 +28,8 @@ x-be-env: &be-env
   # 서비스 이름(api)이어야 한다 — 기본값 127.0.0.1 은 AI 컨테이너 자기 자신을 가리킨다.
   # FE 가 보는 썸네일 경로(/media/...)는 이 값을 쓰지 않는다(services/meal.py).
   LOCAL_STORAGE_BASE_URL: http://api:8000/media
+  # Java 워커(docker-compose.be-java.yml, profile java-worker)가 맡는 타입. 켤 때는 양쪽에 같은 값을 준다.
+  JAVA_TASK_TYPES: ${JAVA_TASK_TYPES:-}
 
 services:
   api:
