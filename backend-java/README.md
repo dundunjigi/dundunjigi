@@ -84,6 +84,7 @@ Python(FastAPI · pydantic v2)이 받고 내는 JSON 과 같아야 한다. 그�
 |---|---|---|
 | 끝에 `/` 가 붙은 경로 (`/api/v1/users/me/`) | 307 리다이렉트 | 404 — 옮기지 않았다. 그래서 Caddy 는 `java-routes` 에 **정확한 경로**만 적고, 이런 변형은 Python 이 받는다 |
 | `recordedAt` 이 UTC 기준 1년 이전 (`0001-01-01T00:00:00+09:00`) | 500 (`astimezone` OverflowError) | 422 — 처리되지 않은 오류를 따라 하지 않는다 |
+| 쿼리 문자열에 인코딩하지 않은 `{ } \| ^ " < > \` · 백틱 | uvicorn 이 그대로 넘겨 Python 이 처리한다 | Spring 에 닿기 전에 Tomcat 이 400(자체 HTML)으로 끊는다. 클라이언트(Flutter `Uri`)는 늘 인코딩해 보내므로 옮기지 않았다. 쿼리의 인코딩하지 않은 비 ASCII 바이트는 확인하지 않았다(JDK 클라이언트로 보낼 수 없다) |
 
 ## 계약 비교 테스트
 
