@@ -12,17 +12,16 @@ import tools.jackson.databind.JsonNode;
  *   <li>JSON 정수 → 그 값 그대로
  *   <li>JSON 실수 → <b>double 로 읽은 값</b> (pydantic 이 f64 로 받는다 — {@code 1.0000000000000000001} 은 1,
  *       {@code 0.30000000000000004} 는 소수 17자리). Infinity · NaN ({@code 1e400}) 은 거부
- *   <li>문자열 → Python {@code Decimal(str)}: 앞뒤 공백 · 부호 · {@code .5} · {@code 5.} · 지수 · 숫자 사이 밑줄 하나 ·
- *       유니코드 숫자를 받는다. {@code inf} · {@code nan} 은 읽히지만 유한하지 않아 거부, {@code 0x10} · 빈 문자열은 거부
+ *   <li>문자열 → Python {@code Decimal(str)}: 앞뒤 공백 · 부호 · {@code .5} · {@code 5.} · 지수 · 유니코드 숫자를 받고,
+ *       밑줄은 어디 있든 지운다 ({@code "1__0"} · {@code "_1"}). {@code inf} · {@code nan} 은 읽히지만 유한하지 않아 거부, {@code 0x10} · 빈 문자열은 거부
  *   <li>불리언 · 배열 · 객체 → 거부. null 은 부르는 쪽이 먼저 본다
  * </ul>
  * 범위 · 자릿수 검사는 {@link #check} 로 따로 한다.
  */
 public final class PydanticDecimal {
 
-    private static final Pattern DIGITS = Pattern.compile("[0-9]+(_[0-9]+)*");
-    private static final Pattern NUMBER = Pattern.compile(
-            "[+-]?(" + DIGITS + "(\\.(" + DIGITS + ")?)?|\\.(" + DIGITS + "))([eE][+-]?" + DIGITS + ")?");
+    /** 밑줄은 미리 다 지운 뒤라 숫자만 본다. 지수는 소수점 없이도 받는다 ({@code "1E1"}). */
+    private static final Pattern NUMBER = Pattern.compile("[+-]?([0-9]+(\\.[0-9]*)?|\\.[0-9]+)([eE][+-]?[0-9]+)?");
     private static final Pattern NON_FINITE = Pattern.compile("[+-]?(inf|infinity|nan|snan[0-9]*)", Pattern.CASE_INSENSITIVE);
 
     private PydanticDecimal() {}
@@ -58,7 +57,8 @@ public final class PydanticDecimal {
     }
 
     private static BigDecimal fromString(String raw, String field) {
-        String s = asciiDigits(stripPython(raw));
+        // pydantic 은 밑줄을 자리와 상관없이 지운다 ("1__0" · "_1" · "1e_1" 받음, "_" 는 빈 값이라 거부)
+        String s = asciiDigits(stripPython(raw)).replace("_", "");
         if (NON_FINITE.matcher(s).matches()) {
             throw new RequestValidationError(field, "finite");
         }
@@ -66,7 +66,7 @@ public final class PydanticDecimal {
             throw new RequestValidationError(field, "decimal_parsing");
         }
         try {
-            return new BigDecimal(s.replace("_", ""));
+            return new BigDecimal(s);
         } catch (NumberFormatException e) { // 지수가 int 범위를 넘는다 — Python 은 받지만 범위 · 자릿수에서 422
             throw new RequestValidationError(field, "decimal_parsing");
         }
