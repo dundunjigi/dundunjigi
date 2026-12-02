@@ -75,6 +75,8 @@ class NutritionContractTest extends ContractTest {
             // 긴 검색어의 앞 조각 8개만 쓰는지
             food("NCT_LONG_1", "가나다라", "GENERAL");
             food("NCT_LONG_2", "자차카타", "GENERAL");
+            // 앞 8조각 중 4개(가나·나다·다라·라마)가 겹친다 — 상한이 있으면 4 >= 4 로 후보, 없으면(11조각) 4 < 6 로 탈락
+            food("NCT_LONG_3", "가나다라마", "GENERAL");
             // limit 상한(20)을 넘기는 일치
             for (int i = 0; i < 25; i++) {
                 food(String.format("NCT_TOFU_%02d", i), String.format("두부요리%02d", 24 - i), i % 3 == 0 ? "PROCESSED" : "GENERAL");
@@ -242,12 +244,18 @@ class NutritionContractTest extends ContractTest {
 
     @Test
     void long_query_uses_first_8_fragments() {
+        Exchange e = get(query("q", "가나다라마바사아자차카타", "limit", "20"));
+        assertThat(ids(e)).containsExactly("NCT_LONG_3");
         get(query("q", "가나다라마바사아자차카", "limit", "20"));
         get(query("q", "카차자아사바마라다나가", "limit", "20"));
     }
 
     @Test
     void repeated_fragments_are_deduplicated() {
+        // 중복을 지우면 조각 [김치, 찌개] → 최소 1점이라 된장찌개(찌개만 겹침)가 후보다.
+        // 지우지 않으면 [김치, 김치, 김치, 찌개] → 최소 2점이라 탈락하고, 김치만 든 이름이 3점으로 앞선다
+        Exchange e = get(query("q", "김치 김치 김치 찌개", "limit", "20"));
+        assertThat(ids(e)).contains("NCT_DJ_N", "NCT_DJ_G", "NCT_DJ_P");
         get(query("q", "김치김치", "limit", "20"));
         get(query("q", "김치 김치 치즈", "limit", "20"));
     }
