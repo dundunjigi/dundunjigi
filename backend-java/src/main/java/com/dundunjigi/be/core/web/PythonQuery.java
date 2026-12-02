@@ -1,7 +1,6 @@
 package com.dundunjigi.be.core.web;
 
 import java.io.ByteArrayOutputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -70,8 +69,68 @@ public final class PythonQuery {
 
     private static void flush(ByteArrayOutputStream bytes, StringBuilder out) {
         if (bytes.size() > 0) {
-            out.append(new String(bytes.toByteArray(), StandardCharsets.UTF_8));
+            decodeUtf8Replace(bytes.toByteArray(), out);
             bytes.reset();
+        }
+    }
+
+    /**
+     * CPython {@code bytes.decode('utf-8', 'replace')}. 깨진 곳마다 "최대 부분열" 하나를 U+FFFD 하나로 바꾸고, 어긋난
+     * 바이트부터 다시 읽는다. JDK 디코더는 서로게이트 자리(ED A0..BF)를 한 덩어리로 바꿔 개수가 다르다
+     * ({@code %ED%A0%80} — Python 3개, JDK 1개).
+     */
+    static void decodeUtf8Replace(byte[] b, StringBuilder out) {
+        int i = 0;
+        while (i < b.length) {
+            int lead = b[i] & 0xFF;
+            if (lead < 0x80) {
+                out.append((char) lead);
+                i++;
+                continue;
+            }
+            int need;
+            int lo = 0x80;
+            int hi = 0xBF;
+            if (lead >= 0xC2 && lead <= 0xDF) {
+                need = 1;
+            } else if (lead >= 0xE0 && lead <= 0xEF) {
+                need = 2;
+                if (lead == 0xE0) {
+                    lo = 0xA0;
+                } else if (lead == 0xED) {
+                    hi = 0x9F;
+                }
+            } else if (lead >= 0xF0 && lead <= 0xF4) {
+                need = 3;
+                if (lead == 0xF0) {
+                    lo = 0x90;
+                } else if (lead == 0xF4) {
+                    hi = 0x8F;
+                }
+            } else {
+                out.append('�'); // 80..C1 · F5..FF 는 시작 바이트가 될 수 없다
+                i++;
+                continue;
+            }
+            int cp = lead & (0x3F >> need);
+            int j = i + 1;
+            boolean ok = true;
+            for (int k = 0; k < need; k++, j++) {
+                int c = j < b.length ? b[j] & 0xFF : -1;
+                int min = k == 0 ? lo : 0x80;
+                int max = k == 0 ? hi : 0xBF;
+                if (c < min || c > max) {
+                    ok = false;
+                    break;
+                }
+                cp = (cp << 6) | (c & 0x3F);
+            }
+            if (ok) {
+                out.appendCodePoint(cp);
+            } else {
+                out.append('�');
+            }
+            i = j;
         }
     }
 

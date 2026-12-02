@@ -19,6 +19,16 @@ class PythonQueryTest {
         "%e2%82%ac|€",
         "%F0%9F%98|�",
         "100%|100%",
+        // 깨진 UTF-8 은 CPython 처럼 최대 부분열마다 U+FFFD 하나 (JDK 디코더는 ED A0 80 을 하나로 바꾼다)
+        "%ED%A0%80|���",
+        "%E0%80%80|���",
+        "%F4%90%80%80|����",
+        "%C0%AF|��",
+        "%F0%9F%98%80%FF|😀�",
+        "%E2%82|�",
+        "%E2%82a|�a",
+        "%80%BF|��",
+        "%ED%9F%BF|퟿",
     })
     void unquote_like_python(String raw, String expected) {
         assertThat(PythonQuery.unquote(raw)).isEqualTo(expected);
