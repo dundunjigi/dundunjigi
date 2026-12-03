@@ -203,8 +203,13 @@ public class MedicationService {
      */
     @Transactional(readOnly = true)
     public MedicationStateView current(UUID userId) {
+        return current(userId, today());
+    }
+
+    /** {@link #current(UUID)} 와 같은 계산. 홈이 "오늘" 과 "몇 분 전" 을 같은 순간에서 뽑으려고 날짜를 넘긴다. */
+    @Transactional(readOnly = true)
+    public MedicationStateView current(UUID userId, LocalDate today) {
         ensureUser(userId);
-        LocalDate today = today();
         MedicationRecord current = records.findByUserIdAndEffectiveToIsNull(userId)
                 .orElseThrow(() -> new ApiError(ErrorCode.STAGE_NOT_SET, "투약 정보가 아직 등록되지 않았습니다.", 409));
         LocalDate start = records.findDosingStartDate(userId);

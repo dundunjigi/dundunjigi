@@ -40,7 +40,12 @@ CASES="
 /api/v1/meals/$M/$I/confirm|python
 /api/v1/medications/$M|java
 /api/v1/users/me|java
-/api/v1/home|python
+/api/v1/home|java
+/api/v1/home/|python
+/api/v1/dashboard|java
+/api/v1/dashboard/|python
+/api/v1/insights/long-term|python
+/api/v1/chat/conversations|python
 "
 CONF=$(mktemp)
 chmod 644 "$CONF"

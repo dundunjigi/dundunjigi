@@ -115,13 +115,13 @@ public class MealListQueries {
                         mealTypes(rs.getArray("meal_types")), mealTypes(rs.getArray("skipped_meal_types"))));
     }
 
-    /** get_day_stages — 날짜별 대표 stage: 그날 마지막(eaten_at 최신)에 먹은 식사의 단계. */
+    /** get_day_stages — 날짜별 대표 stage: 그날 마지막(eaten_at 최신)에 먹은 식사의 단계. {@code start} 가 null 이면 하한 없음. */
     public Map<String, MedicationStage> dayStages(UUID userId, OffsetDateTime start, OffsetDateTime end) {
         Map<String, MedicationStage> stages = new LinkedHashMap<>();
         jdbc.query("select distinct on (" + KST_DAY + ") " + KST_DAY + "::date::text as day, s.stage::text as stage"
                         + " from meals m join medication_snapshots s on s.id = m.medication_snapshot_id"
                         + " where m.user_id = :userId and m.deleted_at is null and m.eaten_at < :end"
-                        + " and m.eaten_at >= :start"
+                        + (start == null ? "" : " and m.eaten_at >= :start")
                         + " order by " + KST_DAY + ", m.eaten_at desc",
                 range(userId, start, end),
                 rs -> {

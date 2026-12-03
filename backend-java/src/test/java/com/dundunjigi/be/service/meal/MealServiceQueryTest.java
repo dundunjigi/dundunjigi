@@ -8,6 +8,7 @@ import com.dundunjigi.be.core.error.ErrorCode;
 import com.dundunjigi.be.core.time.PyDateTime;
 import com.dundunjigi.be.core.time.PythonIsoFormat;
 import com.dundunjigi.be.domain.MedicationStage;
+import com.dundunjigi.be.domain.meal.MealScores;
 import com.dundunjigi.be.domain.meal.MealType;
 import com.dundunjigi.be.domain.meal.SelectedFood;
 import com.dundunjigi.be.service.user.ProfileCreateRequest;
