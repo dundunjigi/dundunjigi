@@ -10,4 +10,8 @@ public interface AiClient {
     default Map<String, Object> shortFeedback(Map<String, Object> request) {
         throw new UnsupportedOperationException("shortFeedback");
     }
+
+    default Map<String, Object> longFeedback(Map<String, Object> request) {
+        throw new UnsupportedOperationException("longFeedback");
+    }
 }

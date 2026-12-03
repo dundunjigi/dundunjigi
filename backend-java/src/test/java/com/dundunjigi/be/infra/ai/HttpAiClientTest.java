@@ -69,6 +69,23 @@ class HttpAiClientTest {
         assertThat(request.get()).isEqualTo("POST {\"scope\":\"MEAL\"}");
         assertThat(result).containsEntry("body", "feedback").containsEntry("safetyStatus", "SAFE");
     }
+    @Test void postsLongFeedbackToLongFeedback() {
+        AtomicReference<String> request = new AtomicReference<>();
+        server.createContext("/long-feedback", exchange -> {
+            request.set(exchange.getRequestMethod() + " "
+                    + new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            byte[] json = "{\"trendSummary\":\"trend\",\"safetyStatus\":\"SAFE\"}".getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(200, json.length);
+            try (var output = exchange.getResponseBody()) {
+                output.write(json);
+            }
+        });
+
+        var result = client(5, "").longFeedback(Map.of("periodType", "WEEKLY"));
+
+        assertThat(request.get()).isEqualTo("POST {\"periodType\":\"WEEKLY\"}");
+        assertThat(result).containsEntry("trendSummary", "trend").containsEntry("safetyStatus", "SAFE");
+    }
     @Test void sendsHttp11WithoutH2cUpgrade() {
         // uvicorn 은 h2c 업그레이드 요청의 본문을 버린다 → 422
         client(5, "").analyzeMeal(Map.of("mealId", "m"));
