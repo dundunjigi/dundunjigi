@@ -3,6 +3,7 @@ package com.dundunjigi.be.service.nutrition;
 import com.dundunjigi.be.core.error.ApiError;
 import com.dundunjigi.be.core.error.ErrorCode;
 import com.dundunjigi.be.core.text.PythonStrings;
+import com.dundunjigi.be.domain.food.NutritionInfo;
 import com.dundunjigi.be.repository.FoodRefSearchRepository;
 import com.dundunjigi.be.repository.FoodRefSearchRepository.Match;
 import java.math.BigDecimal;

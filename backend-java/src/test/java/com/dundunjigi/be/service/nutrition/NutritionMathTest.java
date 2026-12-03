@@ -2,6 +2,7 @@ package com.dundunjigi.be.service.nutrition;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.dundunjigi.be.domain.food.NutritionInfo;
 import com.dundunjigi.be.repository.FoodRefSearchRepository.Match;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.Test;

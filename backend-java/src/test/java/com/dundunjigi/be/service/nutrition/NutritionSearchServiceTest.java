@@ -3,6 +3,7 @@ package com.dundunjigi.be.service.nutrition;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.dundunjigi.be.domain.food.NutritionInfo;
 import com.dundunjigi.be.support.IntegrationTest;
 import java.math.BigDecimal;
 import java.util.List;
