@@ -106,9 +106,14 @@ class ChatContractTest extends MealContractBase {
     @Test
     void start_with_oversized_suggestion_name_is_same_failure() {
         Vars v = skippedMeal(user(), "meal", "12:30");
+        start(v, "chat", null); // 피드백이 아직 없어 첫 메시지 없이 열린다
         seedFeedback(v, "meal", "SAFE", "body",
                 "[{\"foodName\":\"" + "가".repeat(256) + "\",\"advice\":\"a\"}]");
-        start(v, null, null);
+        assertThat(start(v, null, null).java().status()).isEqualTo(500);
+        // 실패한 시작은 통째로 되돌아가 앞의 대화가 열린 채 남는다
+        Exchange latest = get(v, LATEST);
+        assertThat(latest.capture("/data/conversationId"))
+                .isEqualTo(new Exchange.Pair(v.python.get("chat"), v.java.get("chat")));
         sameChatRows(v);
     }
 
