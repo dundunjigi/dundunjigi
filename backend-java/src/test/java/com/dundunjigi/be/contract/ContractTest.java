@@ -4,16 +4,21 @@ import com.dundunjigi.be.contract.Exchange.Response;
 import com.dundunjigi.be.support.AlembicPostgres;
 import com.dundunjigi.be.support.PythonApi;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -21,7 +26,9 @@ import org.springframework.test.context.DynamicPropertySource;
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.NullNode;
+import tools.jackson.databind.node.ObjectNode;
 import tools.jackson.databind.node.StringNode;
 
 /**
@@ -41,6 +48,20 @@ public abstract class ContractTest {
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
         AlembicPostgres.register(registry);
+        // 사진 등록(POST /meals multipart)이 쓰는 로컬 디스크. 작업 디렉터리(backend-java/var/media)를 더럽히지 않는다.
+        // 모든 계약 클래스가 같은 값을 줘야 Spring 컨텍스트 하나를 같이 쓴다 — 그래서 여기(공통 부모)에 둔다.
+        registry.add("storage.type", () -> "local");
+        registry.add("storage.local-dir", () -> MEDIA_DIR.toString());
+    }
+
+    private static final Path MEDIA_DIR = mediaDir();
+
+    private static Path mediaDir() {
+        try {
+            return Files.createTempDirectory("contract-media");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     @LocalServerPort
@@ -60,13 +81,42 @@ public abstract class ContractTest {
 
     /** 양쪽에 같은 요청을 보내고 status · 본문을 비교한다. 다르면 양쪽 원문을 담아 실패. */
     protected Exchange both(String method, String path, Map<String, String> headers, String body, Vars vars) {
-        Response py = python(method, path, headers, body, vars);
-        Response jv = java(method, path, headers, body, vars);
+        return both(method, path, headers, bytes(body), vars, Set.of());
+    }
+
+    protected Exchange both(String method, String path, Map<String, String> headers, String body) {
+        return both(method, path, headers, body, new Vars());
+    }
+
+    /**
+     * 바이트 본문(multipart 등)으로 양쪽에 보낸다. 본문의 {@code {name}} 치환은 UTF-8 로 읽어 할 수 있을 때만 한다
+     * (파일 바이트가 깨지지 않게 — {@link #sub(byte[], Map)}).
+     *
+     * @param skip 비교에서 뺄 JSON Pointer (예 {@code /data/nextCursor}) — 쪽마다 값이 다를 수밖에 없는 자리.
+     *             양쪽 다 그 자리에 값이 있는지(키가 있는지)는 본다.
+     */
+    protected Exchange both(String method, String path, Map<String, String> headers, byte[] body, Vars vars,
+            Set<String> skip) {
+        Response py = send(PythonApi.baseUrl(), method, path, headers, body, vars.python);
+        Response jv = send("http://localhost:" + port, method, path, headers, body, vars.java);
         List<String> diffs = new ArrayList<>();
         if (py.status() != jv.status()) {
             diffs.add("status python=" + py.status() + " java=" + jv.status());
         }
-        diffs.addAll(JsonShape.compare(py.body(), jv.body()));
+        JsonNode pyBody = py.body();
+        JsonNode jvBody = jv.body();
+        if (!skip.isEmpty()) {
+            pyBody = pyBody.deepCopy();
+            jvBody = jvBody.deepCopy();
+            for (String pointer : skip) {
+                boolean inPy = blank(pyBody, pointer);
+                boolean inJv = blank(jvBody, pointer);
+                if (inPy != inJv) {
+                    diffs.add(pointer + ": 한쪽에만 있다 python=" + inPy + " java=" + inJv);
+                }
+            }
+        }
+        diffs.addAll(JsonShape.compare(pyBody, jvBody));
         if (!diffs.isEmpty()) {
             throw new AssertionError(method + " " + path + "\n  " + String.join("\n  ", diffs)
                     + "\n  python: " + py.status() + " " + py.raw()
@@ -75,17 +125,47 @@ public abstract class ContractTest {
         return new Exchange(py, jv);
     }
 
-    protected Exchange both(String method, String path, Map<String, String> headers, String body) {
-        return both(method, path, headers, body, new Vars());
+    /**
+     * pointer 자리 값을 {@code "<skipped>"} 로 바꾼다. 그 자리가 있었으면 true. null 은 그대로 둔다 — 한쪽만 null 인 차이는
+     * 비교가 잡는다.
+     */
+    private static boolean blank(JsonNode root, String pointer) {
+        int slash = pointer.lastIndexOf('/');
+        JsonNode parent = slash <= 0 ? root : root.at(pointer.substring(0, slash));
+        String last = pointer.substring(slash + 1).replace("~1", "/").replace("~0", "~");
+        if (parent instanceof ObjectNode object && object.has(last)) {
+            if (!object.get(last).isNull()) {
+                object.put(last, "<skipped>");
+            }
+            return true;
+        }
+        if (parent instanceof ArrayNode array && last.chars().allMatch(Character::isDigit) && !last.isEmpty()
+                && Integer.parseInt(last) < array.size()) {
+            array.set(Integer.parseInt(last), StringNode.valueOf("<skipped>"));
+            return true;
+        }
+        return false;
+    }
+
+    private static byte[] bytes(String body) {
+        return body == null ? null : body.getBytes(StandardCharsets.UTF_8);
     }
 
     /** Python 쪽에만 보낸다 (교차 시나리오용). */
     protected Response python(String method, String path, Map<String, String> headers, String body, Vars vars) {
+        return send(PythonApi.baseUrl(), method, path, headers, bytes(body), vars.python);
+    }
+
+    protected Response pythonBytes(String method, String path, Map<String, String> headers, byte[] body, Vars vars) {
         return send(PythonApi.baseUrl(), method, path, headers, body, vars.python);
     }
 
     /** Java 쪽에만 보낸다 (교차 시나리오용). */
     protected Response java(String method, String path, Map<String, String> headers, String body, Vars vars) {
+        return send("http://localhost:" + port, method, path, headers, bytes(body), vars.java);
+    }
+
+    protected Response javaBytes(String method, String path, Map<String, String> headers, byte[] body, Vars vars) {
         return send("http://localhost:" + port, method, path, headers, body, vars.java);
     }
 
@@ -98,12 +178,12 @@ public abstract class ContractTest {
     }
 
     /** 헤더는 준 그대로 보낸다 — Content-Type 도 임의로 붙이지 않는다(없는 경우 자체가 비교 대상이다). */
-    private static Response send(String base, String method, String path, Map<String, String> headers, String body,
+    private static Response send(String base, String method, String path, Map<String, String> headers, byte[] body,
             Map<String, String> vars) {
-        String b = sub(body, vars);
+        byte[] b = sub(body, vars);
         HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(base + sub(path, vars)))
                 .timeout(REQUEST_TIMEOUT)
-                .method(method, b == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(b));
+                .method(method, b == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofByteArray(b));
         Map<String, String> h = new LinkedHashMap<>();
         headers.forEach((name, value) -> h.put(name, sub(value, vars)));
         h.forEach(request::header);
@@ -135,6 +215,21 @@ public abstract class ContractTest {
         } catch (JacksonException e) {
             return StringNode.valueOf(raw);
         }
+    }
+
+    /**
+     * 바이트 본문 치환. 본문이 UTF-8 로 그대로 되읽히고 {@code {} 를 품을 때만 문자열로 치환한다 — 이미지 바이트는 건드리지
+     * 않는다. multipart 의 텍스트 필드에 자리표시자를 쓰려면 파일 파트에 {@code {} 가 섞이지 않게 둔다.
+     */
+    private static byte[] sub(byte[] body, Map<String, String> vars) {
+        if (body == null || vars.isEmpty()) {
+            return body;
+        }
+        String text = new String(body, StandardCharsets.UTF_8);
+        if (!text.contains("{") || !java.util.Arrays.equals(text.getBytes(StandardCharsets.UTF_8), body)) {
+            return body;
+        }
+        return sub(text, vars).getBytes(StandardCharsets.UTF_8);
     }
 
     /**
