@@ -47,7 +47,8 @@ public class DashboardService {
         for (DashboardQueries.Grouped row : daily) {
             MedicationStage stage = stageByDay.get(row.key());
             if (stage == null) {
-                // 두 문장 사이에 새 날짜가 생긴 경우. Python 은 KeyError(500) 다 — null 단계를 내보내지 않는다.
+                // 두 문장 사이에 daily 에 이미 담긴 날의 식사가 모두 삭제된 경우.
+                // Python 은 KeyError(500) 다 — null 단계를 내보내지 않는다.
                 throw new IllegalStateException("날짜의 대표 단계가 없다");
             }
             MealScores s = scores(row.averages());

@@ -29,7 +29,7 @@ public class DashboardQueries {
 
     public record Averages(BigDecimal quantity, BigDecimal quality, BigDecimal satiety) {}
 
-    /** @param key 날짜(yyyy-MM-dd) · 월(yyyy-MM) · 끼니 종류 */
+    /** @param key 날짜(yyyy-MM-dd) · 월(yyyy-MM) */
     public record Grouped(String key, Averages averages) {}
 
     public record MealTypeRow(MealType mealType, Averages averages) {}
@@ -79,7 +79,7 @@ public class DashboardQueries {
         String day = "date_trunc('day', timezone('Asia/Seoul', u.recorded_at))";
         return jdbc.query("select distinct on (" + day + ") " + day + "::date as day, u.weight_kg::text as weight"
                         + " from user_states u where u.user_id = :userId and u.weight_kg is not null"
-                        + " and u.recorded_at < :end" + (start == null ? "" : " and u.recorded_at >= :start")
+                        + within("u.recorded_at", start)
                         + " order by " + day + ", u.recorded_at desc",
                 range(userId, start, end),
                 (rs, i) -> new WeightRow(rs.getObject("day", LocalDate.class), new BigDecimal(rs.getString("weight"))));
