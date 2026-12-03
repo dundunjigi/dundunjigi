@@ -97,10 +97,14 @@ public class GlobalExceptionHandler {
             return false;
         }
         try {
-            return MediaType.parseMediaType(contentType).getParameter("boundary") != null;
+            if (MediaType.parseMediaType(contentType).getParameter("boundary") != null) {
+                return true;
+            }
         } catch (InvalidMediaTypeException e) {
-            return false;
+            // Spring 은 값 없는 매개변수를 거절할 수 있다.
         }
+        // python-multipart 는 값이 빈 boundary 도 지정된 매개변수로 읽는다.
+        return java.util.regex.Pattern.compile("(?i);\\s*boundary\\s*=\\s*(?:;|$)").matcher(contentType).find();
     }
 
     @ExceptionHandler(Exception.class)

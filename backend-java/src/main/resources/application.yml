@@ -45,6 +45,8 @@ server:
   # Python api 와 같은 컨테이너 포트. 호스트에서 둘을 함께 띄우면 SERVER_PORT 로 바꾼다.
   port: ${SERVER_PORT:8000}
   tomcat:
+    # multipart 본문 한도 안에서는 컨트롤러가 텍스트 파트별 1MB 한도를 판정한다.
+    max-http-form-post-size: 12MB
     # 큰 본문을 거절한 뒤에도 끝까지 읽어 연결을 끊지 않는다 (클라이언트가 응답을 받게)
     max-swallow-size: 13MB
 
