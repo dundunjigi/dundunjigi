@@ -48,7 +48,15 @@ CASES="
 /api/v1/insights/long-term/|python
 /api/v1/insights/long-term/refresh|java
 /api/v1/insights/long-term/refresh/|python
-/api/v1/chat/conversations|python
+/api/v1/chat/conversations|java
+/api/v1/chat/conversations/|python
+/api/v1/chat/conversations/latest|java
+/api/v1/chat/conversations/latest/|python
+/api/v1/chat/conversations/$M|java
+/api/v1/chat/conversations/$M/|python
+/api/v1/chat/conversations/$M/messages|java
+/api/v1/chat/conversations/$M/messages/|python
+/api/v1/chat/conversations/$M/unrelated|python
 "
 CONF=$(mktemp)
 chmod 644 "$CONF"
