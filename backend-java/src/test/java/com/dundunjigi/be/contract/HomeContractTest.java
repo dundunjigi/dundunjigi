@@ -6,6 +6,7 @@ import com.dundunjigi.be.core.time.PythonTime;
 import java.time.LocalDate;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
 
 /** GET /home — 같은 데이터를 양쪽 사용자에게 만들고 응답을 비교한다. KST 자정을 걸쳐 돌면 흔들릴 수 있다. */
 class HomeContractTest extends MealContractBase {
@@ -93,6 +94,21 @@ class HomeContractTest extends MealContractBase {
         assertThat(result.java().body().at("/data/today/meals/2/skipped").asBoolean()).isTrue();
         assertThat(result.java().body().at("/data/today/meals/3/thumbnailUrl").isNull()).isFalse();
         assertThat(result.java().body().at("/data/today/missingMealTypes").size()).isZero();
+    }
+
+    @Test
+    void snackDoesNotFillMissingMainMeals() {
+        Vars v = user();
+        banana(v, "lunch", today("00:00:00"));
+        meal(v, "snack", foodsBody(today("00:00:01"), BANANA, "").replace("\"LUNCH\"", "\"SNACK\""));
+
+        Exchange result = get(v, HOME);
+        assertThat(result.java().body().at("/data/today/recordedCount").asInt()).isEqualTo(2);
+        assertThat(result.java().body().at("/data/today/meals/1/mealType").asString()).isEqualTo("SNACK");
+        JsonNode missing = result.java().body().at("/data/today/missingMealTypes");
+        assertThat(missing.size()).isEqualTo(2);
+        assertThat(missing.get(0).asString()).isEqualTo("BREAKFAST");
+        assertThat(missing.get(1).asString()).isEqualTo("DINNER");
     }
 
     @Test
