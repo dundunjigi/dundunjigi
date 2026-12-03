@@ -4,7 +4,7 @@ Python `backend/` 를 Java + Spring Boot 로 옮기는 중이다. 설계와 전�
 전환이 끝날 때까지 두 BE 가 **같은 DB** 를 쓰고, 엔드포인트 묶음별로 Caddy 경로를 넘긴다.
 
 - 스택: Java 21 · Spring Boot · Spring Data JPA · PostgreSQL
-- M3c에서 식사 상세 조회 · 삭제 · 확정 · 평가 · 피드백 · 포만감 체크인을 옮겼다. M4a에서 홈 · 대시보드 조회를 옮겼다. M4b에서 장기 피드백 조회 · 새로고침과 `feedback.long` 작업을 옮겼다. 스테이징 Caddy 는 `infra/caddy/java-routes` 에 적힌 경로를 Java 로 보내고, 운영 트래픽은 Python 이 받는다. [스테이징 배포 구성](../infra/README.md#java-be-공존)
+- M3c에서 식사 상세 조회 · 삭제 · 확정 · 평가 · 피드백 · 포만감 체크인을 옮겼다. M4a에서 홈 · 대시보드 조회를 옮겼다. M4b에서 장기 피드백 조회 · 새로고침과 `feedback.long` 작업을 옮겼다. M5a에서 채팅 API(대화 만들기 · 메시지 보내기 · 조회)를 옮겼다. 답변을 만드는 `chat.reply` 작업은 아직 Python 워커가 처리한다. 스테이징 Caddy 는 `infra/caddy/java-routes` 에 적힌 경로를 Java 로 보내고, 운영 트래픽은 Python 이 받는다. [스테이징 배포 구성](../infra/README.md#java-be-공존)
 
 | 엔드포인트 | 비고 |
 |---|---|
@@ -35,6 +35,10 @@ Python `backend/` 를 Java + Spring Boot 로 옮기는 중이다. 설계와 전�
 | `GET /api/v1/dashboard` | `period=7d\|28d\|all`. 날짜 · 끼니 · 월별 평균, 체중, 단계 변경. 사용자 존재는 확인하지 않는다 |
 | `GET /api/v1/insights/long-term` | `period=7d\|28d\|all`(기본 `7d`). 저장된 장기 피드백, 생성 상태(`feedbackStatus`), 낡음 사유(`staleReason`). 사용자 존재는 확인하지 않는다 |
 | `POST /api/v1/insights/long-term/refresh` | 202. 본문 `period` 로 `feedback.long` 작업을 등록한다. 같은 기간의 최근 작업이 대기 · 처리 중이면 새로 넣지 않는다. 모르는 본문 필드는 무시한다 |
+| `POST /api/v1/chat/conversations` | 201. 열린 대화를 닫고 새 대화를 연다. 본문 `mealId` 는 생략할 수 있다 |
+| `POST /api/v1/chat/conversations/{id}/messages` | 202. 질문을 저장하고 `chat.reply` 작업을 등록한다. 답변 생성 중이면 409, 120초가 지난 답변은 `FAILED` 로 닫고 받는다 |
+| `GET /api/v1/chat/conversations/latest` | 열린 대화. 없으면 `data: null` |
+| `GET /api/v1/chat/conversations/{id}` | 대화와 메시지(닫힌 대화 포함). `SAFE` 가 아닌 AI 답은 비우고, 마지막 답이 `BLOCKED` 면 `MEDICAL_QUESTION_DETECTED` |
 | `/health` · `/health/ready` | Caddy 는 `/health` 를 계속 Python 으로 보낸다 |
 
 항목 편집 후에는 식사가 `ANALYZING`, `isRecalculation=true` 로 돌아간다.
@@ -139,6 +143,7 @@ Python(FastAPI · pydantic v2)이 받고 내는 JSON 과 같아야 한다. 그�
 | `injectionCount` 가 int 범위 밖 (`2147483648`) | 500 (INTEGER 컬럼 오류) | 422 — 처리되지 않은 오류를 따라 하지 않는다 (`MedicationsContractTest`) |
 | 투약 본문에서 한 필드를 두 이름으로 함께 (`{"doseMg":0.5,"dose_mg":1}`) | **pydantic 버전에 따라 다르다** — 테스트 이미지(requirements.txt 에 pydantic 미고정, 빌드 때 최신)는 422, 로컬 pydantic 2.13.5 는 별칭 값을 쓰고 200 | 422 — 계약 비교의 정본(테스트 이미지)에 맞췄다. 운영 Python 이미지가 다른 버전으로 빌드되면 갈릴 수 있다 |
 | AI 응답에 `NaN` · `Infinity` 리터럴 | `json` 이 받아 들인다 | Jackson 이 거부해 재시도 가능한 실패(`AiUnavailableException`)가 된다. 실제 AI(FastAPI, `allow_nan=False`)는 보내지 않는다 |
+| `POST /api/v1/chat/conversations` 에 형식이 깨진 `Content-Type` — `garbage` · `application` · `application/json; foo` 에 빈 본문, `application/json; foo` 에 `{}` | 201 | 422 — 맞추려면 공통 Content-Type 처리를 바꿔야 한다. 정상 클라이언트는 이런 헤더를 보내지 않는다 |
 
 ## 계약 비교 테스트
 
