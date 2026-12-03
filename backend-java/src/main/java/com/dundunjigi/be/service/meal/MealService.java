@@ -3,26 +3,33 @@ package com.dundunjigi.be.service.meal;
 import com.dundunjigi.be.core.error.ApiError;
 import com.dundunjigi.be.core.error.ErrorCode;
 import com.dundunjigi.be.core.text.PythonRepr;
+import com.dundunjigi.be.core.text.PythonStrings;
 import com.dundunjigi.be.core.time.PyDateTime;
 import com.dundunjigi.be.core.time.PythonTime;
 import com.dundunjigi.be.domain.MedicationStage;
+import com.dundunjigi.be.domain.food.NutritionInfo;
 import com.dundunjigi.be.domain.meal.Grams;
 import com.dundunjigi.be.domain.meal.Meal;
 import com.dundunjigi.be.domain.meal.MealEditing;
 import com.dundunjigi.be.domain.meal.MealItem;
+import com.dundunjigi.be.domain.meal.MealItemSource;
 import com.dundunjigi.be.domain.meal.MealStatus;
 import com.dundunjigi.be.domain.meal.MealType;
 import com.dundunjigi.be.domain.meal.SatietyLog;
 import com.dundunjigi.be.domain.meal.SelectedFood;
+import com.dundunjigi.be.domain.meal.UserCorrection;
 import com.dundunjigi.be.domain.medication.MedicationSnapshot;
 import com.dundunjigi.be.infra.storage.FileStorage;
 import com.dundunjigi.be.repository.MealItemRepository;
 import com.dundunjigi.be.repository.MealListQueries;
+import com.dundunjigi.be.repository.MealRecalculationRepository;
 import com.dundunjigi.be.repository.MealRepository;
 import com.dundunjigi.be.repository.MedicationRecordRepository;
 import com.dundunjigi.be.repository.MedicationSnapshotRepository;
 import com.dundunjigi.be.repository.SatietyLogRepository;
 import com.dundunjigi.be.repository.TaskEnqueueRepository;
+import com.dundunjigi.be.repository.UserCorrectionRepository;
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -30,6 +37,8 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,7 +48,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 끼니 등록 · 목록 · 달력. 정본 backend/app/services/meal.py — create_meal · create_meal_from_foods ·
- * create_skipped_meal · list_meals · get_calendar.
+ * create_skipped_meal · list_meals · get_calendar, 확인 화면 편집 add_item · update_items · get_nutrition_target ·
+ * set_item_nutrition · delete_item.
  *
  * <p>각 메서드가 한 트랜잭션이다: 스냅샷 · 끼니 · 식전 포만감 · 항목 · 작업 등록이 함께 커밋되거나 함께 사라진다.
  * 사진 저장은 트랜잭션 밖(api)에서 먼저 한다. 사용자가 없으면 FK 위반({@code DataIntegrityViolationException})이
@@ -62,12 +72,16 @@ public class MealService {
     private final MedicationSnapshotRepository snapshots;
     private final TaskEnqueueRepository queue;
     private final MealListQueries listQueries;
+    private final UserCorrectionRepository corrections;
+    private final MealRecalculationRepository recalculation;
     private final FileStorage storage;
     private final Clock clock;
 
     public MealService(MealRepository meals, MealItemRepository items, SatietyLogRepository satietyLogs,
                        MedicationRecordRepository medicationRecords, MedicationSnapshotRepository snapshots,
-                       TaskEnqueueRepository queue, MealListQueries listQueries, FileStorage storage, Clock clock) {
+                       TaskEnqueueRepository queue, MealListQueries listQueries,
+                       UserCorrectionRepository corrections, MealRecalculationRepository recalculation,
+                       FileStorage storage, Clock clock) {
         this.meals = meals;
         this.items = items;
         this.satietyLogs = satietyLogs;
@@ -75,6 +89,8 @@ public class MealService {
         this.snapshots = snapshots;
         this.queue = queue;
         this.listQueries = listQueries;
+        this.corrections = corrections;
+        this.recalculation = recalculation;
         this.storage = storage;
         this.clock = clock;
     }
@@ -253,5 +269,182 @@ public class MealService {
             ascii.append((char) ('0' + Character.digit(cp, 10)));
         }
         return new BigInteger(ascii.toString());
+    }
+
+    // ---------- 확인 화면 편집 — add_item · update_items · set_item_nutrition · delete_item ----------
+    //
+    // 네 경로가 같은 순서다: 관문(editableMeal) → 바꾸기 → markRecalculating → 커밋. 비동기 작업은 만들지 않는다 —
+    // 재채점은 사용자가 [확인] 을 누를 때 confirm 이 한다. 행 잠금도 없다 (Python 과 같다). g 환산 · 공공 DB 매칭은
+    // 서비스끼리 부르지 않으므로 api 가 미리 풀어 넘긴다.
+
+    /** add_item — 사용자가 직접 넣은 음식. matched 는 "영양정보가 나가는가" 다 (링크는 그와 별개로 남는다). */
+    @Transactional
+    public MealItemCreated addItem(UUID userId, UUID mealId, String displayName, BigDecimal amount, String unit,
+                                   BigDecimal amountG, String foodRefId, NutritionInfo nutrition) {
+        Meal meal = editableMeal(userId, mealId);
+        MealItem item = items.save(MealItem.user(meal.getId(), displayName, amount, unit, amountG, foodRefId));
+        markRecalculating(meal);
+        return new MealItemCreated(item.getId(), nutrition != null, nutrition, meal.getStatus(),
+                meal.isRecalculation());
+    }
+
+    /**
+     * update_items — 전부 되거나 전부 안 되거나. 빠진 id 를 먼저 전부 확인하고(요청 순서로 메시지에), 그다음 고친다.
+     * 이름이 그대로면 기존 링크를 지키고(없으면 새 매칭), 이름을 바꿨으면 새 매칭 + confidence 를 비운다. 실제로 고쳤을
+     * 때만(공백 · 자릿수 · 단위 표기 차이는 아니다) 직접 입력을 비우고, AI 항목이면 user_corrections 를 남긴다.
+     */
+    @Transactional
+    public MealItemsUpdated updateItems(UUID userId, UUID mealId, List<ResolvedItemUpdate> resolved) {
+        Meal meal = editableMeal(userId, mealId);
+
+        Map<UUID, MealItem> byId = new HashMap<>();
+        for (MealItem item : items.findByMealIdAndIdIn(meal.getId(),
+                resolved.stream().map(ResolvedItemUpdate::itemId).toList())) {
+            byId.put(item.getId(), item);
+        }
+        List<String> missing = resolved.stream()
+                .map(ResolvedItemUpdate::itemId)
+                .filter(id -> !byId.containsKey(id))
+                .map(UUID::toString)
+                .toList();
+        if (!missing.isEmpty()) {
+            throw new MealItemNotFoundException("item " + String.join(", ", missing) + " 는 이 식사의 항목이 아닙니다.");
+        }
+
+        for (ResolvedItemUpdate update : resolved) {
+            MealItem item = byId.get(update.itemId());
+            boolean renamed = !PythonStrings.strip(item.getDisplayName()).equals(update.displayName());
+
+            // 반영 전 값은 지금 잡는다 — applyUserEdit 뒤에 읽으면 방금 쓴 값이다
+            MealEditing.ResolvedAmount stored = MealEditing.resolvedAmount(item);
+            Map<String, String> before = new LinkedHashMap<>();
+            before.put("displayName", item.getDisplayName());
+            before.put("amountG", MealEditing.asText(stored.amountG()));
+            before.put("confidence", MealEditing.asText(item.getConfidence()));
+            before.put("amount", MealEditing.asText(stored.amount()));
+            before.put("unit", stored.unit());
+            Map<String, String> after = new LinkedHashMap<>();
+            after.put("displayName", update.displayName());
+            after.put("amountG", MealEditing.asText(update.amountG()));
+            after.put("amount", MealEditing.asText(update.amount()));
+            after.put("unit", update.unit());
+
+            item.applyUserEdit(update.displayName(), update.amount(), update.unit(), update.amountG(),
+                    renamed || item.getFoodRefId() == null ? update.foodRefId() : item.getFoodRefId(),
+                    renamed ? null : item.getConfidence());
+
+            boolean changed = renamed
+                    || !MealEditing.amountKey(stored.amountG(), stored.amount(), stored.unit())
+                            .equals(MealEditing.amountKey(update.amountG(), update.amount(), update.unit()));
+            if (changed) {
+                item.clearManual();
+            }
+            if (item.getSource() == MealItemSource.MODEL && changed) {
+                corrections.save(new UserCorrection(item.getId(), before, after));
+            }
+        }
+
+        markRecalculating(meal);
+        return new MealItemsUpdated(meal.getStatus(), meal.isRecalculation(), MealEditing.RECALCULATION_STEPS);
+    }
+
+    /**
+     * get_nutrition_target — 형제 경로와 같은 관문. Python 은 엔티티를 들고 나가 같은 세션에서 반영하지만, 여기서는 id 와
+     * 환산용 g 값만 내보내고 {@link #setItemNutrition} 이 다시 읽는다 (그 사이 api 가 공공 DB 환산을 한다).
+     */
+    @Transactional(readOnly = true)
+    public NutritionTarget nutritionTarget(UUID userId, UUID mealId, UUID itemId) {
+        Meal meal = editableMeal(userId, mealId);
+        MealItem item = ownedItem(meal, itemId);
+        return new NutritionTarget(meal.getId(), item.getId(), MealEditing.resolvedAmount(item).amountG());
+    }
+
+    /**
+     * set_item_nutrition — 후보를 고르면 링크 · 이름이 그 음식이 되고, 직접 입력은 링크 · 이름을 지킨다. 이전 직접 입력은
+     * 새 값이 그 자리를 채울 때만(직접 입력 또는 환산된 후보) 지운다.
+     *
+     * <p>두 번째 트랜잭션이라 관문과 항목을 다시 확인한다. 그 사이 항목이 사라졌으면 404 다 — Python 은 한 세션이라 이 틈이
+     * 없다 (의도적 차이 후보).
+     */
+    @Transactional
+    public NutritionUpdated setItemNutrition(UUID userId, NutritionTarget target, String foodRefId, String foodName,
+                                             ManualNutrition manual, NutritionInfo publicDb) {
+        Meal meal = editableMeal(userId, target.mealId());
+        MealItem item = ownedItem(meal, target.itemId());
+
+        item.setFoodRefId(foodRefId != null ? foodRefId : item.getFoodRefId());
+        if (foodRefId != null && foodName != null) {
+            item.setDisplayName(foodName);
+        }
+        if (manual != null) {
+            item.setManual(manual.kcal(), manual.proteinG(), manual.fatG(), manual.carbG(), manual.fiberG(),
+                    manual.sodiumMg());
+        } else if (publicDb != null) {
+            item.clearManual();
+        }
+        markRecalculating(meal);
+
+        ItemNutrition result = itemNutrition(item, publicDb);
+        return new NutritionUpdated(item.getId(), result.nutrition() != null, result.source(), result.nutrition(),
+                meal.getStatus(), meal.isRecalculation());
+    }
+
+    /**
+     * delete_item — 마지막 항목도 지울 수 있다. user_corrections 는 FK CASCADE 로 함께 지워진다. 항목을 먼저 확인하므로
+     * 같은 항목을 차례로 두 번 지우면 두 번째는 404 다. 동시에 지우면 둘 다 확인을 통과하고 벌크 DELETE 하나가 0 행이라
+     * 둘 다 성공이다 (Python 도 둘 다 200).
+     */
+    @Transactional
+    public MealItemDeleted deleteItem(UUID userId, UUID mealId, UUID itemId) {
+        Meal meal = editableMeal(userId, mealId);
+        ownedItem(meal, itemId);
+        items.deleteInMeal(meal.getId(), itemId);
+        markRecalculating(meal);
+        return new MealItemDeleted(meal.getStatus(), meal.isRecalculation());
+    }
+
+    /** _editable_meal — 네 경로의 유일한 관문. 없는 · 남의 · 삭제된 식사는 전부 같은 404. */
+    private Meal editableMeal(UUID userId, UUID mealId) {
+        Meal meal = meals.findOwned(userId, mealId).orElseThrow(() -> new MealNotFoundException(mealId));
+        if (!MealEditing.isEditable(meal.isSkipped(), meal.getStatus(), meal.isRecalculation())) {
+            throw new MealNotEditableException(MealEditing.notEditableMessage(meal.isSkipped(), meal.getStatus()));
+        }
+        return meal;
+    }
+
+    private MealItem ownedItem(Meal meal, UUID itemId) {
+        return items.findByMealIdAndId(meal.getId(), itemId).orElseThrow(
+                () -> new MealItemNotFoundException("item " + itemId + " 는 이 식사의 항목이 아닙니다."));
+    }
+
+    /** crud.mark_recalculating — 상태 · 합계를 되돌리고 낡은 평가 행을 지운다 (상태를 안 보는 쿼리가 무효 점수를 내보내지 않게). */
+    private void markRecalculating(Meal meal) {
+        meal.markRecalculating();
+        recalculation.deleteEvaluation(meal.getId());
+    }
+
+    /** item_nutrition 의 결과 — (nutrition, nutritionSource). */
+    record ItemNutrition(NutritionInfo nutrition, String source) {}
+
+    /**
+     * item_nutrition — 직접 입력이 하나라도 있으면 USER_INPUT(환산하지 않는다), 없고 공공 DB 환산이 있으면 PUBLIC_DB, 둘 다
+     * 없으면 (null, null). 직접 입력은 엔티티 필드에서 읽는다 — 방금 넣은 요청값(BigDecimal)이 그대로 있어 Python 이 커밋
+     * 뒤에 읽는 값과 같다 (DB 반올림 전).
+     */
+    static ItemNutrition itemNutrition(MealItem item, NutritionInfo publicDb) {
+        BigDecimal[] manual = {item.getManualKcal(), item.getManualProteinG(), item.getManualFatG(),
+                item.getManualCarbG(), item.getManualFiberG(), item.getManualSodiumMg()};
+        if (Arrays.stream(manual).anyMatch(v -> v != null)) {
+            return new ItemNutrition(new NutritionInfo(asDouble(manual[0]), asDouble(manual[1]), asDouble(manual[2]),
+                    asDouble(manual[3]), asDouble(manual[4]), asDouble(manual[5])), "USER_INPUT");
+        }
+        if (publicDb != null) {
+            return new ItemNutrition(publicDb, "PUBLIC_DB");
+        }
+        return new ItemNutrition(null, null);
+    }
+
+    private static Double asDouble(BigDecimal v) {
+        return v == null ? null : v.doubleValue();
     }
 }
