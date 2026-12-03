@@ -462,6 +462,8 @@ Python → Java 전환 기간(`backend-java/`)에는 두 BE 가 **같은 DB** �
 
 끝에 슬래시가 붙은 식사 경로는 Python이 받는다. M3c HTTP 라우팅을 되돌리려면 `caddy/java-routes`의 M3c 경로 일곱 줄을 지우고 다시 배포한다. 단기 피드백 작업은 `JAVA_TASK_TYPES`에 `feedback.meal`을 추가한 환경에서 Java 워커가 처리한다.
 
+홈 · 대시보드(`GET /api/v1/home`, `GET /api/v1/dashboard`)도 Java 로 보낸다. 읽기 전용이라 되돌릴 때는 `caddy/java-routes` 의 M4a 두 줄을 지우고 다시 배포하면 된다.
+
 **경로 옮기기** — `caddy/java-routes` 에 한 줄을 더하고 develop 에 머지한 뒤 스테이징을 배포한다(`deploy-staging.sh`). 새 색이 healthy 가 된 다음에야 Caddy 가 바뀐다.
 
 **되돌리기** — 그 줄을 지우고 다시 배포한다. 급하면 `bg-switch.sh staging` 으로 직전 색(옛 이미지)으로 돌아간다. 이건 Java 만이 아니라 **그 색 전체(Python 포함)** 를 되돌린다.

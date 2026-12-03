@@ -33,3 +33,6 @@
 /api/v1/meals/*/feedback/suggestions
 /api/v1/meals/*/feedback/retry
 /api/v1/meals/*/satiety-checkins
+# M4a — 홈 · 대시보드 (읽기 전용)
+/api/v1/home
+/api/v1/dashboard
