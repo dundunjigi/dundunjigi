@@ -7,6 +7,7 @@ import com.dundunjigi.be.core.text.PythonStrings;
 import com.dundunjigi.be.core.time.PyDateTime;
 import com.dundunjigi.be.core.time.PythonTime;
 import com.dundunjigi.be.domain.MedicationStage;
+import com.dundunjigi.be.domain.feedback.FeedbackTask;
 import com.dundunjigi.be.domain.food.NutritionInfo;
 import com.dundunjigi.be.domain.meal.Grams;
 import com.dundunjigi.be.domain.meal.Meal;
@@ -36,6 +37,7 @@ import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -62,8 +64,6 @@ public class MealService {
 
     /** worker/jobs/analyze_meal — AnalyzeMealJob.TYPE 과 같다 (service 는 worker 를 참조하지 않는다). */
     static final String ANALYZE_TASK_TYPE = "meal.analyze";
-    /** crud.feedback.FEEDBACK_TASK_TYPE. */
-    static final String FEEDBACK_TASK_TYPE = "feedback.meal";
 
     private final MealRepository meals;
     private final MealItemRepository items;
@@ -114,6 +114,16 @@ public class MealService {
                 MealEditing.POLL_INTERVAL_MS, MealEditing.TIMEOUT_MS);
     }
 
+    /** 삭제된 끼니는 목록에서 빠지고 관련 행은 유지한다. */
+    @Transactional
+    public MealDeleted deleteMeal(UUID userId, UUID mealId) {
+        OffsetDateTime deletedAt = OffsetDateTime.now(clock).truncatedTo(ChronoUnit.MICROS);
+        if (meals.softDeleteOwned(userId, mealId, deletedAt) == 0) {
+            throw new MealNotFoundException(mealId);
+        }
+        return new MealDeleted(mealId, PythonTime.kstIso(deletedAt), List.of());
+    }
+
     /** create_meal_from_foods — 고른 음식. AI 분석을 거치지 않고 곧바로 확인 화면(REVIEW_REQUIRED)이다. */
     @Transactional
     public MealCreated createFromFoods(UUID userId, MealType type, PyDateTime eatenAt, Integer satietyBeforePct,
@@ -138,7 +148,7 @@ public class MealService {
 
         LinkedHashMap<String, Object> payload = new LinkedHashMap<>();
         payload.put("mealId", meal.getId().toString());
-        queue.enqueue(FEEDBACK_TASK_TYPE, payload);
+        queue.enqueue(FeedbackTask.TYPE, payload);
 
         return new MealCreated(meal.getId(), meal.getStatus(),
                 MealEditing.steps(meal.getStatus(), meal.isRecalculation(), true), null, null);
@@ -424,14 +434,14 @@ public class MealService {
     }
 
     /** item_nutrition 의 결과 — (nutrition, nutritionSource). */
-    record ItemNutrition(NutritionInfo nutrition, String source) {}
+    public record ItemNutrition(NutritionInfo nutrition, String source) {}
 
     /**
      * item_nutrition — 직접 입력이 하나라도 있으면 USER_INPUT(환산하지 않는다), 없고 공공 DB 환산이 있으면 PUBLIC_DB, 둘 다
      * 없으면 (null, null). 직접 입력은 엔티티 필드에서 읽는다 — 방금 넣은 요청값(BigDecimal)이 그대로 있어 Python 이 커밋
      * 뒤에 읽는 값과 같다 (DB 반올림 전).
      */
-    static ItemNutrition itemNutrition(MealItem item, NutritionInfo publicDb) {
+    public static ItemNutrition itemNutrition(MealItem item, NutritionInfo publicDb) {
         BigDecimal[] manual = {item.getManualKcal(), item.getManualProteinG(), item.getManualFatG(),
                 item.getManualCarbG(), item.getManualFiberG(), item.getManualSodiumMg()};
         if (Arrays.stream(manual).anyMatch(v -> v != null)) {

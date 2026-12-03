@@ -6,4 +6,8 @@ import java.util.Map;
 public interface AiClient {
     /** 식사 분석 요청을 보내고 응답 JSON 을 그대로 돌려준다. 검증은 호출자가 한다. */
     Map<String, Object> analyzeMeal(Map<String, Object> request);
+
+    default Map<String, Object> shortFeedback(Map<String, Object> request) {
+        throw new UnsupportedOperationException("shortFeedback");
+    }
 }

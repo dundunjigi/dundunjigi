@@ -445,7 +445,7 @@ Python → Java 전환 기간(`backend-java/`)에는 두 BE 가 **같은 DB** �
   # import gate_split {args[0]} glp1-staging-api-green:8000 glp1-staging-api-java-green:8000 /api/v1/users/profile /api/v1/users/me ...
   ```
 
-M3b 식사 경로에서 `{id}`와 `{itemId}`는 각각 끼니와 항목의 식별자다.
+식사 경로에서 `{id}`와 `{itemId}`는 각각 끼니와 항목의 식별자다.
 
 | 메서드 | Java 경로 |
 |---|---|
@@ -454,8 +454,13 @@ M3b 식사 경로에서 `{id}`와 `{itemId}`는 각각 끼니와 항목의 식�
 | POST, PATCH | `/api/v1/meals/{id}/items` |
 | DELETE | `/api/v1/meals/{id}/items/{itemId}` |
 | PUT | `/api/v1/meals/{id}/items/{itemId}/nutrition` |
+| GET, DELETE | `/api/v1/meals/{id}` |
+| POST | `/api/v1/meals/{id}/confirm` |
+| GET | `/api/v1/meals/{id}/evaluation`, `/api/v1/meals/{id}/feedback` |
+| PUT | `/api/v1/meals/{id}/feedback/suggestions` |
+| POST | `/api/v1/meals/{id}/feedback/retry`, `/api/v1/meals/{id}/satiety-checkins` |
 
-식사 상세 조회·삭제, 확인·평가·피드백·포만감 경로와 끝에 슬래시가 붙은 식사 경로는 Python이 받는다. M3b 전체를 되돌리려면 `caddy/java-routes`의 M3b 경로 다섯 줄을 지우고 다시 배포한다.
+끝에 슬래시가 붙은 식사 경로는 Python이 받는다. M3c HTTP 라우팅을 되돌리려면 `caddy/java-routes`의 M3c 경로 일곱 줄을 지우고 다시 배포한다. 단기 피드백 작업은 `JAVA_TASK_TYPES`에 `feedback.meal`을 추가한 환경에서 Java 워커가 처리한다.
 
 **경로 옮기기** — `caddy/java-routes` 에 한 줄을 더하고 develop 에 머지한 뒤 스테이징을 배포한다(`deploy-staging.sh`). 새 색이 healthy 가 된 다음에야 Caddy 가 바뀐다.
 

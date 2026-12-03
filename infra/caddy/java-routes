@@ -2,7 +2,7 @@
 # 한 줄에 하나, 원칙은 정확한 경로만 적는다.
 # Python(FastAPI)은 끝에 `/` 가 붙은 경로(/api/v1/users/me/)를 307 로 돌려보내는데 Java 는 404 이다.
 # 정확 매칭이면 그런 변형은 계속 Python 으로 간다.
-# 와일드카드 예외 — M2c medications 및 M3b meals 항목 경로.
+# 와일드카드 예외 — M2c medications 및 M3b·M3c meals 경로.
 # PATCH /api/v1/medications/{recordId} 는 경로에 id 가 있어 `/api/v1/medications/*` 로 보낸다.
 # 그 대가로 `/api/v1/medications/…/` 처럼 끝에 `/` 가 붙은 요청은 Python 307 대신 Java 404 가 된다. FE 는 끝 `/` 를 보내지 않아
 # 받아들였다. 다른 묶음에 와일드카드를 더할 때도 같은 대가를 따져 보고 여기에 적는다.
@@ -19,9 +19,17 @@
 # M2c — medications
 /api/v1/medications
 /api/v1/medications/*
-# M3b — 식사 목록 · 달력 · 항목 편집. 끝 슬래시와 상세 경로는 Python 이 처리한다.
+# M3b — 식사 목록 · 달력 · 항목 편집. 끝 슬래시는 Python 이 처리한다.
 /api/v1/meals
 /api/v1/meals/calendar
 /api/v1/meals/*/items
 /api/v1/meals/*/items/*[^/]
 /api/v1/meals/*/items/*/nutrition
+# M3c — 상세 조회 · 삭제, 확정 · 평가 · 피드백
+/api/v1/meals/*[^/]
+/api/v1/meals/*/confirm
+/api/v1/meals/*/evaluation
+/api/v1/meals/*/feedback
+/api/v1/meals/*/feedback/suggestions
+/api/v1/meals/*/feedback/retry
+/api/v1/meals/*/satiety-checkins

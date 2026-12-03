@@ -32,6 +32,11 @@ public interface UserStateRepository extends CrudRepository<UserState, UUID> {
         return weightsBeforeNewestFirst(userId, before, Limit.of(1)).stream().findFirst();
     }
 
+    /** 식사 시점 이전 체중. 이전 기록이 없으면 가장 최근에 적힌 체중을 쓴다. */
+    default Optional<BigDecimal> weightAt(UUID userId, OffsetDateTime at) {
+        return latestWeightBefore(userId, at).or(() -> latestWeight(userId));
+    }
+
     /** recorded_at 이 가장 늦은 기록. 체중으로 거르지 않는다. 동률은 created_at, 그다음 id (결정성만). */
     default Optional<UserState> latest(UUID userId) {
         return newestFirst(userId, Limit.of(1)).stream().findFirst();
