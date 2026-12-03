@@ -4,7 +4,7 @@ Python `backend/` 를 Java + Spring Boot 로 옮기는 중이다. 설계와 전�
 전환이 끝날 때까지 두 BE 가 **같은 DB** 를 쓰고, 엔드포인트 묶음별로 Caddy 경로를 넘긴다.
 
 - 스택: Java 21 · Spring Boot · Spring Data JPA · PostgreSQL
-- M3c에서 식사 상세 조회 · 삭제 · 확정 · 평가 · 피드백 · 포만감 체크인을 옮겼다. M4a에서 홈 · 대시보드 조회를 옮겼다. 스테이징 Caddy 는 `infra/caddy/java-routes` 에 적힌 경로를 Java 로 보내고, 운영 트래픽은 Python 이 받는다. [스테이징 배포 구성](../infra/README.md#java-be-공존)
+- M3c에서 식사 상세 조회 · 삭제 · 확정 · 평가 · 피드백 · 포만감 체크인을 옮겼다. M4a에서 홈 · 대시보드 조회를 옮겼다. M4b에서 장기 피드백 조회 · 새로고침과 `feedback.long` 작업을 옮겼다. 스테이징 Caddy 는 `infra/caddy/java-routes` 에 적힌 경로를 Java 로 보내고, 운영 트래픽은 Python 이 받는다. [스테이징 배포 구성](../infra/README.md#java-be-공존)
 
 | 엔드포인트 | 비고 |
 |---|---|
@@ -33,6 +33,8 @@ Python `backend/` 를 Java + Spring Boot 로 옮기는 중이다. 설계와 전�
 | `POST /api/v1/meals/{mealId}/satiety-checkins` | 식후 경과 시간별 포만감을 저장한다 |
 | `GET /api/v1/home` | 투약 카드(미등록이면 `null`) · 위 게이지 · 오늘(KST)의 식사 |
 | `GET /api/v1/dashboard` | `period=7d\|28d\|all`. 날짜 · 끼니 · 월별 평균, 체중, 단계 변경. 사용자 존재는 확인하지 않는다 |
+| `GET /api/v1/insights/long-term` | `period=7d\|28d\|all`(기본 `7d`). 저장된 장기 피드백, 생성 상태(`feedbackStatus`), 낡음 사유(`staleReason`). 사용자 존재는 확인하지 않는다 |
+| `POST /api/v1/insights/long-term/refresh` | 202. 본문 `period` 로 `feedback.long` 작업을 등록한다. 같은 기간의 최근 작업이 대기 · 처리 중이면 새로 넣지 않는다. 모르는 본문 필드는 무시한다 |
 | `/health` · `/health/ready` | Caddy 는 `/health` 를 계속 Python 으로 보낸다 |
 
 항목 편집 후에는 식사가 `ANALYZING`, `isRecalculation=true` 로 돌아간다.
@@ -53,7 +55,7 @@ SPRING_PROFILES_ACTIVE=worker JAVA_TASK_TYPES=meal.analyze ./gradlew bootRun
 - 기동 검사(Python 과 같은 식): `1 ≤ threads ≤ pool+overflow`, `lease > timeout`. 어긋나면 부팅 시점에 실패한다.
 - 하트비트로 lease 를 연장한다. SIGTERM 이면 진행 중인 작업을 끝낸 뒤 종료한다(release 하지 않음).
 - 사진 등록 시 API 가 식사와 분석 작업을 같은 트랜잭션에 저장한다. 워커는 큐에서 작업을 가져와 AI 를 호출하고 분석 결과와 작업 완료를 함께 커밋한다.
-- `JAVA_TASK_TYPES=meal.analyze,feedback.meal`로 사진 분석과 단기 피드백을 모두 Java 워커에 맡긴다. 식사 피드백 작업은 확정 시점의 평가를 기준으로 처리하고, 응답을 저장하기 전에 식사와 평가가 바뀌었는지 확인한다.
+- `JAVA_TASK_TYPES=meal.analyze,feedback.meal,feedback.long`으로 사진 분석, 단기 피드백, 장기 피드백을 모두 Java 워커에 맡긴다. 식사 피드백 작업은 확정 시점의 평가를 기준으로 처리하고, 응답을 저장하기 전에 식사와 평가가 바뀌었는지 확인한다. 장기 피드백 작업은 세 축 점수가 모두 있는 날이 3일 미만이면 AI 를 부르지 않고 같은 기간(유형 · 시작일)의 저장된 피드백을 지운다.
 
 ## 식사 사진 저장소
 

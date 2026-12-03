@@ -26,7 +26,7 @@ old_write_upstream() { printf 'import gate %s:8000 {args[0]}\n' "$2" >"$1.tmp"; 
 old_serving() { sed -n 's/^import gate glp1-[a-z]*-api-\(blue\|green\):8000 .*/\1/p' "$1"; }
 
 # 지금 caddy/java-routes 의 목록. 경로를 더하면 여기도 같이 고친다. 와일드카드(`*`)가 있어 아래 비교는 고정 문자열(-F)이다.
-ROUTES='/api/v1/users/profile /api/v1/users/me /api/v1/user-states /api/v1/user-states/latest /api/v1/nutrition/candidates /api/v1/medications /api/v1/medications/* /api/v1/meals /api/v1/meals/calendar /api/v1/meals/*/items /api/v1/meals/*/items/*[^/] /api/v1/meals/*/items/*/nutrition /api/v1/meals/*[^/] /api/v1/meals/*/confirm /api/v1/meals/*/evaluation /api/v1/meals/*/feedback /api/v1/meals/*/feedback/suggestions /api/v1/meals/*/feedback/retry /api/v1/meals/*/satiety-checkins /api/v1/home /api/v1/dashboard'
+ROUTES='/api/v1/users/profile /api/v1/users/me /api/v1/user-states /api/v1/user-states/latest /api/v1/nutrition/candidates /api/v1/medications /api/v1/medications/* /api/v1/meals /api/v1/meals/calendar /api/v1/meals/*/items /api/v1/meals/*/items/*[^/] /api/v1/meals/*/items/*/nutrition /api/v1/meals/*[^/] /api/v1/meals/*/confirm /api/v1/meals/*/evaluation /api/v1/meals/*/feedback /api/v1/meals/*/feedback/suggestions /api/v1/meals/*/feedback/retry /api/v1/meals/*/satiety-checkins /api/v1/home /api/v1/dashboard /api/v1/insights/long-term /api/v1/insights/long-term/refresh'
 
 # --- 스테이징: 분기 줄 ---
 caddy_has_split() { return 0; }

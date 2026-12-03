@@ -44,7 +44,10 @@ CASES="
 /api/v1/home/|python
 /api/v1/dashboard|java
 /api/v1/dashboard/|python
-/api/v1/insights/long-term|python
+/api/v1/insights/long-term|java
+/api/v1/insights/long-term/|python
+/api/v1/insights/long-term/refresh|java
+/api/v1/insights/long-term/refresh/|python
 /api/v1/chat/conversations|python
 "
 CONF=$(mktemp)

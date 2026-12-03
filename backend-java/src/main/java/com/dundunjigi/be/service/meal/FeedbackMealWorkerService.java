@@ -122,7 +122,7 @@ public class FeedbackMealWorkerService {
             return Map.of("skipped", "EVALUATION_CHANGED");
         }
 
-        SafetyStatus safety = safetyStatus(result.get("safetyStatus"));
+        SafetyStatus safety = SafetyStatus.fromAi(result.get("safetyStatus"));
         String body = (String) required(result, "body");
         String modelVersion = (String) required(result, "modelVersion");
         List<Map<String, Object>> suggestions = meal.type() == MealType.DINNER
@@ -167,18 +167,6 @@ public class FeedbackMealWorkerService {
             throw new IllegalArgumentException("AI response missing " + key);
         }
         return response.get(key);
-    }
-
-    private static SafetyStatus safetyStatus(Object value) {
-        if (value instanceof String status) {
-            for (SafetyStatus candidate : SafetyStatus.values()) {
-                if (candidate.name().equals(status)) {
-                    return candidate;
-                }
-            }
-        }
-        // AI output can contain sensitive text, and the queue persists exception messages.
-        throw new IllegalArgumentException("Invalid AI safetyStatus");
     }
 
     private static LocalDate dayOf(MealRow meal) {
