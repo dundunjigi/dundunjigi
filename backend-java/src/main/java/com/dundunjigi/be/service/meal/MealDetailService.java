@@ -4,6 +4,7 @@ import com.dundunjigi.be.core.time.PythonTime;
 import com.dundunjigi.be.domain.MedicationStage;
 import com.dundunjigi.be.domain.meal.Meal;
 import com.dundunjigi.be.domain.meal.MealItem;
+import com.dundunjigi.be.domain.meal.MealScores;
 import com.dundunjigi.be.domain.meal.MealStatus;
 import com.dundunjigi.be.infra.storage.FileStorage;
 import com.dundunjigi.be.repository.EvaluationRepository;

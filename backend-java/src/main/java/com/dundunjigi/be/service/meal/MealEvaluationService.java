@@ -8,6 +8,7 @@ import com.dundunjigi.be.domain.food.NutritionInfo;
 import com.dundunjigi.be.domain.meal.Meal;
 import com.dundunjigi.be.domain.meal.MealEditing;
 import com.dundunjigi.be.domain.meal.MealItem;
+import com.dundunjigi.be.domain.meal.MealScores;
 import com.dundunjigi.be.domain.meal.MealStatus;
 import com.dundunjigi.be.domain.scoring.MealInput;
 import com.dundunjigi.be.domain.scoring.MealTargets;

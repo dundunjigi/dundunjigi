@@ -14,6 +14,7 @@ import com.dundunjigi.be.domain.meal.Meal;
 import com.dundunjigi.be.domain.meal.MealEditing;
 import com.dundunjigi.be.domain.meal.MealItem;
 import com.dundunjigi.be.domain.meal.MealItemSource;
+import com.dundunjigi.be.domain.meal.MealScores;
 import com.dundunjigi.be.domain.meal.MealStatus;
 import com.dundunjigi.be.domain.meal.MealType;
 import com.dundunjigi.be.domain.meal.SatietyLog;

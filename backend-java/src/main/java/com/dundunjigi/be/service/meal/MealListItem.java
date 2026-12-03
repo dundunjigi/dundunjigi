@@ -1,6 +1,7 @@
 package com.dundunjigi.be.service.meal;
 
 import com.dundunjigi.be.domain.MedicationStage;
+import com.dundunjigi.be.domain.meal.MealScores;
 import com.dundunjigi.be.domain.meal.MealType;
 import java.util.UUID;
 

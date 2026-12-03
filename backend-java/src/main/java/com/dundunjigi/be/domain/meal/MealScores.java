@@ -1,4 +1,4 @@
-package com.dundunjigi.be.service.meal;
+package com.dundunjigi.be.domain.meal;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -7,15 +7,15 @@ import java.math.RoundingMode;
 public record MealScores(Integer quantity, Integer quality, Integer satiety) {
 
     /** services.meal._build_scores — 셋 다 없으면(미평가) null. */
-    static MealScores ofEvaluation(BigDecimal quantity, BigDecimal quality, BigDecimal satiety) {
+    public static MealScores ofEvaluation(BigDecimal quantity, BigDecimal quality, BigDecimal satiety) {
         if (quantity == null && quality == null && satiety == null) {
             return null;
         }
         return of(quantity, quality, satiety);
     }
 
-    /** 늘 객체 — 달력 요약의 avg_scores. */
-    static MealScores of(BigDecimal quantity, BigDecimal quality, BigDecimal satiety) {
+    /** 늘 객체 — 달력 요약 · 대시보드의 평균. */
+    public static MealScores of(BigDecimal quantity, BigDecimal quality, BigDecimal satiety) {
         return new MealScores(round(quantity), round(quality), round(satiety));
     }
 
