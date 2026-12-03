@@ -464,6 +464,10 @@ Python → Java 전환 기간(`backend-java/`)에는 두 BE 가 **같은 DB** �
 
 홈 · 대시보드(`GET /api/v1/home`, `GET /api/v1/dashboard`)도 Java 로 보낸다. 읽기 전용이라 되돌릴 때는 `caddy/java-routes` 의 M4a 두 줄을 지우고 다시 배포하면 된다.
 
+장기 피드백 두 경로(`GET /api/v1/insights/long-term`, `POST /api/v1/insights/long-term/refresh`)도 Java 로 보낸다. 경로를 되돌릴 때는 `caddy/java-routes` 의 M4b 두 줄을 지우고 다시 배포한다.
+새로고침이 큐에 넣는 `feedback.long` 작업은 `JAVA_TASK_TYPES` 에 `feedback.long` 을 더한 환경에서만 Java 워커가 처리하고, 그 전에는 Java API 가 넣은 것도 Python worker 가 처리한다. 경로와 작업 타입은 서로 독립이라 따로 넘기고 따로 되돌린다.
+`feedback.long` 구현이 없는 옛 Java 이미지로 되돌릴 때(`bg-switch.sh` · 옛 태그 재배포)는 **먼저** `JAVA_TASK_TYPES` 에서 뺀다. 남아 있으면 Java 워커가 기동을 거부해, 같은 목록의 다른 타입까지 처리되지 않는다.
+
 **경로 옮기기** — `caddy/java-routes` 에 한 줄을 더하고 develop 에 머지한 뒤 스테이징을 배포한다(`deploy-staging.sh`). 새 색이 healthy 가 된 다음에야 Caddy 가 바뀐다.
 
 **되돌리기** — 그 줄을 지우고 다시 배포한다. 급하면 `bg-switch.sh staging` 으로 직전 색(옛 이미지)으로 돌아간다. 이건 Java 만이 아니라 **그 색 전체(Python 포함)** 를 되돌린다.

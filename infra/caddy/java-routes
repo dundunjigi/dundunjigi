@@ -36,3 +36,6 @@
 # M4a — 홈 · 대시보드 (읽기 전용)
 /api/v1/home
 /api/v1/dashboard
+# M4b — 장기 피드백 조회 · 새로고침. 작업(feedback.long)은 JAVA_TASK_TYPES 로 따로 넘긴다
+/api/v1/insights/long-term
+/api/v1/insights/long-term/refresh
