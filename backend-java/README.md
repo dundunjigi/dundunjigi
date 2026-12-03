@@ -4,7 +4,7 @@ Python `backend/` 를 Java + Spring Boot 로 옮기는 중이다. 설계와 전�
 전환이 끝날 때까지 두 BE 가 **같은 DB** 를 쓰고, 엔드포인트 묶음별로 Caddy 경로를 넘긴다.
 
 - 스택: Java 21 · Spring Boot · Spring Data JPA · PostgreSQL
-- M3c에서 식사 상세 조회 · 삭제 · 확정 · 평가 · 피드백 · 포만감 체크인을 옮겼다. 스테이징 Caddy 는 `infra/caddy/java-routes` 에 적힌 경로를 Java 로 보내고, 운영 트래픽은 Python 이 받는다. [스테이징 배포 구성](../infra/README.md#java-be-공존)
+- M3c에서 식사 상세 조회 · 삭제 · 확정 · 평가 · 피드백 · 포만감 체크인을 옮겼다. M4a에서 홈 · 대시보드 조회를 옮겼다. 스테이징 Caddy 는 `infra/caddy/java-routes` 에 적힌 경로를 Java 로 보내고, 운영 트래픽은 Python 이 받는다. [스테이징 배포 구성](../infra/README.md#java-be-공존)
 
 | 엔드포인트 | 비고 |
 |---|---|
@@ -31,12 +31,14 @@ Python `backend/` 를 Java + Spring Boot 로 옮기는 중이다. 설계와 전�
 | `PUT /api/v1/meals/{mealId}/feedback/suggestions` | 제안의 음식을 교체한다 |
 | `POST /api/v1/meals/{mealId}/feedback/retry` | 단기 피드백 작업을 재등록한다 |
 | `POST /api/v1/meals/{mealId}/satiety-checkins` | 식후 경과 시간별 포만감을 저장한다 |
+| `GET /api/v1/home` | 투약 카드(미등록이면 `null`) · 위 게이지 · 오늘(KST)의 식사 |
+| `GET /api/v1/dashboard` | `period=7d\|28d\|all`. 날짜 · 끼니 · 월별 평균, 체중, 단계 변경. 사용자 존재는 확인하지 않는다 |
 | `/health` · `/health/ready` | Caddy 는 `/health` 를 계속 Python 으로 보낸다 |
 
 항목 편집 후에는 식사가 `ANALYZING`, `isRecalculation=true` 로 돌아간다.
 
 식사 확정 경로는 순수 Q/Q/S 채점기(`domain/scoring/`)를 사용한다.
-투약 단계 판정(`domain/medication/MedicationRules`)도 순수 함수라 `domain` 에 둔다 — 대시보드(M4)가 같이 쓴다. 용량은 `BigDecimal.compareTo` 로만 비교한다(Python `Decimal` 의 `==` 는 자릿수를 보지 않는다).
+투약 단계 판정(`domain/medication/MedicationRules`)도 순수 함수라 `domain` 에 둔다. 용량은 `BigDecimal.compareTo` 로만 비교한다(Python `Decimal` 의 `==` 는 자릿수를 보지 않는다).
 
 ## 워커 실행
 
