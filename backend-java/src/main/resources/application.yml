@@ -64,6 +64,12 @@ ai:
   stub-scenario: ${AI_STUB_SCENARIO:}
 
 storage:
-  # local | s3. Java 는 M3a 에서 local 만 — s3 면 워커가 기동하지 않는다 (WorkerChecks, M3b 에서 S3)
+  # local | s3. s3 면 S3_BUCKET 필수 (없으면 기동 실패 — Python StorageSettings 와 같다)
   type: ${STORAGE_TYPE:local}
   local-base-url: ${LOCAL_STORAGE_BASE_URL:http://127.0.0.1:8000/media}
+  # 이미지 WORKDIR(/srv) 기준 → /srv/var/media. Python api 와 같은 볼륨을 같은 경로에 붙인다
+  local-dir: ${LOCAL_STORAGE_DIR:var/media}
+  s3-bucket: ${S3_BUCKET:}
+  # 서울 고정 — 팀 계정은 다른 리전 요청을 SCP 로 막는다
+  s3-region: ${S3_REGION:ap-northeast-2}
+  s3-presign-expires-sec: ${S3_PRESIGN_EXPIRES_SEC:3600}

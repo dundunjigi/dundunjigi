@@ -21,7 +21,7 @@ class WorkerRunnerTest {
                 new JobRegistry(List.of()),
                 new QueueProperties(1.0, 3, 30, 120, threads, "meal.analyze"),
                 new AiProperties("http://ai", 45.0, ""),
-                new StorageProperties("local", "http://x"),
+                new StorageProperties("local", "http://x", "var/media", null, "ap-northeast-2", 3600),
                 new DbProperties("h:5432/d", "u", "p", 5, 10),
                 null,
                 false);

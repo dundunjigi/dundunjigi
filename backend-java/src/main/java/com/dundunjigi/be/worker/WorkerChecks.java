@@ -33,8 +33,5 @@ public final class WorkerChecks {
         if (!missing.isEmpty()) {
             throw new IllegalStateException("JAVA_TASK_TYPES 에 구현이 없는 타입이 있다: " + String.join(", ", missing));
         }
-        if (!"local".equals(storage.type())) {
-            throw new IllegalStateException("STORAGE_TYPE=" + storage.type() + " 는 Java 에서 아직 지원하지 않는다 (M3b)");
-        }
     }
 }

@@ -9,7 +9,7 @@ import com.dundunjigi.be.infra.queue.Lease;
 import com.dundunjigi.be.infra.queue.QueueProperties;
 import com.dundunjigi.be.infra.queue.TaskQueue;
 import com.dundunjigi.be.infra.storage.LocalDiskStorage;
-import com.dundunjigi.be.infra.storage.StorageProperties;
+import com.dundunjigi.be.infra.storage.StorageTestProps;
 import com.dundunjigi.be.service.meal.MealAnalysisService;
 import com.dundunjigi.be.service.nutrition.NutritionSearchService;
 import com.dundunjigi.be.support.AlembicPostgres;
@@ -113,7 +113,7 @@ class AnalyzeMealParityTest extends IntegrationTest {
     @Test
     void javaMatchesPythonOnEveryCase(@TempDir Path tmp) {
         AnalyzeMealJob job = new AnalyzeMealJob(meals, nutrition,
-                new LocalDiskStorage(new StorageProperties("local", MEDIA_BASE)), props);
+                new LocalDiskStorage(StorageTestProps.local(MEDIA_BASE, tmp.resolve("media").toString())), props);
         Heartbeat heartbeat = new Heartbeat(tmp.resolve("worker-heartbeat"));
         SoftAssertions soft = new SoftAssertions();
         for (Map<String, Object> c : CASES) {

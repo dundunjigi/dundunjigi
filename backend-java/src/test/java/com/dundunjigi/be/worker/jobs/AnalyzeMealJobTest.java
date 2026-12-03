@@ -14,7 +14,7 @@ import com.dundunjigi.be.infra.queue.Lease;
 import com.dundunjigi.be.infra.queue.QueueProperties;
 import com.dundunjigi.be.infra.queue.TaskQueue;
 import com.dundunjigi.be.infra.storage.LocalDiskStorage;
-import com.dundunjigi.be.infra.storage.StorageProperties;
+import com.dundunjigi.be.infra.storage.StorageTestProps;
 import com.dundunjigi.be.service.meal.MealAnalysisService;
 import com.dundunjigi.be.repository.FoodRefSearchRepository;
 import com.dundunjigi.be.service.nutrition.NutritionSearchService;
@@ -72,7 +72,7 @@ class AnalyzeMealJobTest extends IntegrationTest {
     void setUp(@TempDir Path tmp) {
         cleanUp(jdbc);
         job = new AnalyzeMealJob(meals, nutrition,
-                new LocalDiskStorage(new StorageProperties("local", "https://signed.example")), props);
+                new LocalDiskStorage(StorageTestProps.local("https://signed.example", tmp.resolve("media").toString())), props);
         heartbeat = new Heartbeat(tmp.resolve("worker-heartbeat"));
     }
 
