@@ -37,13 +37,6 @@ public class ChatRepository {
         return !jdbc.queryForList("select id from users where id = ? for no key update", UUID.class, userId).isEmpty();
     }
 
-    public Optional<MealRef> findOwnedMeal(UUID userId, UUID mealId) {
-        return jdbc.query("select id, status::text as status from meals"
-                        + " where id = ? and user_id = ? and deleted_at is null",
-                (rs, n) -> new MealRef(rs.getObject("id", UUID.class), "EVALUATED".equals(rs.getString("status"))),
-                mealId, userId).stream().findFirst();
-    }
-
     public Optional<UUID> latestEvaluatedMealId(UUID userId) {
         return jdbc.queryForList("""
                 select id from meals where user_id = ? and deleted_at is null and status = 'EVALUATED'
@@ -148,8 +141,6 @@ public class ChatRepository {
     }
 
     public record PendingReply(UUID id, boolean stale) {}
-
-    public record MealRef(UUID id, boolean evaluated) {}
 
     public record Conversation(UUID id, UUID userId, UUID mealId) {}
 

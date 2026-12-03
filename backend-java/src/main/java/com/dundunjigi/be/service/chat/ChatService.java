@@ -7,12 +7,14 @@ import com.dundunjigi.be.domain.chat.ChatReplyTask;
 import com.dundunjigi.be.domain.feedback.FeedbackSuggestion.Nutrient;
 import com.dundunjigi.be.domain.feedback.SafetyStatus;
 import com.dundunjigi.be.domain.feedback.StoredSuggestion;
+import com.dundunjigi.be.domain.meal.Meal;
+import com.dundunjigi.be.domain.meal.MealStatus;
 import com.dundunjigi.be.repository.ChatRepository;
 import com.dundunjigi.be.repository.ChatRepository.Conversation;
-import com.dundunjigi.be.repository.ChatRepository.MealRef;
 import com.dundunjigi.be.repository.ChatRepository.StoredCard;
 import com.dundunjigi.be.repository.ChatRepository.StoredMessage;
 import com.dundunjigi.be.repository.MealFeedbackRepository;
+import com.dundunjigi.be.repository.MealRepository;
 import com.dundunjigi.be.repository.TaskEnqueueRepository;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -36,11 +38,14 @@ public class ChatService {
     static final int TIMEOUT_MS = 30000;
 
     private final ChatRepository chats;
+    private final MealRepository meals;
     private final MealFeedbackRepository feedback;
     private final TaskEnqueueRepository tasks;
 
-    public ChatService(ChatRepository chats, MealFeedbackRepository feedback, TaskEnqueueRepository tasks) {
+    public ChatService(ChatRepository chats, MealRepository meals, MealFeedbackRepository feedback,
+            TaskEnqueueRepository tasks) {
         this.chats = chats;
+        this.meals = meals;
         this.feedback = feedback;
         this.tasks = tasks;
     }
@@ -54,10 +59,10 @@ public class ChatService {
         UUID baseMealId;
         boolean evaluated;
         if (mealId != null) {
-            MealRef meal = chats.findOwnedMeal(userId, mealId).orElseThrow(() -> new ChatException(
+            Meal meal = meals.findOwned(userId, mealId).orElseThrow(() -> new ChatException(
                     ChatException.Reason.NOT_FOUND, "meal " + mealId + " 를 찾을 수 없습니다."));
-            baseMealId = meal.id();
-            evaluated = meal.evaluated();
+            baseMealId = meal.getId();
+            evaluated = meal.getStatus() == MealStatus.EVALUATED;
         } else {
             baseMealId = chats.latestEvaluatedMealId(userId).orElse(null);
             evaluated = baseMealId != null;
@@ -131,7 +136,7 @@ public class ChatService {
 
     private ConversationView conversationView(Conversation conversation) {
         UUID mealId = conversation.mealId() == null ? null
-                : chats.findOwnedMeal(conversation.userId(), conversation.mealId()).map(MealRef::id).orElse(null);
+                : meals.findOwned(conversation.userId(), conversation.mealId()).map(Meal::getId).orElse(null);
         List<StoredMessage> messages = chats.messages(conversation.id());
         List<StoredCard> cards = chats.cards(messages.stream().map(StoredMessage::id).toList());
         List<FoodCardView> views = cardViews(cards);
