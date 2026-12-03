@@ -90,7 +90,7 @@ public class JsonBodyFilter extends OncePerRequestFilter {
     }
 
     /** FastAPI 의 판정과 같다: application/json 또는 application/*+json (대소문자 무시). */
-    static boolean isJsonLike(String contentType) {
+    public static boolean isJsonLike(String contentType) {
         if (contentType == null) {
             return false;
         }

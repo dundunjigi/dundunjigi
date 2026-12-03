@@ -6,6 +6,7 @@ import com.dundunjigi.be.domain.feedback.FeedbackSuggestion.Nutrient;
 import com.dundunjigi.be.domain.feedback.FeedbackTask;
 import com.dundunjigi.be.domain.feedback.MealFeedbackSummary;
 import com.dundunjigi.be.domain.feedback.SafetyStatus;
+import com.dundunjigi.be.domain.feedback.StoredSuggestion;
 import com.dundunjigi.be.domain.meal.Meal;
 import com.dundunjigi.be.domain.meal.MealStatus;
 import com.dundunjigi.be.repository.EvaluationRepository;
@@ -23,13 +24,13 @@ import com.dundunjigi.be.service.feedback.MealFeedbackView.Status;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
@@ -165,32 +166,11 @@ public class FeedbackService {
     }
 
     private List<FeedbackSuggestion> buildSuggestions(JsonNode stored) {
-        if (stored == null || !stored.isArray()) {
-            return List.of();
-        }
-        List<StoredSuggestion> valid = new ArrayList<>();
-        Set<String> foodIds = new HashSet<>();
-        for (JsonNode item : stored) {
-            String name = text(item, "foodName");
-            String advice = text(item, "advice");
-            if (name == null || name.isEmpty() || advice == null || advice.isEmpty()) {
-                continue;
-            }
-            String ref = text(item, "candidateFoodRefId");
-            valid.add(new StoredSuggestion(name, advice, ref));
-            if (ref != null) {
-                foodIds.add(ref);
-            }
-        }
+        List<StoredSuggestion> valid = StoredSuggestion.parseAll(stored);
+        Set<String> foodIds = valid.stream().map(StoredSuggestion::foodRefId).filter(Objects::nonNull)
+                .collect(Collectors.toSet());
         Map<String, List<Nutrient>> nutrients = feedback.nutrientsByFoodRef(foodIds);
         return valid.stream().map(item -> new FeedbackSuggestion(item.foodName(), item.advice(),
                 item.foodRefId() == null ? List.of() : nutrients.getOrDefault(item.foodRefId(), List.of()))).toList();
     }
-
-    private static String text(JsonNode node, String field) {
-        JsonNode value = node.get(field);
-        return value != null && value.isString() ? value.asString() : null;
-    }
-
-    private record StoredSuggestion(String foodName, String advice, String foodRefId) {}
 }
