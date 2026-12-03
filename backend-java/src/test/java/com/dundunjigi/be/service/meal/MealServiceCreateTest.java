@@ -21,6 +21,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -37,6 +38,13 @@ class MealServiceCreateTest extends IntegrationTest {
     @Autowired UserService users;
     @Autowired MedicationRecordRepository records;
     @Autowired JdbcTemplate jdbc;
+
+    /** 공유 DB 에 남기면 이름 검색을 하는 다른 클래스의 결과가 흔들린다. */
+    @AfterAll
+    static void cleanUp(@Autowired JdbcTemplate jdbc) {
+        jdbc.update("DELETE FROM meal_items WHERE food_ref_id LIKE ?", "MSCT\\_%");
+        jdbc.update("DELETE FROM food_refs WHERE id LIKE ?", "MSCT\\_%");
+    }
 
     UUID user() {
         return users.createProfile(new ProfileCreateRequest(
