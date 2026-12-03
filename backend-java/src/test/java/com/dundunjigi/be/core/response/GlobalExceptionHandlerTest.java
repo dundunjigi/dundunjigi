@@ -29,6 +29,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.server.ResponseStatusException;
 
 class GlobalExceptionHandlerTest {
@@ -84,6 +86,16 @@ class GlobalExceptionHandlerTest {
             throw new ResponseStatusException(HttpStatus.I_AM_A_TEAPOT);
         }
 
+        @PostMapping("/upload-too-large")
+        void uploadTooLarge() {
+            throw new MaxUploadSizeExceededException(-1);
+        }
+
+        @PostMapping("/broken-multipart")
+        void brokenMultipart() {
+            throw new MultipartException("깨진 multipart");
+        }
+
         @GetMapping("/unhandled")
         void unhandled() {
             throw new IllegalArgumentException("버그가 발생했습니다.");
@@ -119,6 +131,34 @@ class GlobalExceptionHandlerTest {
                 .andExpect(content().json("""
                         {"success":false,"data":null,
                          "error":{"code":"USER_NOT_FOUND","message":"사용자를 찾을 수 없습니다."}}
+                        """, JsonCompareMode.STRICT));
+    }
+
+    /** Python 은 본문 크기를 막지 않고 이미지 10MB 검사에서 422 로 거절한다. */
+    @Test
+    void request_over_the_multipart_limit_is_the_image_size_error() throws Exception {
+        mvc.perform(post("/upload-too-large").contentType("multipart/form-data; boundary=b"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(content().json("""
+                        {"success":false,"data":null,
+                         "error":{"code":"VALIDATION_ERROR","message":"이미지 파일은 10MB 를 넘을 수 없습니다."}}
+                        """, JsonCompareMode.STRICT));
+    }
+
+    /** Starlette 는 MultiPartException 을 HTTPException(400) 으로 바꾼다. boundary 가 없을 때의 메시지는 그대로. */
+    @Test
+    void broken_multipart_is_a_bad_request() throws Exception {
+        mvc.perform(post("/broken-multipart").contentType("multipart/form-data"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json("""
+                        {"success":false,"data":null,
+                         "error":{"code":"BAD_REQUEST","message":"Missing boundary in multipart."}}
+                        """, JsonCompareMode.STRICT));
+        mvc.perform(post("/broken-multipart").contentType("multipart/form-data; boundary=b"))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().json("""
+                        {"success":false,"data":null,
+                         "error":{"code":"BAD_REQUEST","message":"Invalid multipart data."}}
                         """, JsonCompareMode.STRICT));
     }
 

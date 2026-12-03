@@ -16,6 +16,8 @@ import tools.jackson.databind.JsonNode;
  *   <li>배열은 길이가 같아야 하고 원소를 순서대로 비교한다.
  *   <li>숫자는 값으로 비교한다 ({@code 70.0} == {@code 70}). 숫자와 문자열은 다른 타입이다.
  *   <li>UUID 문자열은 둘 다 UUID 형식이면 같다 — 양쪽 DB 행이 달라 id 가 다르다.
+ *   <li>UUID 를 품은 문자열(오류 메시지 · {@code /media/meals/<uuid>.jpg})은 둘 다 UUID 를 품고 있으면 UUID 를 {@code <uuid>} 로
+ *       바꾼 뒤 같아야 한다.
  *   <li>ISO 시각 문자열은 <b>형식 서명</b>(소수 자리수 · 오프셋 표기)이 같으면 같다 — 값은 요청 시각마다 다르다.
  *   <li>그 외 문자열 · 불리언 · null 은 정확히 같아야 한다.
  * </ul>
@@ -25,6 +27,8 @@ import tools.jackson.databind.JsonNode;
 public final class JsonShape {
 
     private static final Pattern UUID = Pattern.compile("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$");
+    private static final Pattern UUID_INSIDE =
+            Pattern.compile("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
     private static final Pattern TIMESTAMP =
             Pattern.compile("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$");
 
@@ -90,9 +94,19 @@ public final class JsonShape {
             }
             return;
         }
-        if (!py.equals(jv)) {
-            diffs.add(path + ": python=\"" + py + "\" java=\"" + jv + "\"");
+        if (py.equals(jv)) {
+            return;
         }
+        if (UUID_INSIDE.matcher(py).find() && UUID_INSIDE.matcher(jv).find()
+                && withoutUuids(py).equals(withoutUuids(jv))) {
+            return;
+        }
+        diffs.add(path + ": python=\"" + py + "\" java=\"" + jv + "\"");
+    }
+
+    /** UUID 를 {@code <uuid>} 로 바꾼다. */
+    static String withoutUuids(String s) {
+        return UUID_INSIDE.matcher(s).replaceAll("<uuid>");
     }
 
     /** 시각 문자열이면 {@code 소수자리수|오프셋표기} (예 {@code 6|+09:00}, {@code 0|Z}), 아니면 null. */

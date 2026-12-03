@@ -53,8 +53,13 @@ services:
       DB_URL: db:5432/${DB_NAME:?}
       DB_USER: ${DB_USER:?}
       DB_PASSWORD: ${DB_PASSWORD:?}
+      STORAGE_TYPE: ${STORAGE_TYPE:-local}
+      S3_BUCKET: ${S3_BUCKET:-}
+      LOCAL_STORAGE_BASE_URL: http://api:8000/media
       # 512m 에서 힙 75% 는 메타스페이스 · 스레드 스택이 빡빡하다 (설계 9절)
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=65
+    volumes:
+      - media:/srv/var/media
     networks:
       default: {}
       edge: {}
@@ -96,6 +101,7 @@ services:
       AI_SERVICE_BASE_URL: ${AI_SERVICE_BASE_URL:-http://ai:8000}
       LOCAL_STORAGE_BASE_URL: http://api:8000/media
       STORAGE_TYPE: ${STORAGE_TYPE:-local}
+      S3_BUCKET: ${S3_BUCKET:-}
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=60
     depends_on:
       db:

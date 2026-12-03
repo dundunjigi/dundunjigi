@@ -9,6 +9,8 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.InvalidMediaTypeException;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
@@ -20,6 +22,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
@@ -64,6 +68,45 @@ public class GlobalExceptionHandler {
         return error(ErrorCode.VALIDATION_ERROR, "요청 형식이 올바르지 않습니다.", 422);
     }
 
+    /**
+     * 요청 전체가 {@code spring.servlet.multipart.max-request-size} 를 넘었다. Python(Starlette)은 본문 크기를 막지 않고 읽은 뒤
+     * 이미지 10MB 검사(422)에서 거절한다 — 같은 응답을 낸다. Caddy 가 12MB 에서 먼저 자르므로 운영에서는 닿지 않는다.
+     */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ResponseEntity<ApiResponse<Void>> handleUploadTooLarge(MaxUploadSizeExceededException e,
+                                                           HttpServletRequest request) {
+        log.warn("업로드 크기 초과: path={}", request.getRequestURI());
+        return error(ErrorCode.VALIDATION_ERROR, "이미지 파일은 10MB 를 넘을 수 없습니다.", 422);
+    }
+
+    /**
+     * 깨진 multipart. Starlette 는 {@code MultiPartException} 을 {@code HTTPException(400, detail)} 로 바꾼다 → BAD_REQUEST.
+     * Content-Type 에 boundary 가 없으면 Starlette 와 같은 메시지, 그 밖의 파싱 실패는 python-multipart 오류의 메시지다.
+     */
+    @ExceptionHandler(MultipartException.class)
+    ResponseEntity<ApiResponse<Void>> handleMultipart(MultipartException e, HttpServletRequest request) {
+        log.warn("multipart 파싱 실패: path={} causes={}", request.getRequestURI(), causeChain(e));
+        String message = hasBoundary(request.getHeader("Content-Type"))
+                ? "Invalid multipart data."
+                : "Missing boundary in multipart.";
+        return error(ErrorCode.BAD_REQUEST, message, 400);
+    }
+
+    private static boolean hasBoundary(String contentType) {
+        if (contentType == null) {
+            return false;
+        }
+        try {
+            if (MediaType.parseMediaType(contentType).getParameter("boundary") != null) {
+                return true;
+            }
+        } catch (InvalidMediaTypeException e) {
+            // Spring 은 값 없는 매개변수를 거절할 수 있다.
+        }
+        // python-multipart 는 값이 빈 boundary 도 지정된 매개변수로 읽는다.
+        return java.util.regex.Pattern.compile("(?i);\\s*boundary\\s*=\\s*(?:;|$)").matcher(contentType).find();
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<ApiResponse<Void>> handleOther(Exception e, HttpServletRequest request) {
         if (e instanceof ErrorResponse framework) {
@@ -101,6 +144,21 @@ public class GlobalExceptionHandler {
                 .map(StackTraceElement::toString)
                 .toList();
         return "처리되지 않은 예외: path=" + path + " causes=" + chain + " frames=" + frames;
+    }
+
+    /** cause 체인의 클래스 이름만 ({@code A <- B}). 메시지는 남기지 않는다 — 요청 값이 섞인다. */
+    private static String causeChain(Throwable e) {
+        StringBuilder chain = new StringBuilder();
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (chain.length() > 0) {
+                chain.append(" <- ");
+            }
+            chain.append(t.getClass().getName());
+            if (t.getCause() == t) {
+                break;
+            }
+        }
+        return chain.toString();
     }
 
     /** status 만 아는 오류의 응답. {@link WrappedErrorController} 도 쓴다. {@code e} 는 null 일 수 있다. */

@@ -1,8 +1,6 @@
 package com.dundunjigi.be.core.auth;
 
 import com.dundunjigi.be.core.config.AppProperties;
-import com.dundunjigi.be.core.error.ApiError;
-import com.dundunjigi.be.core.error.ErrorCode;
 import com.dundunjigi.be.core.error.RequestValidationError;
 import com.dundunjigi.be.core.web.JsonBodyFilter;
 import jakarta.servlet.http.HttpServletRequest;
@@ -15,15 +13,13 @@ import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
-/** {@code @CurrentUserId UUID} 파라미터를 X-User-Id 헤더로 채운다. Python {@code core/deps.py} 와 같다. */
+/** {@code @CurrentUserId UUID} 파라미터를 X-User-Id 헤더로 채운다. 판정은 {@link CurrentUserIds} 가 한다. */
 public class CurrentUserIdResolver implements HandlerMethodArgumentResolver {
 
-    static final String HEADER = "X-User-Id";
-
-    private final AppProperties app;
+    private final CurrentUserIds ids;
 
     public CurrentUserIdResolver(AppProperties app) {
-        this.app = app;
+        this.ids = new CurrentUserIds(app);
     }
 
     @Override
@@ -44,26 +40,12 @@ public class CurrentUserIdResolver implements HandlerMethodArgumentResolver {
         if (request != null && hasRequestBody(parameter) && JsonBodyFilter.hasSyntaxError(request)) {
             throw new RequestValidationError("body", "json_invalid");
         }
-        if (app.isProduction()) {
-            // 타인의 UUID 로 민감 건강정보를 읽고 쓸 수 있다. 조용히 동작하느니 명확히 죽는다 → 500.
-            throw new IllegalStateException(
-                    "APP_ENV=production 에서 X-User-Id 인증 이음새를 쓸 수 없습니다. "
-                            + "JWT 가 병합되기 전까지 공개 API 를 production 에 배포하지 마세요.");
-        }
-        String raw = webRequest.getHeader(HEADER);
-        if (raw == null) {
-            throw new ApiError(ErrorCode.UNAUTHORIZED, "X-User-Id 헤더가 필요합니다.", 401);
-        }
-        try {
-            return PythonUuid.parse(raw);
-        } catch (IllegalArgumentException e) {
-            throw new ApiError(ErrorCode.UNAUTHORIZED, "X-User-Id 형식이 올바르지 않습니다.", 401);
-        }
+        return ids.resolve(request);
     }
 
     /**
-     * FastAPI 는 본문 파라미터가 있는 엔드포인트에서만 본문을 읽는다. {@code @RequestPart}(multipart, M3 식사 사진)는
-     * 일부러 뺐다 — FastAPI 는 폼 엔드포인트의 본문을 JSON 으로 풀지 않는다.
+     * FastAPI 는 본문 파라미터가 있는 엔드포인트에서만 본문을 읽는다. {@code POST /meals}(multipart · JSON)는 이 리졸버를
+     * 쓰지 않는다 — 본문을 직접 읽은 뒤 {@link CurrentUserIds} 를 부른다.
      */
     private static boolean hasRequestBody(MethodParameter parameter) {
         return Arrays.stream(parameter.getExecutable().getParameters())

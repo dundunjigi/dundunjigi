@@ -1,5 +1,7 @@
 package com.dundunjigi.be.service.nutrition;
 
+import com.dundunjigi.be.domain.food.NutritionInfo;
+
 /**
  * 후보 한 건. 정본 backend/app/schemas/nutrition.py {@code FoodCandidate}.
  *

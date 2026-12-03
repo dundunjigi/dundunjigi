@@ -1,4 +1,4 @@
-package com.dundunjigi.be.service.medication;
+package com.dundunjigi.be.core.validation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

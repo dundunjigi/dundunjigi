@@ -1,21 +1,20 @@
-package com.dundunjigi.be.service.medication;
+package com.dundunjigi.be.core.validation;
 
 import com.dundunjigi.be.core.error.RequestValidationError;
-import com.dundunjigi.be.domain.medication.DrugName;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
 import tools.jackson.databind.JsonNode;
 
 /**
- * 투약 요청 본문을 pydantic {@code CamelModel(extra="forbid")} 처럼 읽는다.
+ * 요청 본문을 pydantic {@code CamelModel} 처럼 읽는다.
  *
  * <p>{@code CamelModel} 이 {@code populate_by_name=True} 라 Python 은 camelCase 별칭과 snake_case 필드 이름을 <b>둘 다</b> 받는다
- * ({@code "doseMg"} · {@code "dose_mg"}). 한 필드를 두 이름으로 <b>함께</b> 보내면 422 다 (테스트 이미지의 pydantic —
- * 로컬 pydantic 2.13 은 별칭을 고르고 넘어가지만 계약 비교는 이미지 쪽이 정본이다). Jackson {@code @JsonAlias} 로는 이 조합을
- * 낼 수 없어 노드를 직접 읽는다.
+ * ({@code "doseMg"} · {@code "dose_mg"}). 둘을 함께 보내면 pydantic 은 별칭을 쓰고 다른 하나는 "모르는 키" 가 된다 — 그래서
+ * {@code extra="forbid"} 모델({@link #of}, 투약)은 422, 기본 모델({@link #lenient}, 식사 항목)은 별칭 값으로 통과한다
+ * (테스트 이미지 pydantic 2.14.4 에서 확인). Jackson {@code @JsonAlias} 로는 이 조합을 낼 수 없어 노드를 직접 읽는다.
  */
-final class BodyReader {
+public final class BodyReader {
 
     private final JsonNode body;
 
@@ -26,7 +25,7 @@ final class BodyReader {
     /**
      * 객체가 아니면(배열 · null · 문자열) 422. 아는 필드(각 {@code camel} 과 그 snake_case)가 아닌 키가 있으면 422.
      */
-    static BodyReader of(JsonNode body, String... camelFields) {
+    public static BodyReader of(JsonNode body, String... camelFields) {
         if (body == null || !body.isObject()) {
             throw new RequestValidationError("body", "model_type");
         }
@@ -48,27 +47,30 @@ final class BodyReader {
         return new BodyReader(body);
     }
 
-    /** 필드 노드 (camelCase 또는 snake_case). 없으면 null, 명시 null 이면 NullNode. */
-    JsonNode get(String camel) {
+    /**
+     * {@code extra} 기본값(무시) 모델. 객체가 아니면 422, 모르는 키 · 두 이름 동시 전송은 그대로 둔다 ({@link #get} 이 별칭을
+     * 먼저 본다).
+     */
+    public static BodyReader lenient(JsonNode body) {
+        if (body == null || !body.isObject()) {
+            throw new RequestValidationError("body", "model_attributes_type");
+        }
+        return new BodyReader(body);
+    }
+
+    /** 필드 노드 (camelCase 가 있으면 그것, 없으면 snake_case). 없으면 null, 명시 null 이면 NullNode. */
+    public JsonNode get(String camel) {
         JsonNode v = body.get(camel);
         return v != null ? v : body.get(snake(camel));
     }
 
     /** 없거나 명시 null 이면 null. */
-    JsonNode present(String camel) {
+    public JsonNode present(String camel) {
         JsonNode v = get(camel);
         return v == null || v.isNull() ? null : v;
     }
 
-    /** {@code DrugName} — 문자열이고 값이 글자 그대로 같아야 한다 (Python str Enum). */
-    static DrugName drug(JsonNode node, String field) {
-        if (!node.isString()) {
-            throw new RequestValidationError(field, "enum");
-        }
-        return DrugName.fromValue(node.asString()).orElseThrow(() -> new RequestValidationError(field, "enum"));
-    }
-
-    static String snake(String camel) {
+    public static String snake(String camel) {
         return camel.replaceAll("([A-Z])", "_$1").toLowerCase(java.util.Locale.ROOT);
     }
 }

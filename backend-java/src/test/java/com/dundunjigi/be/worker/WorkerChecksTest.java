@@ -23,7 +23,7 @@ class WorkerChecksTest {
     }
 
     private static StorageProperties storage(String type) {
-        return new StorageProperties(type, "http://x/media");
+        return new StorageProperties(type, "http://x/media", "var/media", "bucket", "ap-northeast-2", 3600);
     }
 
     private static DbProperties db(int pool, int overflow) {
@@ -71,9 +71,8 @@ class WorkerChecksTest {
     }
 
     @Test
-    void s3_storage_is_not_supported_yet() {
-        assertThatThrownBy(() -> WorkerChecks.verify(queue(4, 120, "meal.analyze"), ai(45.0), storage("s3"), db(5, 10), REG))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessage("STORAGE_TYPE=s3 는 Java 에서 아직 지원하지 않는다 (M3b)");
+    void s3_storage_with_bucket_passes() {
+        assertThatCode(() -> WorkerChecks.verify(queue(4, 120, "meal.analyze"), ai(45.0), storage("s3"), db(5, 10), REG))
+                .doesNotThrowAnyException();
     }
 }

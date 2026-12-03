@@ -10,6 +10,16 @@ spring:
       fail-on-unknown-properties: true
       # pydantic 은 2.5 를 정수 필드에 넣으면 422 다. Jackson 기본은 잘라서 2 로 받는다
       accept-float-as-int: false
+  servlet:
+    multipart:
+      # 파트를 컨트롤러가 getParts() 할 때 읽는다 — 파싱 오류 · 크기 초과가 Python 처럼 본문 검증 순서 안에서 난다
+      resolve-lazily: true
+      # 파일 하나의 한도는 두지 않는다 — 10MB 초과 판정은 MealInputParser 가 Python 과 같은 422 메시지로 한다
+      max-file-size: -1
+      # Caddy 가 12MB 에서 자른다. 그보다 크면 MaxUploadSizeExceededException → 10MB 메시지 422 (Caddy 뒤에서는 도달하지 않는다)
+      max-request-size: 12MB
+      # 1MB 를 넘는 파트는 임시 디스크에 둔다 (Starlette 의 SpooledTemporaryFile 과 같은 생각). 512m 컨테이너
+      file-size-threshold: 1MB
   jpa:
     # 컨트롤러에서 lazy loading 이 일어나지 않게 한다. 서비스 경계 밖으로는 DTO 만 나간다.
     open-in-view: false
@@ -34,6 +44,11 @@ logging:
 server:
   # Python api 와 같은 컨테이너 포트. 호스트에서 둘을 함께 띄우면 SERVER_PORT 로 바꾼다.
   port: ${SERVER_PORT:8000}
+  tomcat:
+    # multipart 본문 한도 안에서는 컨트롤러가 텍스트 파트별 1MB 한도를 판정한다.
+    max-http-form-post-size: 12MB
+    # 큰 본문을 거절한 뒤에도 끝까지 읽어 연결을 끊지 않는다 (클라이언트가 응답을 받게)
+    max-swallow-size: 13MB
 
 app:
   env: ${APP_ENV:local}
@@ -64,6 +79,12 @@ ai:
   stub-scenario: ${AI_STUB_SCENARIO:}
 
 storage:
-  # local | s3. Java 는 M3a 에서 local 만 — s3 면 워커가 기동하지 않는다 (WorkerChecks, M3b 에서 S3)
+  # local | s3. s3 면 S3_BUCKET 필수 (없으면 기동 실패 — Python StorageSettings 와 같다)
   type: ${STORAGE_TYPE:local}
   local-base-url: ${LOCAL_STORAGE_BASE_URL:http://127.0.0.1:8000/media}
+  # 이미지 WORKDIR(/srv) 기준 → /srv/var/media. Python api 와 같은 볼륨을 같은 경로에 붙인다
+  local-dir: ${LOCAL_STORAGE_DIR:var/media}
+  s3-bucket: ${S3_BUCKET:}
+  # 서울 고정 — 팀 계정은 다른 리전 요청을 SCP 로 막는다
+  s3-region: ${S3_REGION:ap-northeast-2}
+  s3-presign-expires-sec: ${S3_PRESIGN_EXPIRES_SEC:3600}

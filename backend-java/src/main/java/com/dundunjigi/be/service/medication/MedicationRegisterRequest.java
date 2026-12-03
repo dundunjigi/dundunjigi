@@ -1,6 +1,7 @@
 package com.dundunjigi.be.service.medication;
 
 import com.dundunjigi.be.core.error.RequestValidationError;
+import com.dundunjigi.be.core.validation.BodyReader;
 import com.dundunjigi.be.core.validation.PydanticDate;
 import com.dundunjigi.be.core.validation.PydanticDecimal;
 import com.dundunjigi.be.domain.medication.DrugName;
@@ -34,7 +35,7 @@ public record MedicationRegisterRequest(DrugName drug, BigDecimal doseMg, LocalD
         }
         JsonNode started = body.present("startedAt");
         return new MedicationRegisterRequest(
-                BodyReader.drug(drug, "drugName"),
+                MedicationRegisterRequest.drug(drug, "drugName"),
                 dose(dose),
                 started == null ? null : PydanticDate.parse(started, "startedAt"));
     }
@@ -43,5 +44,13 @@ public record MedicationRegisterRequest(DrugName drug, BigDecimal doseMg, LocalD
     static BigDecimal dose(JsonNode node) {
         return PydanticDecimal.check(PydanticDecimal.parse(node, "doseMg"), "doseMg", BigDecimal.ZERO, DOSE_MAX,
                 DOSE_PLACES);
+    }
+
+    /** {@code DrugName} — 문자열이고 값이 글자 그대로 같아야 한다 (Python str Enum). */
+    static DrugName drug(JsonNode node, String field) {
+        if (!node.isString()) {
+            throw new RequestValidationError(field, "enum");
+        }
+        return DrugName.fromValue(node.asString()).orElseThrow(() -> new RequestValidationError(field, "enum"));
     }
 }

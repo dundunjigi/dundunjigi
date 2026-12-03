@@ -170,6 +170,8 @@ ai → BE 의 tool 역호출(`/internal/v1`)은 compose 에 주소 · 토큰 자
 버킷은 운영 · 스테이징이 따로이고 리전은 서울 고정이다. **AWS 액세스 키는 넣지 않는다** — 서버의 인스턴스
 역할로 권한을 받는다. `S3_BUCKET` 없이 `s3` 로 두면 api 가 기동하지 않는다.
 
+Java API도 같은 `STORAGE_TYPE`을 읽는다. 로컬 저장소에서는 Java API가 공유 `media` 볼륨에 쓴 사진을 Python API가 `/media`에서 제공한다. S3에서는 Java API가 인스턴스 역할로 사진을 업로드하고, API와 워커가 다운로드용 서명 URL을 만든다.
+
 ### 접근 규칙 (Caddyfile, 위에서부터)
 
 1. `/internal/*` → 404. ai 의 tool 역호출용으로 남겨 둔 경로라 compose 내부 네트워크로만 닿게 한다 (지금은 엔드포인트 없음)
@@ -433,7 +435,7 @@ Python → Java 전환 기간(`backend-java/`)에는 두 BE 가 **같은 DB** �
   롤백 대상 태그의 Java 이미지가 없으면 Python 만 되돌리고 Java 경로도 Python 이 받는다.
 - **`caddy/java-routes` 가 Java 로 보낼 경로 목록이다.** 한 줄에 하나, 원칙은 **정확한 경로만** 적는다. `/*` 같은 와일드카드를 피하는 이유: Python 은 끝에 `/` 가 붙은 경로를
   307 로 돌려보내는데 Java 는 이를 옮기지 않아 404 이다. 정확 매칭이면 그런 변형은 계속 Python 으로 간다. `/health` · `/web` 은 항상 Python 이 받는다.
-  **예외는 `/api/v1/medications/*` 하나다** (M2c) — `PATCH /api/v1/medications/{recordId}` 는 경로에 id 가 있어 정확한 경로로 적을 수 없다.
+  `/api/v1/medications/*` (M2c) — `PATCH /api/v1/medications/{recordId}` 는 경로에 id 가 있어 정확한 경로로 적을 수 없다.
   그래서 `/api/v1/medications/…/` 처럼 끝에 `/` 가 붙은 요청은 Java 404 가 된다. FE 는 끝 `/` 를 보내지 않아 받아들였다.
 - 각 환경의 배포는 **자기 checkout 의 `caddy/java-routes`** 를 읽는다(스테이징 = develop, 운영 = main). 그래서 스테이징에서 먼저 보고 main 릴리스로 운영에 넘긴다.
 - Caddy 는 `(gate_split)` 로 `gate` 와 같은 접근 규칙(데모 키 · 팀원 IP)을 적용한 뒤, 경로가 목록에 있으면 Java upstream 으로 보낸다. upstream 파일 한 줄을 `bg-deploy.sh` 가 쓴다:
@@ -442,6 +444,18 @@ Python → Java 전환 기간(`backend-java/`)에는 두 BE 가 **같은 DB** �
   cat /opt/glp1-bg/upstreams/staging.caddy
   # import gate_split {args[0]} glp1-staging-api-green:8000 glp1-staging-api-java-green:8000 /api/v1/users/profile /api/v1/users/me ...
   ```
+
+M3b 식사 경로에서 `{id}`와 `{itemId}`는 각각 끼니와 항목의 식별자다.
+
+| 메서드 | Java 경로 |
+|---|---|
+| POST, GET | `/api/v1/meals` |
+| GET | `/api/v1/meals/calendar` |
+| POST, PATCH | `/api/v1/meals/{id}/items` |
+| DELETE | `/api/v1/meals/{id}/items/{itemId}` |
+| PUT | `/api/v1/meals/{id}/items/{itemId}/nutrition` |
+
+식사 상세 조회·삭제, 확인·평가·피드백·포만감 경로와 끝에 슬래시가 붙은 식사 경로는 Python이 받는다. M3b 전체를 되돌리려면 `caddy/java-routes`의 M3b 경로 다섯 줄을 지우고 다시 배포한다.
 
 **경로 옮기기** — `caddy/java-routes` 에 한 줄을 더하고 develop 에 머지한 뒤 스테이징을 배포한다(`deploy-staging.sh`). 새 색이 healthy 가 된 다음에야 Caddy 가 바뀐다.
 

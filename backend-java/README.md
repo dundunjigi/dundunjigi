@@ -4,7 +4,7 @@ Python `backend/` 를 Java + Spring Boot 로 옮기는 중이다. 설계와 전�
 전환이 끝날 때까지 두 BE 가 **같은 DB** 를 쓰고, 엔드포인트 묶음별로 Caddy 경로를 넘긴다.
 
 - 스택: Java 21 · Spring Boot · Spring Data JPA · PostgreSQL
-- 지금 상태: **M3a — M2c(users · user-states · 영양정보 후보 검색 · 투약) + 워커(`meal.analyze` 작업).** 워커는 스테이징 전용이다(아래 「워커 실행」). 트래픽은 **스테이징에서만** 받는다 — Caddy 가 `infra/caddy/java-routes` 의 경로만 Java 로 보낸다([infra/README.md](../infra/README.md#java-be-공존)). 운영은 아직 Python 이 전부 받는다.
+- 지금 상태는 **M3b**다. 사용자 · 사용자 상태 · 영양정보 후보 검색 · 투약에 이어 식사 등록 · 목록 · 달력 · 항목 편집을 옮겼다. 사진 분석은 `meal.analyze` 워커가 맡는다. 스테이징 Caddy 는 `infra/caddy/java-routes` 에 적힌 경로를 Java 로 보내고, 운영 트래픽은 Python 이 받는다. [스테이징 배포 구성](../infra/README.md#java-be-공존)
 
 | 엔드포인트 | 비고 |
 |---|---|
@@ -17,12 +17,19 @@ Python `backend/` 를 Java + Spring Boot 로 옮기는 중이다. 설계와 전�
 | `PATCH /api/v1/medications/{recordId}` | 정정(UPDATE). 고친 행 이후 단계 · 모든 행 회차를 다시 계산한다 |
 | `GET /api/v1/medications/current` | 매번 오늘(KST) 기준으로 단계를 다시 판정. 미등록은 409 `STAGE_NOT_SET` |
 | `GET /api/v1/medications/dose-events` | 오래된 순. 기록이 없으면 빈 목록 |
+| `POST /api/v1/meals` | 사진(multipart)은 202와 함께 분석을 큐에 넣는다. 고른 음식 또는 식사 건너뛰기(JSON)는 201 |
+| `GET /api/v1/meals` | 최신순 목록. 다음 페이지는 응답의 `nextCursor` 를 `cursor` 로 보낸다 |
+| `GET /api/v1/meals/calendar` | `month=YYYY-MM` 에 해당하는 KST 날짜별 요약 |
+| `POST /api/v1/meals/{mealId}/items` | 201. 음식 항목 추가 |
+| `PATCH /api/v1/meals/{mealId}/items` | 200. 항목 1~50개의 표시명 · 양 · 단위를 고친다 |
+| `DELETE /api/v1/meals/{mealId}/items/{itemId}` | 200. 마지막 항목도 지울 수 있다 |
+| `PUT /api/v1/meals/{mealId}/items/{itemId}/nutrition` | 200. 공공 DB 후보를 연결하거나 영양정보를 직접 입력한다 |
 | `/health` · `/health/ready` | Caddy 는 `/health` 를 계속 Python 으로 보낸다 |
+
+식사 상세 조회 · 식사 자체 삭제 · 확정 · 평가 · 피드백 · 포만감 체크인은 Python 이 처리한다. 항목 편집 후에는 식사가 `ANALYZING`, `isRecalculation=true` 로 돌아간다.
 
 Q/Q/S 채점기(`domain/scoring/`)는 M1 에서 들어온 라이브러리이고 아직 호출하는 엔드포인트가 없다.
 투약 단계 판정(`domain/medication/MedicationRules`)도 순수 함수라 `domain` 에 둔다 — 대시보드(M4)가 같이 쓴다. 용량은 `BigDecimal.compareTo` 로만 비교한다(Python `Decimal` 의 `==` 는 자릿수를 보지 않는다).
-
-| 작업 `meal.analyze` | 큐 claim · AI 호출 · 결과 저장을 Java 워커가 처리. `JAVA_TASK_TYPES` 에 든 타입만 — 스테이징 전용 |
 
 ## 워커 실행
 
@@ -36,7 +43,13 @@ SPRING_PROFILES_ACTIVE=worker JAVA_TASK_TYPES=meal.analyze ./gradlew bootRun
 - `JAVA_TASK_TYPES` — Java 워커가 맡을 작업 타입(쉼표 구분). Python 워커는 이 타입을 claim 하지 않는다. 비면 Java 워커는 일을 안 한다. Java 가 없는 환경에서 값이 있으면 배포 · 롤백이 중단된다.
 - 기동 검사(Python 과 같은 식): `1 ≤ threads ≤ pool+overflow`, `lease > timeout`. 어긋나면 부팅 시점에 실패한다.
 - 하트비트로 lease 를 연장한다. SIGTERM 이면 진행 중인 작업을 끝낸 뒤 종료한다(release 하지 않음).
-- 쓰기는 JdbcTemplate SQL 이다. JPA 엔티티 · S3 · enqueue 는 M3b.
+- 사진 등록 시 API 가 식사와 분석 작업을 같은 트랜잭션에 저장한다. 워커는 큐에서 작업을 가져와 AI 를 호출하고 분석 결과와 작업 완료를 함께 커밋한다.
+
+## 식사 사진 저장소
+
+- `STORAGE_TYPE=local` (기본값)이면 Java API 가 `LOCAL_STORAGE_DIR` (기본 `var/media`)에 사진을 쓴다. Compose 에서는 Python API 와 `media` 볼륨을 공유한다. 앱에는 `/media/meals/…` 경로를 주고, AI 에는 `LOCAL_STORAGE_BASE_URL` 에 키를 붙인 주소를 준다. Python API 가 파일을 내려준다.
+- `STORAGE_TYPE=s3` 이면 API 와 워커에 같은 `S3_BUCKET` 을 설정한다. API 가 사진을 업로드하고 API · 워커는 조회할 때 서명한 URL 을 발급한다.
+- 업로드는 JPEG · PNG · WebP, 사진 한 장당 10 MiB까지 받는다. 파일을 저장한 뒤 DB 트랜잭션을 시작하므로 DB 쓰기에 실패하면 저장소에 파일이 남을 수 있다.
 
 ## 이 파트가 지켜야 하는 절대 규칙
 
@@ -47,7 +60,7 @@ SPRING_PROFILES_ACTIVE=worker JAVA_TASK_TYPES=meal.analyze ./gradlew bootRun
 3. **레이어 규칙은 테스트가 강제한다** (`arch/LayerRulesTest`): `service.*` 끼리 참조 금지, `repository` 는 `service` 에서만, `@Transactional` 은 `service` 에만. 규칙이 패키지 기반이라 배치도 지켜야 한다.
    - Spring Data 리포지터리는 `com.dundunjigi.be.repository` 패키지 **아래에만** 둔다.
    - `com.dundunjigi.be.service` 바로 아래에는 아무것도 두지 않는다. 서비스는 모두 `service.<모듈>` 하위 패키지에 둔다. `service` 에 직접 놓인 클래스는 slice 규칙을 빠져나간다.
-4. 사용자 식별은 `@CurrentUserId UUID` 파라미터로만 받는다(X-User-Id 이음새 — 인증이 아니다).
+4. 사용자 식별은 `@CurrentUserId UUID` 로 받는다. `POST /api/v1/meals` 는 Python 과 같은 오류 순서를 지키기 위해 본문 검증 후 `CurrentUserIds.resolve` 로 헤더를 읽는다. 두 경로 모두 `X-User-Id` 이음새를 쓴다.
 
 ## 실행
 

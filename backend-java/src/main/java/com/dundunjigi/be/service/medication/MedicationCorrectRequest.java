@@ -1,6 +1,7 @@
 package com.dundunjigi.be.service.medication;
 
 import com.dundunjigi.be.core.error.RequestValidationError;
+import com.dundunjigi.be.core.validation.BodyReader;
 import com.dundunjigi.be.core.validation.PydanticDate;
 import com.dundunjigi.be.core.validation.PydanticInt;
 import com.dundunjigi.be.domain.medication.DrugName;
@@ -24,7 +25,7 @@ public record MedicationCorrectRequest(DrugName drug, BigDecimal doseMg, Integer
         JsonNode dose = body.present("doseMg");
         JsonNode effectiveFrom = body.present("effectiveFrom");
         MedicationCorrectRequest r = new MedicationCorrectRequest(
-                drug == null ? null : BodyReader.drug(drug, "drugName"),
+                drug == null ? null : MedicationRegisterRequest.drug(drug, "drugName"),
                 dose == null ? null : MedicationRegisterRequest.dose(dose),
                 injectionCount(body.present("injectionCount")),
                 effectiveFrom == null ? null : PydanticDate.parse(effectiveFrom, "effectiveFrom"));

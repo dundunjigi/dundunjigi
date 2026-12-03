@@ -29,6 +29,23 @@ class JsonShapeTest {
     }
 
     @Test
+    void strings_holding_uuids_compare_with_uuids_masked() {
+        assertThat(diff("{\"u\":\"/media/meals/8b6f0c1e-1d2a-4c3b-9e8f-0a1b2c3d4e5f.jpg\"}",
+                "{\"u\":\"/media/meals/00000000-0000-4000-8000-000000000000.jpg\"}")).isEmpty();
+        assertThat(diff("{\"m\":\"meal 8b6f0c1e-1d2a-4c3b-9e8f-0a1b2c3d4e5f 를 찾을 수 없습니다.\"}",
+                "{\"m\":\"meal 00000000-0000-4000-8000-000000000000 를 찾을 수 없습니다.\"}")).isEmpty();
+        // UUID 바깥이 다르면 차이
+        assertThat(diff("{\"u\":\"/media/meals/8b6f0c1e-1d2a-4c3b-9e8f-0a1b2c3d4e5f.jpg\"}",
+                "{\"u\":\"/media/meals/00000000-0000-4000-8000-000000000000.png\"}")).isNotEmpty();
+        // UUID 개수가 다르면 차이
+        assertThat(diff("{\"m\":\"8b6f0c1e-1d2a-4c3b-9e8f-0a1b2c3d4e5f, 8b6f0c1e-1d2a-4c3b-9e8f-0a1b2c3d4e5f\"}",
+                "{\"m\":\"00000000-0000-4000-8000-000000000000\"}")).isNotEmpty();
+        // 한쪽만 UUID 를 품으면 차이
+        assertThat(diff("{\"u\":\"/media/meals/8b6f0c1e-1d2a-4c3b-9e8f-0a1b2c3d4e5f.jpg\"}",
+                "{\"u\":\"/media/meals/<uuid>.jpg\"}")).isNotEmpty();
+    }
+
+    @Test
     void timestamps_compare_by_format_signature() {
         assertThat(diff("{\"t\":\"2026-11-30T16:00:00.123456+09:00\"}", "{\"t\":\"2026-11-29T01:02:03.000001+09:00\"}")).isEmpty();
         assertThat(diff("{\"t\":\"2026-11-30T16:00:00.123456+09:00\"}", "{\"t\":\"2026-11-30T16:00:00.123+09:00\"}")).isNotEmpty();

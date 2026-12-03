@@ -18,6 +18,11 @@ services:
       DB_URL: db:5432/glp1_dev
       DB_USER: glp1
       DB_PASSWORD: glp1_local_dev
+      STORAGE_TYPE: ${STORAGE_TYPE:-local}
+      S3_BUCKET: ${S3_BUCKET:-}
+      LOCAL_STORAGE_BASE_URL: http://api:8000/media
+    volumes:
+      - media:/srv/var/media
     depends_on:
       db:
         condition: service_healthy
@@ -53,7 +58,8 @@ services:
       AI_SERVICE_BASE_URL: ${BE_AI_SERVICE_BASE_URL:-http://ai-stub:8000}
       AI_STUB_SCENARIO: ""
       LOCAL_STORAGE_BASE_URL: http://api:8000/media
-      STORAGE_TYPE: local
+      STORAGE_TYPE: ${STORAGE_TYPE:-local}
+      S3_BUCKET: ${S3_BUCKET:-}
     depends_on:
       db:
         condition: service_healthy
@@ -66,3 +72,6 @@ services:
     stop_grace_period: 60s
     mem_limit: 384m
     restart: unless-stopped
+
+volumes:
+  media:
