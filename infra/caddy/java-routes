@@ -2,7 +2,8 @@
 # 한 줄에 하나, 원칙은 정확한 경로만 적는다.
 # Python(FastAPI)은 끝에 `/` 가 붙은 경로(/api/v1/users/me/)를 307 로 돌려보내는데 Java 는 404 이다.
 # 정확 매칭이면 그런 변형은 계속 Python 으로 간다.
-# 예외 하나 — `/api/v1/medications/*` (M2c). PATCH /api/v1/medications/{recordId} 는 경로에 id 가 있어 정확한 경로로 적을 수 없다.
+# 와일드카드 예외 — M2c medications 및 M3b meals 항목 경로.
+# PATCH /api/v1/medications/{recordId} 는 경로에 id 가 있어 `/api/v1/medications/*` 로 보낸다.
 # 그 대가로 `/api/v1/medications/…/` 처럼 끝에 `/` 가 붙은 요청은 Python 307 대신 Java 404 가 된다. FE 는 끝 `/` 를 보내지 않아
 # 받아들였다. 다른 묶음에 와일드카드를 더할 때도 같은 대가를 따져 보고 여기에 적는다.
 # 되돌리기: 해당 줄을 지우고 다시 배포한다 (급하면 bg-switch.sh).
@@ -18,3 +19,9 @@
 # M2c — medications
 /api/v1/medications
 /api/v1/medications/*
+# M3b — 식사 목록 · 달력 · 항목 편집. 끝 슬래시와 상세 경로는 Python 이 처리한다.
+/api/v1/meals
+/api/v1/meals/calendar
+/api/v1/meals/*/items
+/api/v1/meals/*/items/*[^/]
+/api/v1/meals/*/items/*/nutrition
