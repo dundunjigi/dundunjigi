@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.jdbc.core.RowMapper;
@@ -85,6 +86,12 @@ public class FoodRefSearchRepository {
         String sql = "SELECT " + COLUMNS + " FROM food_refs WHERE " + where
                 + " ORDER BY (" + score + ") DESC, " + CANDIDATE_ORDER + " LIMIT :limit";
         return jdbc.query(sql, params, MAPPER);
+    }
+
+    /** id 한 건 — 검색과 같은 칸 · 같은 text 읽기 (Python {@code crud.food.get_by_id}). */
+    public Optional<Match> findById(String id) {
+        return jdbc.query("SELECT " + COLUMNS + " FROM food_refs WHERE id = :id", Map.of("id", id), MAPPER)
+                .stream().findFirst();
     }
 
     /** 넘긴 id 중 실재하는 것 (Python {@code crud.food.existing_ids}). 성분을 읽지 않는다 — NaN 행이어도 안전하다. */

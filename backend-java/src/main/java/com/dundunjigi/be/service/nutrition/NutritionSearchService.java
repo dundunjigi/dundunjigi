@@ -7,10 +7,13 @@ import com.dundunjigi.be.repository.FoodRefSearchRepository;
 import com.dundunjigi.be.repository.FoodRefSearchRepository.Match;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -63,11 +66,50 @@ public class NutritionSearchService {
      */
     @Transactional(readOnly = true, noRollbackFor = DataAccessException.class)
     public Optional<String> resolveByName(String name) {
+        return firstMatch(name).map(Match::id);
+    }
+
+    /**
+     * 1위 후보를 먹은 양({@code amountG})만큼 환산해 돌려준다 — Python {@code resolve_by_name}. 환산 근거가 없으면
+     * {@code nutrition} 이 null. 트랜잭션 규칙은 {@link #resolveByName} 과 같다.
+     */
+    @Transactional(readOnly = true, noRollbackFor = DataAccessException.class)
+    public Optional<NutritionMatch> resolveMatch(String name, BigDecimal amountG) {
+        return firstMatch(name).map(m -> new NutritionMatch(m.id(), NutritionMath.scale(m, amountG)));
+    }
+
+    /** id 로 바로 환산 — Python {@code resolve_by_food_ref_id}. 없는 id 는 예외, 환산 불가는 null. */
+    @Transactional(readOnly = true)
+    public NutritionInfo resolveByFoodRefId(String id, BigDecimal amountG) {
+        Match m = foods.findById(id)
+                .orElseThrow(() -> new FoodRefNotFoundException("food_ref " + id + " 를 찾을 수 없습니다."));
+        return NutritionMath.scale(m, amountG);
+    }
+
+    /** {@code {id: 공공 DB 이름}} — 하나라도 없으면 예외 (Python {@code get_food_names}). */
+    @Transactional(readOnly = true)
+    public Map<String, String> foodNames(Collection<String> ids) {
+        Set<String> wanted = new LinkedHashSet<>(ids);
+        Map<String, String> names = foods.namesByIds(wanted);
+        // TreeSet<String> 은 UTF-16 순이라 BMP 밖 문자에서 Python 코드포인트 순과 갈린다 — 코드포인트로 비교한다.
+        Set<String> missing = new TreeSet<>(NutritionSearchService::compareCodePoints);
+        wanted.stream().filter(id -> !names.containsKey(id)).forEach(missing::add);
+        if (!missing.isEmpty()) {
+            throw new FoodRefNotFoundException("food_ref " + String.join(", ", missing) + " 를 찾을 수 없습니다.");
+        }
+        return names;
+    }
+
+    private static int compareCodePoints(String a, String b) {
+        return java.util.Arrays.compare(a.codePoints().toArray(), b.codePoints().toArray());
+    }
+
+    private Optional<Match> firstMatch(String name) {
         List<String> tokens = tokenize(name);
         if (rejection(tokens) != null) {
             return Optional.empty();
         }
-        return find(tokens, 1).stream().findFirst().map(Match::id);
+        return find(tokens, 1).stream().findFirst();
     }
 
     /** 검색어 규칙 위반이면 그 메시지 (Python {@code _search_food_refs} 의 ValueError), 아니면 null. */
