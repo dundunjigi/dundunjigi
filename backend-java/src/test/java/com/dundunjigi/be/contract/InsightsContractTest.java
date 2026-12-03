@@ -14,7 +14,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** 장기 피드백 조회 — 같은 데이터를 양쪽 사용자에게 만들고 응답을 비교한다. KST 자정을 걸쳐 돌면 흔들릴 수 있다. */
+/** 장기 피드백 조회 · 새로고침 — 같은 데이터를 양쪽 사용자에게 만들고 응답을 비교한다. KST 자정을 걸쳐 돌면 흔들릴 수 있다. */
 class InsightsContractTest extends MealContractBase {
     private static final String LONG_TERM = "/api/v1/insights/long-term";
     private static final String BANANA = "[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]";
@@ -207,5 +207,75 @@ class InsightsContractTest extends MealContractBase {
                 + " effective_from, created_at) values (gen_random_uuid(), ?, '위고비', 0.5, 5, 'TITRATION', '" + day(1)
                 + "', '" + SINCE.minusMinutes(1) + "')");
         assertThat(reason(v, "?period=28d")).isNull();
+    }
+
+    private static final String REFRESH = LONG_TERM + "/refresh";
+
+    private List<String> tasks(String user) {
+        return jdbc.query("select (payload - 'userId')::text, payload ->> 'userId' = ?, status::text, attempts"
+                        + " from task_queue where type = 'feedback.long' and payload ->> 'userId' = ?"
+                        + " order by created_at",
+                (rs, i) -> rs.getString(1) + "|" + rs.getBoolean(2) + "|" + rs.getString(3) + "|" + rs.getInt(4),
+                user, user);
+    }
+
+    private Exchange refresh(Vars v, String body) {
+        return both("POST", REFRESH, json("user"), body, v);
+    }
+
+    private void sameTasks(Vars v) {
+        assertThat(tasks(v.java.get("user"))).isEqualTo(tasks(v.python.get("user")));
+    }
+
+    @Test
+    void refreshEnqueuesTheSamePayloadAndSkipsWhileInFlight() {
+        Vars v = user();
+        for (String period : List.of("7d", "28d", "all", "7d")) {
+            Exchange result = refresh(v, "{\"period\":\"" + period + "\"}");
+            assertThat(result.java().status()).isEqualTo(202);
+        }
+        assertThat(tasks(v.java.get("user"))).hasSize(3);
+        sameTasks(v);
+
+        userSql(v, "update task_queue set status = 'PROCESSING' where payload ->> 'userId' = (?::uuid)::text");
+        refresh(v, "{\"period\":\"7d\"}");
+        assertThat(tasks(v.java.get("user"))).hasSize(3);
+
+        for (String finished : List.of("DONE", "FAILED")) {
+            userSql(v, "update task_queue set status = '" + finished + "' where payload ->> 'userId' = (?::uuid)::text");
+            refresh(v, "{\"period\":\"7d\"}");
+            sameTasks(v);
+        }
+        assertThat(tasks(v.java.get("user"))).hasSize(5);
+    }
+
+    @Test
+    void refreshReadsTheBodyLikePydantic() {
+        Vars v = user();
+        for (String body : List.of("{\"period\":\"all\",\"extra\":1}", "{\"period\":\"bad\",\"period\":\"28d\"}")) {
+            assertThat(refresh(v, body).java().status()).as(body).isEqualTo(202);
+        }
+        for (String body : List.of("{}", "{\"period\":null}", "{\"period\":7}", "{\"period\":\"7D\"}",
+                "{\"period\":\" 7d\"}", "{\"period\":[\"7d\"]}", "{\"Period\":\"7d\"}", "[]", "null", "\"7d\"", "{",
+                "")) {
+            assertThat(refresh(v, body).java().status()).as(body).isEqualTo(422);
+        }
+        refresh(v, null);
+        both("POST", REFRESH, as("user"), "{\"period\":\"7d\"}", v);
+        both("POST", REFRESH, Map.of("Content-Type", "text/plain", "X-User-Id", "{user}"), "{\"period\":\"7d\"}", v);
+        assertThat(tasks(v.java.get("user"))).hasSize(2);
+        sameTasks(v);
+    }
+
+    @Test
+    void refreshChecksJsonThenAuthThenBodyAndAcceptsUnknownUsers() {
+        Map<String, String> anonymous = Map.of("Content-Type", "application/json");
+        assertThat(both("POST", REFRESH, anonymous, "{").java().status()).isEqualTo(422);
+        assertThat(both("POST", REFRESH, anonymous, "{\"period\":\"bad\"}").java().status()).isEqualTo(401);
+        // 양쪽이 같은 큐를 본다 — 없는 사용자 id 를 쪽마다 다르게 준다
+        Vars v = new Vars().put("user", UUID.randomUUID().toString(), UUID.randomUUID().toString());
+        assertThat(refresh(v, "{\"period\":\"7d\"}").java().status()).isEqualTo(202);
+        assertThat(tasks(v.java.get("user"))).hasSize(1);
+        sameTasks(v);
     }
 }
