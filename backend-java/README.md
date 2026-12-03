@@ -37,7 +37,7 @@ Python `backend/` 를 Java + Spring Boot 로 옮기는 중이다. 설계와 전�
 | `POST /api/v1/insights/long-term/refresh` | 202. 본문 `period` 로 `feedback.long` 작업을 등록한다. 같은 기간의 최근 작업이 대기 · 처리 중이면 새로 넣지 않는다. 모르는 본문 필드는 무시한다 |
 | `POST /api/v1/chat/conversations` | 201. 열린 대화를 닫고 새 대화를 연다. 본문 `mealId` 는 생략할 수 있다 |
 | `POST /api/v1/chat/conversations/{id}/messages` | 202. 질문을 저장하고 `chat.reply` 작업을 등록한다. 답변 생성 중이면 409, 120초가 지난 답변은 `FAILED` 로 닫고 받는다 |
-| `GET /api/v1/chat/conversations/latest` | 열린 대화. 없으면 `data: null` |
+| `GET /api/v1/chat/conversations/latest` | 열린 대화. 없으면 `data: null`. `SAFE` 가 아닌 AI 답을 비우는 것과 마지막 답이 `BLOCKED` 일 때의 `MEDICAL_QUESTION_DETECTED` 는 `{id}` 조회와 같다 |
 | `GET /api/v1/chat/conversations/{id}` | 대화와 메시지(닫힌 대화 포함). `SAFE` 가 아닌 AI 답은 비우고, 마지막 답이 `BLOCKED` 면 `MEDICAL_QUESTION_DETECTED` |
 | `/health` · `/health/ready` | Caddy 는 `/health` 를 계속 Python 으로 보낸다 |
 
