@@ -9,6 +9,7 @@ CADDY_IMAGE=$(grep -m1 -oE 'caddy:[0-9][^ "]*' docker-compose.prod.yml || echo c
 if [ "$#" -gt 0 ]; then ROUTES="$*"; else ROUTES=$(tr -d '\r' <caddy/java-routes | grep -vE '^[[:space:]]*(#|$)' | tr '\n' ' '); fi
 M=00000000-0000-4000-8000-000000000001
 I=00000000-0000-4000-8000-000000000002
+[ -n "${ROUTES// /}" ] || { echo '경로가 없다 — 인자를 주거나 caddy/java-routes 를 채운다' >&2; exit 2; }
 # 요청 경로|기대 (java/python)
 CASES="
 /api/v1/meals|java
@@ -33,6 +34,7 @@ CASES="
 /api/v1/home|python
 "
 CONF=$(mktemp)
+chmod 644 "$CONF"
 {
   echo ':80 {'
   echo "  @java path $ROUTES"
