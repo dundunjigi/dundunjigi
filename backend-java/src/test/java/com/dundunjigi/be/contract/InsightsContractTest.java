@@ -19,7 +19,7 @@ class InsightsContractTest extends MealContractBase {
     private static final String LONG_TERM = "/api/v1/insights/long-term";
     private static final String BANANA = "[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]";
     private static final LocalDate TODAY = LocalDate.now(PythonTime.KST);
-    /** 행의 updated_at (stale 기준). 양쪽에 같은 글자를 넣어 generatedAt 도 비교한다. */
+    /** SINCE 는 행의 updated_at (stale 기준 · generatedAt). 계약 비교는 시각의 모양만 보므로 값은 따로 단언한다. */
     private static final OffsetDateTime NOW = OffsetDateTime.now(PythonTime.KST).truncatedTo(ChronoUnit.MICROS);
     private static final OffsetDateTime SINCE = NOW.minusHours(1);
 
@@ -111,7 +111,11 @@ class InsightsContractTest extends MealContractBase {
             row(v, "WEEKLY", day(20), day(14), "SAFE");
             row(v, "WEEKLY", day(8), day(2), safety);
             row(v, "ALL", "1970-01-01", day(1), safety);
-            var body = get(v, LONG_TERM).java().body();
+            Exchange latest = get(v, LONG_TERM);
+            var body = latest.java().body();
+            for (var side : List.of(latest.python().body(), body)) {
+                assertThat(side.at("/data/generatedAt").asString()).isEqualTo(PythonTime.kstIso(SINCE));
+            }
             assertThat(body.at("/data/period/from").asString()).isEqualTo(day(8));
             assertThat(body.at("/data/trendSummary").isNull()).isEqualTo(!"SAFE".equals(safety));
             assertThat(get(v, LONG_TERM + "?period=all").java().body().at("/data/period/from").isNull()).isTrue();
@@ -162,6 +166,20 @@ class InsightsContractTest extends MealContractBase {
         oldMeal(v, "gone", at(3, "08:00:00"));
         sql(v, "gone", "update meals set deleted_at = now() where id = ?");
         assertThat(reason(v, "")).isEqualTo("MEAL_DELETED");
+    }
+
+    @Test
+    void staleCheckEndsTodayNotAtTheRowsPeriodEnd() {
+        Vars v = user();
+        row(v, "WEEKLY", day(8), day(2), "SAFE");
+        assertThat(reason(v, "")).isNull();
+
+        meal(v, "afterWindow", foodsBody(at(0, "00:00:00"), BANANA, ""));
+        assertThat(reason(v, "")).isEqualTo("NEW_MEALS");
+
+        userSql(v, "insert into medication_records (id, user_id, drug_name, dose_mg, injection_count, stage,"
+                + " effective_from) values (gen_random_uuid(), ?, '위고비', 0.25, 1, 'INITIAL', '" + day(0) + "')");
+        assertThat(reason(v, "")).isEqualTo("STAGE_CHANGED");
     }
 
     @Test
