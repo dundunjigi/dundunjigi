@@ -16,9 +16,11 @@ import com.dundunjigi.be.service.user.ProfileCreateRequest;
 import com.dundunjigi.be.service.user.UserService;
 import com.dundunjigi.be.support.IntegrationTest;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -42,6 +44,15 @@ class MealServiceEditTest extends IntegrationTest {
     @Autowired MealRepository meals;
     @Autowired MealItemRepository mealItems;
     @Autowired PlatformTransactionManager txManager;
+    private final List<String> foodRefIds = new ArrayList<>();
+
+    @AfterEach
+    void removeFoodFixtures() {
+        for (String id : foodRefIds) {
+            jdbc.update("delete from meal_items where food_ref_id = ?", id);
+            jdbc.update("delete from food_refs where id = ?", id);
+        }
+    }
 
     UUID user() {
         return users.createProfile(new ProfileCreateRequest(
@@ -93,6 +104,7 @@ class MealServiceEditTest extends IntegrationTest {
                 insert into food_refs (id, name, category, serving_size, calories, protein_g, fat_g, carbohydrate_g,
                                        fiber_g, sodium_mg, dataset_version)
                 values (?, ?, 'GENERAL'::food_category, 100, 50, 3, 1.5, 4, 0.5, 600, 'test')""", id, name);
+        foodRefIds.add(id);
         return id;
     }
 
