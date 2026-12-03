@@ -115,7 +115,11 @@ public class FeedbackLongWorkerService {
         return point;
     }
 
-    /** 키가 없으면 실패. 값은 Python 이 VARCHAR 로 넣는 것처럼 — 객체 · 배열은 넣지 못한다. */
+    /**
+     * 키가 없으면 실패. 스칼라 값은 Python 이 VARCHAR 로 넣는 것처럼 바꾼다. 객체는 양쪽 다 넣지 못한다.
+     * 배열은 Python 이 {@code '{a,b}'} 같은 Postgres 리터럴로 저장하지만 Java 는 일부러 거절한다
+     * — AI 계약은 문자열이고, 깨진 문장을 저장하는 것보다 재시도가 낫다.
+     */
     private String text(Map<String, Object> response, String key) {
         if (!response.containsKey(key)) {
             throw new IllegalArgumentException("AI response missing " + key);
@@ -124,7 +128,7 @@ public class FeedbackLongWorkerService {
         if (value == null || value instanceof String) {
             return (String) value;
         }
-        // JSON 실수({@code HttpAiClient} 는 BigDecimal 로 읽는다) — Python 에서는 float 다
+        // JSON 실수(HttpAiClient 는 BigDecimal 로 읽는다) — Python 에서는 float 다
         if (value instanceof BigDecimal decimal) {
             return feedbacks.float8Text(decimal.doubleValue());
         }
