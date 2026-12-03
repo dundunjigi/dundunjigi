@@ -21,6 +21,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class ChatRepository {
 
+    /** 만료된 {@code GENERATING} 답의 나이(초). {@code crud/chat.py::CHAT_REPLY_STALE_SEC}. */
+    static final int REPLY_STALE_SEC = 120;
+
     private final JdbcTemplate jdbc;
     private final NamedParameterJdbcTemplate named;
 
@@ -108,6 +111,29 @@ public class ChatRepository {
                         rs.getString("food_name"), rs.getString("food_ref_id")));
     }
 
+    /** 본인의 열린 대화를 잠근다. 닫히는 중이면 커밋을 기다렸다가 false. */
+    public boolean lockOpenConversation(UUID userId, UUID conversationId) {
+        return !jdbc.queryForList("select id from chat_conversations"
+                + " where id = ? and user_id = ? and closed_at is null for no key update",
+                UUID.class, conversationId, userId).isEmpty();
+    }
+
+    /** 생성 중인 답변을 잠근다 — 잠그지 않으면 만료 처리가 그 사이 커밋된 READY 를 덮어쓴다. */
+    public Optional<PendingReply> lockGeneratingReply(UUID conversationId) {
+        return jdbc.query("""
+                select id, created_at < clock_timestamp() - make_interval(secs => ?) as stale
+                from chat_messages
+                where conversation_id = ? and role = 'ASSISTANT' and status = 'GENERATING'
+                order by created_at desc limit 1 for no key update""",
+                (rs, n) -> new PendingReply(rs.getObject("id", UUID.class), rs.getBoolean("stale")),
+                REPLY_STALE_SEC, conversationId).stream().findFirst();
+    }
+
+    public void failMessage(UUID messageId) {
+        jdbc.update("update chat_messages set status = 'FAILED', text = null, safety_status = null where id = ?",
+                messageId);
+    }
+
     private static Conversation conversation(ResultSet rs, int n) throws SQLException {
         return new Conversation(rs.getObject("id", UUID.class), rs.getObject("user_id", UUID.class),
                 rs.getObject("meal_id", UUID.class));
@@ -120,6 +146,8 @@ public class ChatRepository {
                 safety == null ? null : SafetyStatus.valueOf(safety),
                 rs.getObject("created_at", OffsetDateTime.class));
     }
+
+    public record PendingReply(UUID id, boolean stale) {}
 
     public record MealRef(UUID id, boolean evaluated) {}
 

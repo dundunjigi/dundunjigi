@@ -6,12 +6,14 @@ import com.dundunjigi.be.core.error.ErrorCode;
 import com.dundunjigi.be.core.error.RequestValidationError;
 import com.dundunjigi.be.core.response.ApiResponse;
 import com.dundunjigi.be.core.validation.BodyReader;
+import com.dundunjigi.be.core.validation.PydanticStrings;
 import com.dundunjigi.be.core.validation.PydanticUuidString;
 import com.dundunjigi.be.core.web.JsonBodyFilter;
 import com.dundunjigi.be.domain.feedback.SafetyStatus;
 import com.dundunjigi.be.service.chat.ChatException;
 import com.dundunjigi.be.service.chat.ChatService;
 import com.dundunjigi.be.service.chat.ConversationView;
+import com.dundunjigi.be.service.chat.SendMessageView;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.UUID;
 import java.util.function.Supplier;
@@ -61,6 +63,31 @@ public class ChatController {
     public ApiResponse<ConversationView> get(@CurrentUserId UUID userId, @PathVariable String conversationId) {
         UUID id = parseUuid(conversationId, "conversationId");
         return response(guarded(() -> chats.get(userId, id)));
+    }
+
+    @PostMapping("/{conversationId}/messages")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public ApiResponse<SendMessageView> send(@CurrentUserId UUID userId, @PathVariable String conversationId,
+            @RequestBody JsonNode body) {
+        UUID id = parseUuid(conversationId, "conversationId");
+        String text = text(BodyReader.of(body, "text").get("text"));
+        return ApiResponse.ok(guarded(() -> chats.send(userId, id, text)));
+    }
+
+    private static String text(JsonNode value) {
+        if (value == null || !value.isString()) {
+            throw new RequestValidationError("text", value == null ? "missing" : "string_type");
+        }
+        // 짝 없는 surrogate 는 pydantic 이 422 로 거부한다. 그냥 두면 JDBC 가 '?' 로 바꿔 저장한다.
+        if (value.asString().codePoints().anyMatch(c -> c >= Character.MIN_SURROGATE && c <= Character.MAX_SURROGATE)) {
+            throw new RequestValidationError("text", "string_unicode");
+        }
+        String text = PydanticStrings.strip(value.asString());
+        int length = PydanticStrings.length(text);
+        if (length < 1 || length > 500) {
+            throw new RequestValidationError("text", "string_length");
+        }
+        return text;
     }
 
     private static UUID mealId(byte[] body, String contentType) {

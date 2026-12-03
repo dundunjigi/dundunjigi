@@ -14,6 +14,7 @@ class ChatContractTest extends MealContractBase {
     private static final String CHATS = "/api/v1/chat/conversations";
     private static final String CHAT = CHATS + "/{chat}";
     private static final String LATEST = CHATS + "/latest";
+    private static final String MESSAGES = CHAT + "/messages";
 
     @Test
     void start_without_meals_opens_empty_conversation_and_closes_previous() {
@@ -158,6 +159,79 @@ class ChatContractTest extends MealContractBase {
         assertThat(get(v, CHAT).java().body().at("/error").isNull()).isTrue();
         sql(v, "meal", "update meals set deleted_at = now() where id = ?");
         assertThat(get(v, CHAT).java().body().at("/data/mealId").isNull()).isTrue();
+    }
+
+    @Test
+    void send_accepts_question_and_enqueues_reply_then_conflicts_until_stale() {
+        Vars v = user();
+        start(v, "chat", null);
+        Exchange sent = send(v, "{\"text\":\"  저녁 뭐 먹지  \"}");
+        assertThat(sent.java().status()).isEqualTo(202);
+        assertThat(sent.java().body().at("/data/userMessage/text").asString()).isEqualTo("저녁 뭐 먹지");
+        assertThat(send(v, "{\"text\":\"again\"}").java().status()).isEqualTo(409);
+        age(v, 110);
+        send(v, "{\"text\":\"again\"}");
+        age(v, 130);
+        assertThat(send(v, "{\"text\":\"again\"}").java().status()).isEqualTo(202);
+        get(v, CHAT);
+        sameChatRows(v);
+    }
+
+    @Test
+    void send_body_variants() {
+        Vars v = user();
+        start(v, "chat", null);
+        for (String body : new String[] {null, "", "null", "{}", "[]", "{\"text\":null}", "{\"text\":1}",
+                "{\"text\":true}", "{\"text\":\"\"}", "{\"text\":\" \\u3000\\u0085\"}", "{\"text\":\"\\u001c\"}",
+                "{\"message\":\"a\"}", "{\"text\":\"a\",\"extra\":1}", "{\"text\":\"" + "a".repeat(501) + "\"}",
+                "{\"text\":\"" + "😀".repeat(501) + "\"}", "{\"text\":\"\\ud800\"}", "{\"text\":\"a\\u0000b\"}",
+                "{", "{\"text\":\" " + "😀".repeat(500) + " \"}"}) {
+            send(v, body);
+            fail(v); // 접수된 것이 있으면 닫아 다음 변형이 409 가 되지 않게 한다
+        }
+        both("POST", MESSAGES, Map.of("Content-Type", "text/plain", "X-User-Id", "{user}"), "{\"text\":\"a\"}", v);
+        both("POST", MESSAGES, as("user"), "{\"text\":\"a\"}", v);
+        sameChatRows(v);
+    }
+
+    @Test
+    void send_checks_order_ownership_and_closed_conversation() {
+        Vars v = user();
+        start(v, "chat", null);
+        Map<String, String> anonymous = Map.of("Content-Type", "application/json");
+        both("POST", MESSAGES, anonymous, "{", v);
+        both("POST", MESSAGES, anonymous, "{}", v);
+        both("POST", CHATS + "/bad/messages", anonymous, "{}", v);
+        both("POST", CHATS + "/bad/messages", json("user"), "{}", v);
+        both("POST", CHATS + "/bad/messages", json("user"), "{\"text\":\"a\"}", v);
+        both("POST", CHATS + "/latest/messages", json("user"), "{\"text\":\"a\"}", v);
+        both("POST", CHATS + "/" + GHOST + "/messages", json("user"), "{\"text\":\"a\"}", v);
+        Vars other = user();
+        other.put("chat", v.python.get("chat"), v.java.get("chat"));
+        send(other, "{\"text\":\"a\"}");
+        start(v, "newChat", null); // "chat" 은 닫혔다
+        send(v, "{\"text\":\"a\"}");
+        sameChatRows(v);
+    }
+
+    private Exchange send(Vars v, String body) {
+        return both("POST", MESSAGES, json("user"), body, v);
+    }
+
+    /** 생성 중 답변의 나이를 {@code seconds} 초로 만든다. */
+    private void age(Vars v, int seconds) {
+        for (var side : List.of(v.python, v.java)) {
+            jdbc.update("""
+                    update chat_messages set created_at = clock_timestamp() - make_interval(secs => ?)
+                    where conversation_id = ?::uuid and status = 'GENERATING'""", seconds, side.get("chat"));
+        }
+    }
+
+    private void fail(Vars v) {
+        for (var side : List.of(v.python, v.java)) {
+            jdbc.update("update chat_messages set status = 'FAILED' where conversation_id = ?::uuid"
+                    + " and status = 'GENERATING'", side.get("chat"));
+        }
     }
 
     // ── 도구 ─────────────────────────────────────────

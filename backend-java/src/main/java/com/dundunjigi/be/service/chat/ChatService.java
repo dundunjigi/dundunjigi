@@ -3,6 +3,7 @@ package com.dundunjigi.be.service.chat;
 import com.dundunjigi.be.core.time.PythonTime;
 import com.dundunjigi.be.domain.chat.ChatMessageRole;
 import com.dundunjigi.be.domain.chat.ChatMessageStatus;
+import com.dundunjigi.be.domain.chat.ChatReplyTask;
 import com.dundunjigi.be.domain.feedback.FeedbackSuggestion.Nutrient;
 import com.dundunjigi.be.domain.feedback.SafetyStatus;
 import com.dundunjigi.be.domain.feedback.StoredSuggestion;
@@ -12,6 +13,7 @@ import com.dundunjigi.be.repository.ChatRepository.MealRef;
 import com.dundunjigi.be.repository.ChatRepository.StoredCard;
 import com.dundunjigi.be.repository.ChatRepository.StoredMessage;
 import com.dundunjigi.be.repository.MealFeedbackRepository;
+import com.dundunjigi.be.repository.TaskEnqueueRepository;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,12 +32,17 @@ public class ChatService {
     /** 새 대화의 첫 AI 메시지 — AI 가 쓴 문장이 아니라 BE 고정 문구다. */
     static final String INTRO_TEXT = "다음 끼니로 이 음식은 어떤가요?";
 
+    static final int POLL_INTERVAL_MS = 1000;
+    static final int TIMEOUT_MS = 30000;
+
     private final ChatRepository chats;
     private final MealFeedbackRepository feedback;
+    private final TaskEnqueueRepository tasks;
 
-    public ChatService(ChatRepository chats, MealFeedbackRepository feedback) {
+    public ChatService(ChatRepository chats, MealFeedbackRepository feedback, TaskEnqueueRepository tasks) {
         this.chats = chats;
         this.feedback = feedback;
+        this.tasks = tasks;
     }
 
     /** 열린 대화를 닫고 새 대화를 연다. */
@@ -71,6 +78,29 @@ public class ChatService {
             cards.add(chats.addFoodCard(intro.id(), position, s.foodName(), s.advice(), s.foodRefId()));
         }
         return new ConversationView(conversationId, baseMealId, List.of(view(intro, cardViews(cards))));
+    }
+
+    /**
+     * 질문을 접수하고 답변 생성을 큐에 넣는다. 컨텍스트는 여기서 모으지 않는다 — 큐 payload 에 건강정보를 남기지 않고
+     * 워커가 AI 를 부르기 직전에 읽는다.
+     */
+    @Transactional
+    public SendMessageView send(UUID userId, UUID conversationId, String text) {
+        if (!chats.lockOpenConversation(userId, conversationId)) {
+            throw conversationNotFound(conversationId);
+        }
+        chats.lockGeneratingReply(conversationId).ifPresent(pending -> {
+            if (!pending.stale()) {
+                throw new ChatException(ChatException.Reason.REPLY_IN_PROGRESS, "이전 답변을 아직 만들고 있습니다.");
+            }
+            chats.failMessage(pending.id());
+        });
+        StoredMessage question = chats.addMessage(conversationId, ChatMessageRole.USER, ChatMessageStatus.READY,
+                text, null);
+        StoredMessage reply = chats.addMessage(conversationId, ChatMessageRole.ASSISTANT,
+                ChatMessageStatus.GENERATING, null, null);
+        tasks.enqueue(ChatReplyTask.TYPE, Map.of("messageId", reply.id().toString()));
+        return new SendMessageView(view(question, List.of()), reply.id(), POLL_INTERVAL_MS, TIMEOUT_MS);
     }
 
     /** 닫힌 대화도 보여 준다. */
