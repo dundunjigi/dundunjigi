@@ -159,7 +159,8 @@ abstract class MealContractBase extends ContractTest {
                        i.manual_fat_g::text, i.manual_carb_g::text, i.manual_fiber_g::text, i.manual_sodium_mg::text,
                        (i.raw_ai_result is not null)
                 from meal_items i join meals m on m.id = i.meal_id
-                where m.user_id = ?::uuid order by m.eaten_at, m.created_at, i.display_name, i.confirmed_amount""",
+                where m.user_id = ?::uuid
+                order by m.eaten_at, m.created_at, i.display_name, i.confirmed_amount, i.confirmed_unit""",
                 (rs, n) -> "item " + row(rs, 18), user));
         out.addAll(jdbc.query("""
                 select i.display_name, c.original_value::text, c.corrected_value::text

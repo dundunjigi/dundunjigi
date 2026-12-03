@@ -184,11 +184,21 @@ class MealsContractTest extends MealContractBase {
     void selected_foods_become_a_review_required_meal_without_analysis() {
         Vars v = medicated();
         post(v, foodsBody("[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},"
-                + "{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]", ",\"satietyBeforePct\":20"));
+                + "{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]", ",\"satietyBeforePct\":20"))
+                .capture(v, "selected", "/data/mealId");
         post(v, foodsBody("2026-10-24T13:30:00+09:00", "[{\"food_ref_id\":\" MCT_SOUP \",\"amount\":\"250.555\",\"unit\":\"ml\"}]", ""));
         post(v, foodsBody("2026-10-24T14:30:00+09:00", "[{\"foodRefId\":\"MCT_NOSERV\",\"amount\":1e2,\"unit\":\"g\"}]", ",\"satietyBeforePct\":null"));
-        both("GET", MEALS, as("user"), null, v);
+        // 양쪽은 서로 다른 UUID 를 생성한다. 표시 순서는 각 끼니의 항목 UUID 순서로 검증한다.
+        String pointer = "/data/items/2/displayName";
+        Exchange listed = get(v, MEALS, pointer);
+        assertThat(listed.python().body().at(pointer).asText()).isEqualTo(displayName(v.python.get("selected")));
+        assertThat(listed.java().body().at(pointer).asText()).isEqualTo(displayName(v.java.get("selected")));
         sameRows(v);
+    }
+
+    private String displayName(String mealId) {
+        return String.join(", ", jdbc.queryForList(
+                "select display_name from meal_items where meal_id = ?::uuid order by id", String.class, mealId));
     }
 
     @Test

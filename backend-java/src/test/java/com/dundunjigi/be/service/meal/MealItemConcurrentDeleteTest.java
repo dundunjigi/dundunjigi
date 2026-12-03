@@ -32,8 +32,8 @@ class MealItemConcurrentDeleteTest extends IntegrationTest {
         UUID item = UUID.randomUUID();
         jdbc.update("INSERT INTO users (id, nickname, height_cm, baseline_meal_kcal) VALUES (?, '식사', 170, 600)", user);
         jdbc.update("INSERT INTO medication_snapshots (id, user_id, stage) VALUES (?, ?, 'MAINTENANCE')", snapshot, user);
-        jdbc.update("INSERT INTO meals (id, user_id, medication_snapshot_id, meal_type, eaten_at, status)"
-                + " VALUES (?, ?, ?, 'LUNCH', now(), 'REVIEW_REQUIRED')", meal, user, snapshot);
+        jdbc.update("INSERT INTO meals (id, user_id, medication_snapshot_id, meal_type, eaten_at, status, raw_text)"
+                + " VALUES (?, ?, ?, 'LUNCH', now(), 'REVIEW_REQUIRED', '참깨주먹밥')", meal, user, snapshot);
         jdbc.update("INSERT INTO meal_items (id, meal_id, original_food_name, display_name, confirmed_amount, confirmed_unit, source)"
                 + " VALUES (?, ?, '참깨주먹밥', '참깨주먹밥', 100, 'g', 'USER')", item, meal);
 

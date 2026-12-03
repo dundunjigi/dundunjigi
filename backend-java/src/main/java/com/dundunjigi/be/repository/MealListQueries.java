@@ -90,7 +90,7 @@ public class MealListQueries {
         if (mealIds.isEmpty()) {
             return Map.of();
         }
-        jdbc.query("select meal_id, display_name from meal_items where meal_id in (:ids) order by meal_id, created_at, id",
+        jdbc.query("select meal_id, display_name from meal_items where meal_id in (:ids) order by meal_id, id",
                 new MapSqlParameterSource("ids", mealIds),
                 rs -> {
                     names.computeIfAbsent(rs.getObject("meal_id", UUID.class), k -> new ArrayList<>())
