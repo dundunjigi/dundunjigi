@@ -43,6 +43,11 @@ public class HttpAiClient implements AiClient {
         return post("/analyze-meal", request);
     }
 
+    @Override
+    public Map<String, Object> shortFeedback(Map<String, Object> request) {
+        return post("/short-feedback", request);
+    }
+
     private Map<String, Object> post(String path, Map<String, Object> payload) {
         HttpRequest.Builder req = HttpRequest.newBuilder(URI.create(baseUrl + path)).timeout(timeout)
                 .header("Content-Type", "application/json")

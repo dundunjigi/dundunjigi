@@ -112,6 +112,17 @@ public class Meal {
 
     public void setStatus(MealStatus status) { this.status = status; }
 
+    public void confirm(BigDecimal kcal, BigDecimal proteinG, BigDecimal fatG, BigDecimal carbG, BigDecimal fiberG,
+                        BigDecimal sodiumMg) {
+        totalKcal = kcal;
+        totalProteinG = proteinG;
+        totalFatG = fatG;
+        totalCarbG = carbG;
+        totalFiberG = fiberG;
+        totalSodiumMg = sodiumMg;
+        status = MealStatus.EVALUATED;
+    }
+
     public UUID getId() { return id; }
     public UUID getUserId() { return userId; }
     public UUID getMedicationSnapshotId() { return medicationSnapshotId; }

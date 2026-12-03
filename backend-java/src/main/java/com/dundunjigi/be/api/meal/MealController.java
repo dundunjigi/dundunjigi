@@ -12,6 +12,9 @@ import com.dundunjigi.be.domain.meal.SelectedFood;
 import com.dundunjigi.be.infra.storage.FileStorage;
 import com.dundunjigi.be.service.meal.MealCalendar;
 import com.dundunjigi.be.service.meal.MealCreated;
+import com.dundunjigi.be.service.meal.MealDeleted;
+import com.dundunjigi.be.service.meal.MealNotFoundException;
+import com.dundunjigi.be.core.validation.PydanticUuidString;
 import com.dundunjigi.be.service.meal.MealList;
 import com.dundunjigi.be.service.meal.MealService;
 import com.dundunjigi.be.service.nutrition.FoodRefNotFoundException;
@@ -23,7 +26,9 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.regex.Pattern;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -116,6 +121,17 @@ public class MealController {
             throw new RequestValidationError("month", "string_pattern_mismatch");
         }
         return ApiResponse.ok(meals.calendar(userId, month));
+    }
+
+    @DeleteMapping("/meals/{mealId}")
+    public ApiResponse<MealDeleted> delete(@CurrentUserId UUID userId, @PathVariable String mealId) {
+        UUID id = PydanticUuidString.parse(mealId)
+                .orElseThrow(() -> new RequestValidationError("mealId", "uuid_parsing"));
+        try {
+            return ApiResponse.ok(meals.deleteMeal(userId, id));
+        } catch (MealNotFoundException e) {
+            throw new ApiError(ErrorCode.NOT_FOUND, e.getMessage(), 404);
+        }
     }
 
     /** pydantic lax int + {@code ge=1, le=100}. */

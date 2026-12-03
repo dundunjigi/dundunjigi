@@ -19,6 +19,8 @@ public interface MealItemRepository extends Repository<MealItem, UUID> {
 
     Optional<MealItem> findByMealIdAndId(UUID mealId, UUID id);
 
+    List<MealItem> findByMealId(UUID mealId);
+
     /**
      * crud.delete_item. 벌크 DELETE 라 이미 지워진 행이면 0 을 돌려줄 뿐 예외가 없다 — Python 에서 같은 항목 동시 DELETE 가
      * 둘 다 200 인 것과 같다 (em.remove 는 0 행이면 StaleState 계열 예외). user_corrections 는 FK CASCADE 로 함께 지워진다.
