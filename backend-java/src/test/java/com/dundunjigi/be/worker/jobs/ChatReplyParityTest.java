@@ -463,7 +463,10 @@ class ChatReplyParityTest extends IntegrationTest {
                     s.meal(0, 14, "LUNCH", "EVALUATED", false, true, "삭제");
                     s.meal(1, 23, "DINNER", "EVALUATED", false, false, "어제");
                     s.feedback(breakfast, "SAFE", "본문", SUGGESTIONS).base(breakfast);
-                    s.longTerm("WEEKLY", "2026-01-01", "SAFE", "오래된 추세", null, 7)
+                    // 고를 수 있는 행 셋 — 고르는 기준은 updated_at 뿐이다. 넣은 순서 · period_start 로는 정답이 안 나온다
+                    s.longTerm("WEEKLY", "2025-12-01", "SAFE", "먼저 넣은 추세", "먼저 넣은 제안", 21)
+                            .longTerm("WEEKLY", "2026-01-01", "SAFE", "최근 갱신 추세", "최근 갱신 제안", 7)
+                            .longTerm("WEEKLY", "2026-05-01", "SAFE", "늦은 기간 추세", "늦은 기간 제안", 14)
                             .longTerm("MONTHLY", "2026-02-01", "SAFE", "   ", "r", 1)
                             .longTerm("WEEKLY", "2026-03-01", "BLOCKED", "막힘", "r", 0)
                             .longTerm("WEEKLY", "2026-04-01", "SAFE", null, "r", 0);
@@ -471,8 +474,15 @@ class ChatReplyParityTest extends IntegrationTest {
                 .request(r -> {
                     assertThat(r.get("context").get("today").get("meals").size()).isEqualTo(3);
                     assertThat(r.get("context").get("baseMeal").get("suggestions").size()).isEqualTo(2);
-                    assertThat(r.get("context").get("longTerm").get("trendSummary").asString()).isEqualTo("오래된 추세");
+                    assertThat(r.get("context").get("longTerm").get("trendSummary").asString()).isEqualTo("최근 갱신 추세");
+                    assertThat(r.get("context").get("longTerm").get("recommendation").asString()).isEqualTo("최근 갱신 제안");
                 });
+        new Case("장기 피드백 제안 없음")
+                .with(s -> {
+                    s.longTerm("WEEKLY", "2026-01-01", "SAFE", "추세", null, 1);
+                    s.question("질문").placeholder();
+                })
+                .request(r -> assertThat(r.get("context").get("longTerm").get("recommendation").isNull()).isTrue());
         for (String[] hidden : new String[][] {{"BLOCKED", "본문"}, {"REVIEW_REQUIRED", "본문"}, {"SAFE", "  "},
                 {"SAFE", null}}) {
             new Case("기준 끼니 추천 숨김 " + hidden[0] + "/" + hidden[1])
