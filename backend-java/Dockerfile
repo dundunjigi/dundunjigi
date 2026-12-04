@@ -1,5 +1,38 @@
 # BE (Java) — api 와 worker 가 같은 이미지다. worker 는 SPRING_PROFILES_ACTIVE=worker
+#
+# 끝 단계가 둘이다.
+#   app     : BE 만. 지금의 compose 가 쓴다 (target: app 을 꼭 준다 — 마지막 단계는 release 다)
+#   release : app + 평가용 웹(/srv/web). compose 의 additional_contexts 로 frontend 폴더를 받는다(이름: frontend)
 
+# 이 단계는 backend/Dockerfile 과 같아야 한다(Flutter 버전 포함). Python 삭제(M6b) 전까지 둘 다 둔다.
+# ── 평가용 웹 ─────────────────────────────────────────────────
+FROM debian:bookworm-slim AS web
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl git unzip xz-utils \
+    && rm -rf /var/lib/apt/lists/*
+
+# FE 와 같은 Flutter 버전이어야 한다 — pubspec.lock 의 SDK 고정 패키지가 버전마다 달라
+# 다르면 --enforce-lockfile 에서 빌드가 멈춘다. 공식 저장소의 릴리스 태그를 그대로 받는다
+# (Flutter 이미지는 새 patch 버전이 늦게 올라와 버전을 맞출 수 없을 때가 있다).
+ARG FLUTTER_VERSION=3.44.8
+RUN git clone --depth 1 --branch ${FLUTTER_VERSION} https://github.com/flutter/flutter.git /opt/flutter
+ENV PATH=/opt/flutter/bin:$PATH
+RUN flutter config --no-analytics --no-cli-animations \
+    && flutter precache --web
+
+WORKDIR /src
+
+# 의존성 먼저 — FE 코드만 바뀐 배포는 pub get 레이어를 캐시에서 쓴다
+COPY --from=frontend pubspec.yaml pubspec.lock ./
+RUN flutter pub get --enforce-lockfile
+
+COPY --from=frontend . .
+# 데모 키는 넣지 않는다. 웹 파일은 키 없이 내려가므로 넣으면 누구나 꺼낸다 —
+# 키는 평가자에게 주는 링크(?k=)에 담긴다 (frontend/README.md "웹").
+RUN flutter build web --release --base-href /web/
+
+# ── BE ────────────────────────────────────────────────────────
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /src
 # 4GiB 서버에서 운영 컨테이너 옆에서 빌드한다. 빌드 컨테이너는 mem_limit · oom_score_adj 가 없어 커지면
@@ -37,3 +70,9 @@ LABEL org.opencontainers.image.revision=$GIT_SHA \
 
 EXPOSE 8000
 CMD ["java", "-jar", "app.jar"]
+
+# ── 웹 포함 ───────────────────────────────────────────────────
+# app 을 그대로 잇고 웹만 더한다. GIT_SHA · APP_VERSION · CMD 는 app 에서 물려받는다.
+FROM app AS release
+
+COPY --from=web /src/build/web ./web/

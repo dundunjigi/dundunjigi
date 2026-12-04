@@ -70,7 +70,7 @@ SPRING_PROFILES_ACTIVE=worker JAVA_TASK_TYPES=meal.analyze ./gradlew bootRun
 
 ## 평가용 웹
 
-`app.web-dir`(기본 `web`, 이미지에서는 `/srv/web`) 폴더가 있을 때만 `/web/` 으로 내려준다. 모든 응답에 `Cache-Control: no-cache` 를 붙이고 ETag 로 재검증한다. 웹 빌드는 `Dockerfile` 의 `release` 단계에만 들어간다.
+`app.web-dir`(기본 `web`, 이미지에서는 `/srv/web`) 폴더가 있을 때만 `/web/` 으로 내려준다. 파일 응답(304 포함)에 `Cache-Control: no-cache` 를 붙이고 ETag 로 재검증한다. 웹 빌드는 `Dockerfile` 의 `release` 단계에만 들어간다.
 
 ## 이 파트가 지켜야 하는 절대 규칙
 
