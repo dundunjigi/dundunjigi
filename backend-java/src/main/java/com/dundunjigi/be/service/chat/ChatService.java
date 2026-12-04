@@ -67,7 +67,7 @@ public class ChatService {
             baseMealId = chats.latestEvaluatedMealId(userId).orElse(null);
             evaluated = baseMealId != null;
         }
-        List<StoredSuggestion> suggestions = evaluated ? showableSuggestions(baseMealId) : List.of();
+        List<StoredSuggestion> suggestions = evaluated ? feedback.showableSuggestions(baseMealId) : List.of();
 
         chats.closeOpenConversation(userId);
         UUID conversationId = chats.createConversation(userId, baseMealId);
@@ -124,14 +124,6 @@ public class ChatService {
     private static ChatException conversationNotFound(UUID conversationId) {
         return new ChatException(ChatException.Reason.NOT_FOUND,
                 "conversation " + conversationId + " 를 찾을 수 없습니다.");
-    }
-
-    /** 끼니 피드백 화면이 내용을 싣는 조건과 같다 — SAFE 이고 본문이 있을 때만. */
-    private List<StoredSuggestion> showableSuggestions(UUID mealId) {
-        return feedback.findByMeal(mealId)
-                .filter(row -> row.safetyStatus() == SafetyStatus.SAFE && row.hasText())
-                .map(row -> StoredSuggestion.parseAll(row.suggestions()))
-                .orElse(List.of());
     }
 
     private ConversationView conversationView(Conversation conversation) {

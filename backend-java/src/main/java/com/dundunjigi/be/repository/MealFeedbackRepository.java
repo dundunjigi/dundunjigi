@@ -4,6 +4,7 @@ import com.dundunjigi.be.core.text.PythonStrings;
 import com.dundunjigi.be.domain.feedback.FeedbackSuggestion.Nutrient;
 import com.dundunjigi.be.domain.feedback.FeedbackTask;
 import com.dundunjigi.be.domain.feedback.SafetyStatus;
+import com.dundunjigi.be.domain.feedback.StoredSuggestion;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
@@ -42,6 +43,17 @@ public class MealFeedbackRepository {
                             json == null ? null : JSON.readTree(json),
                             SafetyStatus.valueOf(rs.getString("safety_status")));
                 }, mealId).stream().findFirst();
+    }
+
+    /**
+     * 지금 사용자에게 보여 줘도 되는 추천 ({@code services/chat.py::showable_suggestions}). 끼니 피드백 화면이 내용을 싣는
+     * 조건과 같다 — SAFE 이고 본문이 있을 때만. 새 대화(A-1)와 답변 생성({@code chat.reply})이 함께 쓴다.
+     */
+    public List<StoredSuggestion> showableSuggestions(UUID mealId) {
+        return findByMeal(mealId)
+                .filter(row -> row.safetyStatus() == SafetyStatus.SAFE && row.hasText())
+                .map(row -> StoredSuggestion.parseAll(row.suggestions()))
+                .orElse(List.of());
     }
 
     public void invalidateByMeal(UUID mealId) {

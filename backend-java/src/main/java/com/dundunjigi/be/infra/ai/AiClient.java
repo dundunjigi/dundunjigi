@@ -14,4 +14,8 @@ public interface AiClient {
     default Map<String, Object> longFeedback(Map<String, Object> request) {
         throw new UnsupportedOperationException("longFeedback");
     }
+
+    default Map<String, Object> chat(Map<String, Object> request) {
+        throw new UnsupportedOperationException("chat");
+    }
 }

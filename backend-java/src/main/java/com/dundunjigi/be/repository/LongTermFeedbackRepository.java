@@ -40,6 +40,20 @@ public class LongTermFeedbackRepository {
                 userId, type.name()).stream().findFirst();
     }
 
+    /** get_latest_safe — 챗봇 컨텍스트용. 가장 최근에 갱신된, 보여 줘도 되는 행. */
+    public Optional<Row> latestSafe(UUID userId) {
+        return jdbc.query("select period_type::text as period_type, period_start, period_end, trend_summary,"
+                        + " recommendation, safety_status::text as safety_status, updated_at from long_term_feedbacks"
+                        + " where user_id = ? and safety_status = 'SAFE' and length(btrim(trend_summary)) > 0"
+                        + " order by updated_at desc limit 1",
+                (rs, i) -> new Row(FeedbackPeriodType.valueOf(rs.getString("period_type")),
+                        rs.getObject("period_start", LocalDate.class), rs.getObject("period_end", LocalDate.class),
+                        rs.getString("trend_summary"), rs.getString("recommendation"),
+                        SafetyStatus.valueOf(rs.getString("safety_status")),
+                        rs.getObject("updated_at", OffsetDateTime.class)),
+                userId).stream().findFirst();
+    }
+
     /** list_period_sources — SAFE 이고 summary 가 있는 하루 피드백, 날짜순. {@code from} 이 null 이면 하한 없음. */
     public List<Source> periodSources(UUID userId, LocalDate from, LocalDate to) {
         List<Object> args = new ArrayList<>(List.of(userId, to));
