@@ -2,7 +2,8 @@
 #
 # 끝 단계가 둘이다.
 #   app     : BE 만. 지금의 compose 가 쓴다 (target: app 을 꼭 준다 — 마지막 단계는 release 다)
-#   release : app + 평가용 웹(/srv/web). compose 의 additional_contexts 로 frontend 폴더를 받는다(이름: frontend)
+#   release : app + 평가용 웹(/srv/web). frontend 폴더를 추가 빌드 컨텍스트(이름: frontend)로 받는다.
+#             이 단계를 쓰는 compose 가 additional_contexts 로 줘야 한다(지금은 쓰는 compose 가 없다)
 
 # 이 단계는 backend/Dockerfile 과 같아야 한다(Flutter 버전 포함). Python 삭제(M6b) 전까지 둘 다 둔다.
 # ── 평가용 웹 ─────────────────────────────────────────────────
