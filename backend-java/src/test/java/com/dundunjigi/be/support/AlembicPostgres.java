@@ -64,7 +64,10 @@ public final class AlembicPostgres {
         ready = true;
     }
 
-    /** 같은 Postgres 에 빈 DB 를 새로 만든다 (있으면 지우고 만든다). */
+    /**
+     * 같은 Postgres 에 빈 DB 를 새로 만든다 (있으면 지우고 만든다).
+     * 이름은 따옴표 없이 SQL 에 들어가므로 소문자 · 숫자 · 밑줄로 된 식별자(첫 글자는 숫자가 아니게)여야 한다.
+     */
     public static synchronized void createDatabase(String name) {
         startPostgres();
         try (Connection c = DriverManager.getConnection(

@@ -20,6 +20,10 @@ class SchemaParityTest {
     private static final String ALEMBIC = "schema_alembic";
     private static final String FLYWAY = "schema_flyway";
     private static final String OWN_TABLES = "('alembic_version', 'flyway_schema_history')";
+    /** pg_class c 가 두 도구의 기록 테이블도, 그 인덱스도 아니다. */
+    private static final String NOT_OWN_RELATION = "c.relname not in " + OWN_TABLES
+            + " and not exists (select 1 from pg_index i join pg_class o on o.oid = i.indrelid"
+            + " where i.indexrelid = c.oid and o.relname in " + OWN_TABLES + ")";
 
     @BeforeAll
     static void build() {
@@ -61,7 +65,24 @@ class SchemaParityTest {
                 "select proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace"
                         + " where n.nspname = 'public' order by 1",
                 "select tgname from pg_trigger where not tgisinternal order by 1",
-                "select extname from pg_extension order by 1");
+                "select extname from pg_extension order by 1",
+                // 테이블 · 컬럼 (그 밖의 relation 포함) 주석. attnum 은 지운 컬럼이 있으면 달라지므로 이름으로 비교한다
+                "select c.relname, a.attname, d.description from pg_description d"
+                        + " join pg_class c on c.oid = d.objoid and d.classoid = 'pg_class'::regclass"
+                        + " join pg_namespace n on n.oid = c.relnamespace"
+                        + " left join pg_attribute a on a.attrelid = c.oid and a.attnum = d.objsubid"
+                        + " where n.nspname = 'public' and " + NOT_OWN_RELATION + " order by 1, 2",
+                // 도메인 · 복합 · 범위 타입 (테이블의 행 타입은 뺀다)
+                "select t.typtype, t.typname, format_type(t.typbasetype, t.typtypmod), t.typnotnull, t.typdefault"
+                        + " from pg_type t join pg_namespace n on n.oid = t.typnamespace"
+                        + " left join pg_class c on c.oid = t.typrelid"
+                        + " where n.nspname = 'public' and t.typtype in ('d', 'c', 'r', 'm')"
+                        + " and (c.oid is null or c.relkind <> 'r') order by 1, 2",
+                // 테이블 · 인덱스의 저장 설정 (UNLOGGED · fillfactor 등)
+                "select c.relname, c.relpersistence, c.reloptions from pg_class c"
+                        + " join pg_namespace n on n.oid = c.relnamespace"
+                        + " where n.nspname = 'public' and c.relkind in ('r', 'i') and " + NOT_OWN_RELATION
+                        + " order by 1");
     }
 
     @ParameterizedTest
