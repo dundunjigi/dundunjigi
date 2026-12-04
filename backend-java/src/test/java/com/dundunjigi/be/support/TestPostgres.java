@@ -21,9 +21,14 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  */
 public final class TestPostgres {
 
+    /**
+     * {@link #createAlembicHeadDatabase} 가 적는 Alembic 버전. 실제 Alembic head 와 같은지는 {@link SchemaParityTest} 가,
+     * {@code FlywayConfig} 의 것과 같은지는 {@code FlywayConfigTest} 가 본다.
+     */
+    public static final String ALEMBIC_HEAD = "3a9c7e5b2d41";
+
     /** {@link #runAlembic} 의 컨테이너가 DB 에 붙는 네트워크. 그 안에서 DB 는 {@code db:5432} 다. */
     private static final Network NETWORK = Network.newNetwork();
-    private static final String ALEMBIC_HEAD = "3a9c7e5b2d41";
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine")
             .withNetwork(NETWORK)
             .withNetworkAliases("db");

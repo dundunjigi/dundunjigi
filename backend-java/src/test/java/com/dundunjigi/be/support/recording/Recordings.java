@@ -23,7 +23,7 @@ import tools.jackson.databind.json.JsonMapper;
  * 녹화한 Python 의 답을 재생하는 입구. 세션은 {@link RecordingExtension} 이 연다.
  *
  * <p>녹화 파일은 {@code src/test/resources/recordings/} 에 커밋한다. Python BE 를 돌려 한 번 만들었고 다시 만들 수 없다.
- * 모드는 {@code -Precordings=replay|update} (기본 replay).
+ * 모드는 {@code -Precordings=replay|update} (기본 replay). CI(환경변수 {@code CI=true})에서는 update 를 거부한다.
  */
 public final class Recordings {
 
@@ -48,7 +48,16 @@ public final class Recordings {
     private Recordings() {}
 
     public static Mode mode() {
-        return Mode.valueOf(System.getProperty("recordings", "replay").toUpperCase(Locale.ROOT));
+        return mode(System.getProperty("recordings", "replay"), System.getenv("CI"));
+    }
+
+    static Mode mode(String property, String ci) {
+        Mode mode = Mode.valueOf(property.toUpperCase(Locale.ROOT));
+        if (mode == Mode.UPDATE && "true".equals(ci)) {
+            // CI 의 갱신은 아무것도 비교하지 않고 통과한다
+            throw new IllegalStateException("CI 에서는 녹화를 갱신하지 않는다 (-Precordings=update)");
+        }
+        return mode;
     }
 
     /** REPLAY 는 녹화한 답. UPDATE 는 {@code java} 의 답이고 그것을 녹화에 적는다. */

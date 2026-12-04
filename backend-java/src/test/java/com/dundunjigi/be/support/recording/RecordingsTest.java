@@ -44,6 +44,15 @@ class RecordingsTest {
     }
 
     @Test
+    void updatingIsRefusedOnCi() {
+        assertThatThrownBy(() -> Recordings.mode("update", "true"))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("CI");
+        assertThat(Recordings.mode("update", null)).isEqualTo(Mode.UPDATE);
+        assertThat(Recordings.mode("update", "false")).isEqualTo(Mode.UPDATE);
+        assertThat(Recordings.mode("replay", "true")).isEqualTo(Mode.REPLAY);
+    }
+
+    @Test
     void replaysWhatWasRecorded() {
         record(Map.of("n", 1), "recorded");
 

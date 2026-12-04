@@ -62,6 +62,11 @@ class FlywayConfigTest {
     }
 
     @Test
+    void theTestDatabaseUsesTheSameAlembicHead() {
+        assertThat(TestPostgres.ALEMBIC_HEAD).isEqualTo(FlywayConfig.ALEMBIC_HEAD);
+    }
+
+    @Test
     void anOlderAlembicDatabaseIsRefused() throws SQLException {
         refused("fw_old", "create table alembic_version (version_num varchar(32))",
                 "insert into alembic_version values ('9f2d6b4e1a7c')");

@@ -99,6 +99,12 @@ class SchemaParityTest {
         assertThat(rows(FLYWAY, catalogQueries().get(0))).hasSize(22);
     }
 
+    @Test
+    void theAlembicHeadIsTheOneTheTestsAssume() throws SQLException {
+        assertThat(rows(ALEMBIC, "select version_num from alembic_version"))
+                .containsExactly(TestPostgres.ALEMBIC_HEAD);
+    }
+
     private static List<String> rows(String database, String query) throws SQLException {
         try (Connection c = DriverManager.getConnection(
                         TestPostgres.jdbcUrl(database), TestPostgres.username(), TestPostgres.password());
