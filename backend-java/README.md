@@ -77,7 +77,7 @@ SPRING_PROFILES_ACTIVE=worker JAVA_TASK_TYPES=meal.analyze ./gradlew bootRun
 [backend/README.md](../backend/README.md) 「이 파트가 지켜야 하는 절대 규칙」이 정본이다. 그대로 지킨다. Java 에서 더하는 것:
 
 1. **동작을 바꾸지 않는다.** 응답 JSON · 에러 코드 · status · 메시지 문구가 Python 과 같아야 한다.
-2. **스키마는 Flyway(`src/main/resources/db/migration/`) 소유.** Java 는 `ddl-auto=validate` 로 검사만 하고 Hibernate 로 DDL 을 만들지 않는다. 적용된 파일은 고치지 않고 `V<번호>__<설명>.sql` 을 새로 더한 뒤 같은 PR 에서 엔티티를 맞춘다. **`backend/` 를 지우기 전(M6b-3)까지는 스키마를 바꾸지 않는다** — 꼭 바꿔야 하면 Alembic revision 과 Flyway 파일을 함께 넣고 `SchemaParityTest` 를 통과시킨다.
+2. **스키마는 Flyway(`src/main/resources/db/migration/`) 소유.** Java 는 `ddl-auto=validate` 로 검사만 하고 Hibernate 로 DDL 을 만들지 않는다. 적용된 파일은 고치지 않고 `V<번호>__<설명>.sql` 을 새로 더한 뒤 같은 PR 에서 엔티티를 맞춘다. **`backend/` 를 지우기 전(M6b-3)까지는 스키마를 바꾸지 않는다** — 꼭 바꿔야 하면 Alembic revision 과 Flyway 파일을 함께 넣고 `SchemaParityTest` 를 통과시킨다. 이때 `FlywayConfig` 의 `ALEMBIC_HEAD` · `BASELINE_VERSION`(V1 넘겨받기 규칙)도 함께 검토한다. `ALEMBIC_HEAD` 는 넘겨받기가 받아들이는 Alembic 버전과 같아야 한다.
 3. **레이어 규칙은 테스트가 강제한다** (`arch/LayerRulesTest`): `service.*` 끼리 참조 금지, `repository` 는 `service` 에서만, `@Transactional` 은 `service` 에만. 규칙이 패키지 기반이라 배치도 지켜야 한다.
    - Spring Data 리포지터리는 `com.dundunjigi.be.repository` 패키지 **아래에만** 둔다.
    - `com.dundunjigi.be.service` 바로 아래에는 아무것도 두지 않는다. 서비스는 모두 `service.<모듈>` 하위 패키지에 둔다. `service` 에 직접 놓인 클래스는 slice 규칙을 빠져나간다.
