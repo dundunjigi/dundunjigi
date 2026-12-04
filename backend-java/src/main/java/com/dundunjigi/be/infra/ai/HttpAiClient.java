@@ -53,6 +53,11 @@ public class HttpAiClient implements AiClient {
         return post("/long-feedback", request);
     }
 
+    @Override
+    public Map<String, Object> chat(Map<String, Object> request) {
+        return post("/chat", request);
+    }
+
     private Map<String, Object> post(String path, Map<String, Object> payload) {
         HttpRequest.Builder req = HttpRequest.newBuilder(URI.create(baseUrl + path)).timeout(timeout)
                 .header("Content-Type", "application/json")
