@@ -9,6 +9,7 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import org.apache.catalina.connector.ClientAbortException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -110,6 +111,15 @@ public class GlobalExceptionHandler {
         }
         // python-multipart 는 값이 빈 boundary 도 지정된 매개변수로 읽는다.
         return java.util.regex.Pattern.compile("(?i);\\s*boundary\\s*=\\s*(?:;|$)").matcher(contentType).find();
+    }
+
+    /**
+     * 받는 쪽이 전송 도중에 끊었다(화면 이탈 · 새로고침 · 시간 초과). 서버 오류가 아니고 응답을 쓸 곳도 없다 — Python 처럼
+     * 조용히 넘긴다.
+     */
+    @ExceptionHandler(ClientAbortException.class)
+    void handleClientAbort(HttpServletRequest request) {
+        log.debug("클라이언트가 전송 중에 끊었다: path={}", loggablePath(request));
     }
 
     @ExceptionHandler(Exception.class)
