@@ -156,7 +156,7 @@ class AnalyzeMealParityTest extends IntegrationTest {
         soft.assertAll();
     }
 
-    /** Python 이 {@link #runPython} 에서 넣은 food_refs 는 비교가 돌지 않았어도(필터 · 실패) 지운다 — DB 는 클래스끼리 같이 쓴다. */
+    /** {@link #seed} 가 넣은 food_refs 는 비교가 돌지 않았어도(필터 · 실패) 지운다 — DB 는 클래스끼리 같이 쓴다. */
     @AfterAll
     static void cleanUp(@Autowired JdbcTemplate jdbc) {
         jdbc.update("DELETE FROM task_queue");
@@ -194,7 +194,8 @@ class AnalyzeMealParityTest extends IntegrationTest {
         javaSide.put("items", items(mealB));
         javaSide.put("request", withoutOwnIds(ai.call));
         JsonNode recorded = Recordings.answer(label, c, () -> pythonSide(c), () -> javaSide);
-        if (recorded.isNull()) { // 빠진 사례는 pythonAnsweredEveryCase 가 잡는다
+        if (recorded.isNull()) {
+            soft.fail("%s 녹화한 답이 비어 있다", label);
             return;
         }
         Map<String, Object> py = (Map<String, Object>) plain(recorded);
@@ -216,6 +217,8 @@ class AnalyzeMealParityTest extends IntegrationTest {
         List<Map<String, Object>> b = items(mealB);
         soft.assertThat(b.size()).as("%s item count", label).isEqualTo(a.size());
         for (int n = 0; n < Math.min(a.size(), b.size()); n++) {
+            soft.assertThat(b.get(n).keySet()).as("%s item %d columns", label, n)
+                    .containsExactlyInAnyOrderElementsOf(a.get(n).keySet());
             for (Map.Entry<String, Object> e : a.get(n).entrySet()) {
                 Object pyValue = e.getValue();
                 Object javaValue = b.get(n).get(e.getKey());

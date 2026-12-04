@@ -223,6 +223,7 @@ public abstract class ContractTest {
     }
 
     /** 녹화 이름. 경로 안의 UUID(실행마다 다른 파일 이름 등)는 입력처럼 지운다. */
+    // UUID 를 지우므로 이름 · 입력에 직접 쓴 서로 다른 UUID 끼리도 같아 보인다 — 어느 것인지는 호출 순서가 고정한다
     private static String label(String method, String path) {
         return method + " " + JsonShape.withoutUuids(path);
     }
