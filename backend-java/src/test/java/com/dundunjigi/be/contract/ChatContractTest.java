@@ -275,10 +275,12 @@ class ChatContractTest extends MealContractBase {
                 foodRefId);
     }
 
+    /** 녹화와 같은 글자여야 한다 — {@code timestamptz::text} 는 실행하는 PC 의 시간대를 따르므로 KST 로 고정한다. */
     private List<String> chatRows(String user) {
         List<String> out = new ArrayList<>();
         out.addAll(jdbc.queryForList("""
-                select concat_ws('|', 'conversation', (c.meal_id is null), m.eaten_at::text, (c.closed_at is null))
+                select concat_ws('|', 'conversation', (c.meal_id is null),
+                       (m.eaten_at at time zone 'Asia/Seoul')::text || '+09', (c.closed_at is null))
                 from chat_conversations c left join meals m on m.id = c.meal_id
                 where c.user_id = ?::uuid order by c.created_at""", String.class, user));
         out.addAll(jdbc.queryForList("""
