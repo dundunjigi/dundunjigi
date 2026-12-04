@@ -91,9 +91,15 @@ SPRING_PROFILES_ACTIVE=worker JAVA_TASK_TYPES=meal.analyze ./gradlew bootRun
 cd infra && docker compose up -d && cd ../backend && alembic upgrade head && cd ../backend-java
 
 cp .env.example .env
-./gradlew bootRun          # http://127.0.0.1:8010/health  (Windows: .\gradlew.bat bootRun)
+SPRING_FLYWAY_ENABLED=false ./gradlew bootRun    # http://127.0.0.1:8010/health
+# Windows PowerShell: $env:SPRING_FLYWAY_ENABLED = "false"; .\gradlew.bat bootRun
+#   이 창에서 테스트를 돌리기 전에는 지운다: Remove-Item Env:SPRING_FLYWAY_ENABLED
 ./gradlew test             # Docker 필요
 ```
+
+공유 DB 에서는 Flyway 를 끈다 — 켠 채 띄우면 Alembic DB 를 넘겨받아 `flyway_schema_history` 테이블을 만들고, Python 쪽 `alembic check` 와 어긋난다. 셸 환경변수로 준다(`.env` 에 대문자 이름으로 적어도 적용되지 않는다).
+이미 켠 채 띄웠다면 그 테이블만 지운다: `docker exec glp1-db psql -U glp1 -d glp1_dev -c "DROP TABLE public.flyway_schema_history;"` (`alembic_version` 이 있는 DB 에서만. Java 가 빈 DB 에 스키마를 만든 경우는 DB 를 비우고 다시 시작한다).
+Flyway 를 켜 두는 것은 Java 혼자 쓰는 DB 다([Java 단독 확인](../infra/README.md#java-단독-확인)).
 
 컨테이너로: `cd infra && docker compose -f docker-compose.yml -f docker-compose.be-java.yml up -d --build` (이 구성은 Flyway 를 끄므로 스키마가 먼저 있어야 한다)
 
@@ -104,7 +110,7 @@ Windows 에서 Testcontainers 가 포트 매핑 오류로 죽으면 `$env:TESTCO
 
 api 가 기동할 때 적용한다(worker 는 하지 않는다). `SPRING_FLYWAY_ENABLED=false` 로 끈다.
 
-| 기동할 때의 DB | 동작 |
+| 기동할 때의 DB (`public` 스키마) | 동작 |
 |---|---|
 | 비어 있다 | V1 부터 적용 |
 | Flyway 기록이 있다 | 새 파일만 적용 |
