@@ -6,7 +6,10 @@ import com.dundunjigi.be.domain.MedicationStage;
 import com.dundunjigi.be.domain.NutrientState;
 import com.dundunjigi.be.domain.ScoreAxis;
 import com.dundunjigi.be.support.PythonBackendImage;
+import com.dundunjigi.be.support.recording.RecordingExtension;
+import com.dundunjigi.be.support.recording.Recordings;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,23 +21,26 @@ import java.util.Random;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.output.OutputFrame;
 import org.testcontainers.containers.startupcheck.OneShotStartupCheckStrategy;
 import org.testcontainers.images.builder.Transferable;
 import org.testcontainers.utility.MountableFile;
+import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Java 채점기가 Python 정본({@code backend/app/services/evaluation/})과 <b>같은 입력에 같은 값</b>을 내는지 본다.
  *
- * <p>Python 코드를 복사하지 않고 테스트 이미지({@link PythonBackendImage})에서 실제 모듈을 import 해 돌린다
- * ({@code src/test/resources/scoring/python_scores.py}). Python 규칙이 바뀌면 이 테스트가 바로 깨진다 —
- * 공존 기간에 규칙을 바꾸면 Java 도 같은 PR 에서 바꾼다.
+ * <p>Python 의 출력은 녹화한 것을 읽는다 ({@link Recordings#pythonOnly}). 녹화는 Python 코드를 복사하지 않고 테스트
+ * 이미지({@link PythonBackendImage})에서 실제 모듈을 import 해 돌려 만든다
+ * ({@code src/test/resources/scoring/python_scores.py}).
  *
  * <p>점수 · 상태 · 강조축은 그대로, 비율 · 목표치는 값(compareTo)으로 비교한다. 비율 · 목표치는 반올림 전
  * 28자리 값까지 같아야 한다 — 그래야 점수의 반올림 경계에서도 같다.
  */
+@ExtendWith(RecordingExtension.class)
 class PythonParityTest {
 
     private static final long SEED = 20261130L;
@@ -48,6 +54,19 @@ class PythonParityTest {
     static void runPython() {
         buildCases();
         String payload = JSON.writeValueAsString(CASES);
+        JsonNode rows = Recordings.pythonOnly("python", Map.of("sha256",
+                        Recordings.sha256(payload.getBytes(StandardCharsets.UTF_8))),
+                () -> scoreWithPython(payload));
+        for (JsonNode node : rows) {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> row = JSON.treeToValue(node, Map.class);
+            PYTHON.put(((Number) row.get("id")).intValue(), row);
+        }
+    }
+
+    /** 컨테이너에서 {@code python_scores.py} 를 돌려 {@code PARITY} 줄들을 받는다. */
+    private static List<Map<?, ?>> scoreWithPython(String payload) {
+        List<Map<?, ?>> rows = new ArrayList<>();
         try (GenericContainer<?> python = new GenericContainer<>(PythonBackendImage.get())
                 .withCopyToContainer(Transferable.of(payload), "/work/cases.json")
                 .withCopyToContainer(MountableFile.forClasspathResource("scoring/python_scores.py"), "/work/python_scores.py")
@@ -61,12 +80,11 @@ class PythonParityTest {
             python.start(); // 0 이 아닌 코드로 끝나면 여기서 예외
             for (String line : python.getLogs(OutputFrame.OutputType.STDOUT).split("\n")) {
                 if (line.startsWith("PARITY ")) {
-                    @SuppressWarnings("unchecked")
-                    Map<String, Object> row = JSON.readValue(line.substring("PARITY ".length()).strip(), Map.class);
-                    PYTHON.put(((Number) row.get("id")).intValue(), row);
+                    rows.add(JSON.readValue(line.substring("PARITY ".length()).strip(), Map.class));
                 }
             }
         }
+        return rows;
     }
 
     @Test

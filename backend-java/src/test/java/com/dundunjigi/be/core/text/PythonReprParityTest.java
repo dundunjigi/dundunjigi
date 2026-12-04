@@ -3,12 +3,17 @@ package com.dundunjigi.be.core.text;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.dundunjigi.be.support.PythonScript;
+import com.dundunjigi.be.support.recording.RecordingExtension;
+import com.dundunjigi.be.support.recording.Recordings;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import tools.jackson.core.json.JsonReadFeature;
 import tools.jackson.core.json.JsonWriteFeature;
 import tools.jackson.databind.JsonNode;
@@ -17,7 +22,9 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * {@link PythonRepr} 가 테스트 이미지 Python 3.12 의 {@code repr(json.loads(text))} · {@code str(...)} 과 같은지 본다
  * ({@code src/test/resources/python/repr_cases.py}). 사례는 JSON 텍스트다 — Java 는 Jackson, Python 은 json.loads 로 읽는다.
+ * Python 의 출력은 녹화한 것을 읽는다 ({@link Recordings#pythonOnly}).
  */
+@ExtendWith(RecordingExtension.class)
 class PythonReprParityTest {
 
     /** 사례 · 결과를 주고받는 바깥 JSON. 비 ASCII 는 \\uXXXX 로 내보내 고아 서로게이트도 그대로 건넨다. */
@@ -64,9 +71,12 @@ class PythonReprParityTest {
                 CASES.add(Double.toString(d));
             }
         }
-        String out = PythonScript.run("python/repr_cases.py", WIRE.writeValueAsString(CASES));
+        String payload = WIRE.writeValueAsString(CASES);
+        JsonNode out = Recordings.pythonOnly("python", Map.of("sha256",
+                        Recordings.sha256(payload.getBytes(StandardCharsets.UTF_8))),
+                () -> WIRE.readTree(PythonScript.run("python/repr_cases.py", payload)));
         python = new ArrayList<>();
-        WIRE.readTree(out).forEach(python::add);
+        out.forEach(python::add);
     }
 
     @Test
