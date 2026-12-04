@@ -3,7 +3,7 @@
 정본 코드를 그대로 import 한다(복사하지 않는다). 그래서 Python 규칙이 바뀌면 Java 테스트가 바로 깨진다.
 입력: 사례 JSON 배열 파일 경로. 출력: 사례마다 한 줄씩 `PARITY ` + JSON.
 
-사례마다 같은 값의 식사 A · B 를 만들고 A 만 여기서 돌린다. B 는 Java 가 돌린다.
+사례마다 식사 A 를 만들어 여기서 돌린다. 같은 값의 식사 B 와 food_refs 는 Java 가 넣는다.
 AI 응답은 JSON 문자열로 받아 `json.loads` 한다 — 실제 클라이언트(`response.json()`)처럼 실수는 float 다.
 """
 
@@ -19,8 +19,8 @@ from typing import Any
 from app.db.session import SessionLocal
 from app.infra.ai import AiRequestRejected
 from app.infra.queue import ClaimedTask
-from app.models.enums import FoodCategory, MealItemSource, MealStatus
-from app.tests.factories import make_food_ref, make_meal, make_meal_item, make_user
+from app.models.enums import MealItemSource, MealStatus
+from app.tests.factories import make_meal, make_meal_item, make_user
 from app.worker.jobs import analyze_meal
 
 
@@ -37,23 +37,6 @@ class FakeAi:
         if error == "rejected":
             raise AiRequestRejected(400, "/analyze-meal")
         return json.loads(self.ai["response"])
-
-
-def _insert_food_refs(cases: list[dict[str, Any]]) -> None:
-    db = SessionLocal()
-    try:
-        for c in cases:
-            for ref in c["foodRefs"]:
-                category = ref.get("category")
-                make_food_ref(
-                    db,
-                    food_ref_id=ref["id"],
-                    name=ref["name"],
-                    category=None if category is None else FoodCategory(category),
-                )
-        db.commit()
-    finally:
-        db.close()
 
 
 def _make_meal(db, user_id: uuid.UUID, c: dict[str, Any]):
@@ -113,9 +96,8 @@ def run(c: dict[str, Any]) -> dict[str, Any]:
     try:
         user = make_user(db)
         meal_a = _make_meal(db, user.id, c)
-        meal_b = _make_meal(db, user.id, c)
         task = _task(meal_a, c["attempts"])
-        meal_a_id, meal_b_id = str(meal_a.id), str(meal_b.id)
+        meal_a_id = str(meal_a.id)
         db.commit()
     finally:
         db.close()
@@ -135,7 +117,6 @@ def run(c: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": c["id"],
         "mealA": meal_a_id,
-        "mealB": meal_b_id,
         "outcome": outcome,
         "request": ai.calls[0] if ai.calls else None,
     }
@@ -144,8 +125,7 @@ def run(c: dict[str, Any]) -> dict[str, Any]:
 def main(path: str) -> None:
     with open(path, encoding="utf-8") as f:
         cases = json.load(f)
-    # Java 가 나중에 돌 때와 같은 food_refs 상태에서 이름 매칭하도록 먼저 전부 넣는다
-    _insert_food_refs(cases)
+    # food_refs 는 Java 가 사례 전부를 먼저 넣었다 — 이름 매칭이 양쪽에서 같은 테이블을 본다
     for c in cases:
         print("PARITY " + json.dumps(run(c)), flush=True)
 

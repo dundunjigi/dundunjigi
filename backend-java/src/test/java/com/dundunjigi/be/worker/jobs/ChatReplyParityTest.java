@@ -12,6 +12,9 @@ import com.dundunjigi.be.service.chat.ChatReplyWorkerService;
 import com.dundunjigi.be.support.AlembicPostgres;
 import com.dundunjigi.be.support.IntegrationTest;
 import com.dundunjigi.be.support.PythonBackendImage;
+import com.dundunjigi.be.support.recording.RecordingExtension;
+import com.dundunjigi.be.support.recording.Recordings;
+import com.dundunjigi.be.support.recording.ReplayClockConfig;
 import com.dundunjigi.be.worker.Heartbeat;
 import com.dundunjigi.be.worker.JobRegistry;
 import com.dundunjigi.be.worker.WorkerLoop;
@@ -30,8 +33,10 @@ import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.output.OutputFrame;
@@ -44,8 +49,15 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Java {@code chat.reply} 가 Python 정본({@code backend/app/worker/jobs/chat_reply.py})과 같은 입력에 같은 AI 요청 · 결과 ·
- * 행을 내는지 본다. 사례마다 같은 데이터의 사용자 A · B 를 넣고 Python 은 A 를 {@code run_inline} 으로, Java 는 B 를 큐로 돌린다.
+ * 행을 내는지 본다. Java 는 사례마다 사용자 B 를 넣어 큐로 돌린다. Python 의 답은 녹화한 것을 읽는다
+ * ({@link Recordings#answer}). 녹화할 때({@code -Precordings=python})는 같은 데이터의 사용자 A 를 넣어 Python 이
+ * {@code run_inline} 으로 돌린다.
+ *
+ * <p>오늘 끼니는 앱의 시계(재생이면 녹화한 시각)로 고르므로 끼니 시각은 {@link Recordings#sqlNow()} 에서 잰다.
+ * 대화 메시지의 시각 · 만료는 DB 시각끼리만 비교되므로 DB 의 {@code now()} · {@code clock_timestamp()} 로 둔다.
  */
+@ExtendWith(RecordingExtension.class)
+@Import(ReplayClockConfig.class)
 class ChatReplyParityTest extends IntegrationTest {
 
     private static final String NICKNAME = "crp-parity";
@@ -55,6 +67,7 @@ class ChatReplyParityTest extends IntegrationTest {
             .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build();
 
     private static final List<Case> CASES = new ArrayList<>();
+    /** {@code -Precordings=python} 일 때만 채운다. */
     private static final Map<Integer, Map<String, Object>> PYTHON = new HashMap<>();
 
     @Autowired TaskQueue queue;
@@ -64,7 +77,7 @@ class ChatReplyParityTest extends IntegrationTest {
     private final QueueProperties props = new QueueProperties(0.05, 3, 30, 120, 1, "");
 
     @BeforeAll
-    static void runPython(@Autowired JdbcTemplate jdbc) {
+    static void seed(@Autowired JdbcTemplate jdbc) {
         AlembicPostgres.ensureStarted();
         CASES.clear();
         PYTHON.clear();
@@ -72,10 +85,21 @@ class ChatReplyParityTest extends IntegrationTest {
                 + " carbohydrate_g, fiber_g, sodium_mg, dataset_version)"
                 + " values (?, '비교두부', 'GENERAL'::food_category, 100, 50, 3, 1.5, 4, 0.5, 600, 'test')", FOOD);
         buildCases();
+        boolean python = Recordings.mode() == Recordings.Mode.PYTHON;
+        for (Case c : CASES) {
+            if (python) {
+                c.a = c.seed(jdbc);
+            }
+            c.b = c.seed(jdbc);
+        }
+        if (python) {
+            runPython();
+        }
+    }
+
+    private static void runPython() {
         List<Map<String, Object>> input = new ArrayList<>();
         for (Case c : CASES) {
-            c.a = c.seed(jdbc);
-            c.b = c.seed(jdbc);
             input.add(Map.of("id", c.id, "payload", Map.of("messageId", c.a.reply.toString()),
                     "attempts", c.attempts, "ai", c.ai, "expired", c.expired));
         }
@@ -114,7 +138,9 @@ class ChatReplyParityTest extends IntegrationTest {
     @Test
     void javaMatchesPythonOnEveryCase(@TempDir Path tmp) {
         assertThat(CASES).isNotEmpty();
-        assertThat(PYTHON).hasSize(CASES.size());
+        JsonNode answered = Recordings.answer("python answered", Map.of("cases", CASES.size()), PYTHON::size,
+                CASES::size);
+        assertThat(answered.asInt()).isEqualTo(CASES.size());
         Heartbeat heartbeat = new Heartbeat(tmp.resolve("worker-heartbeat"));
         SoftAssertions soft = new SoftAssertions();
         for (Case c : CASES) {
@@ -124,13 +150,13 @@ class ChatReplyParityTest extends IntegrationTest {
                         + " select created_at from chat_messages where id = ?)) where conversation_id = ?",
                         c.b.reply, c.b.conversation);
             }
-            compare(soft, c, PYTHON.get(c.id), heartbeat);
+            compare(soft, c, heartbeat);
         }
         soft.assertAll();
     }
 
     @SuppressWarnings("unchecked")
-    private void compare(SoftAssertions soft, Case c, Map<String, Object> py, Heartbeat heartbeat) {
+    private void compare(SoftAssertions soft, Case c, Heartbeat heartbeat) {
         String label = "case " + c.id + " " + c.name;
         FakeAi ai = new FakeAi(c.ai);
         jdbc.update("delete from task_queue");
@@ -148,6 +174,20 @@ class ChatReplyParityTest extends IntegrationTest {
             javaError = e;
         }
 
+        // Python 쪽(사용자 A)의 값 — 녹화에서 읽는다. 갱신(UPDATE)이면 같은 모양을 B 에서 만든다
+        Map<String, Object> javaSide = new LinkedHashMap<>();
+        javaSide.put("outcome", javaError != null ? Map.of("raised", javaError.getClass().getSimpleName())
+                : outcome(c.b, javaResult));
+        javaSide.put("request", c.b.mask(ai.call));
+        javaSide.put("rows", rows(c.b));
+        Map<String, Object> input = new LinkedHashMap<>();
+        input.put("name", c.name);
+        input.put("ai", c.ai);
+        input.put("attempts", c.attempts);
+        input.put("expired", c.expired);
+        Map<String, Object> py = (Map<String, Object>) JSON.readValue(
+                Recordings.answer(label, input, () -> pythonSide(c), () -> javaSide).toString(), Map.class);
+
         Map<String, Object> outcome = (Map<String, Object>) py.get("outcome");
         boolean pyRaised = outcome.containsKey("raised");
         soft.assertThat(pyRaised).as("%s python outcome %s", label, outcome).isEqualTo(c.raises);
@@ -155,16 +195,14 @@ class ChatReplyParityTest extends IntegrationTest {
                 javaError == null ? null : javaError.getClass().getSimpleName()).isEqualTo(pyRaised);
         if (!pyRaised && javaError == null) {
             JsonNode java = tree(c.b.mask(normalize(javaResult)));
-            soft.assertThat((Object) java).as("%s result", label)
-                    .isEqualTo(tree(c.a.mask(normalize(outcome.get("result")))));
+            soft.assertThat((Object) java).as("%s result", label).isEqualTo(tree(outcome.get("result")));
             if (c.expected != null) {
                 soft.assertThat(java.toString()).as("%s expected result", label).contains(c.expected);
             }
         }
         soft.assertThat(py.get("request") != null).as("%s python called AI", label).isEqualTo(c.callsAi);
-        soft.assertThat(tree(c.b.mask(ai.call))).as("%s request", label)
-                .isEqualTo(tree(c.a.mask(py.get("request"))));
-        soft.assertThat(rows(c.b)).as("%s rows", label).isEqualTo(rows(c.a));
+        soft.assertThat(tree(c.b.mask(ai.call))).as("%s request", label).isEqualTo(tree(py.get("request")));
+        soft.assertThat(rows(c.b)).as("%s rows", label).isEqualTo(py.get("rows"));
         if (c.check != null) {
             Map<String, Object> request = (Map<String, Object>) py.get("request");
             try {
@@ -173,6 +211,24 @@ class ChatReplyParityTest extends IntegrationTest {
                 soft.fail("%s", label + " request: " + e.getMessage());
             }
         }
+    }
+
+    /** 녹화할 때 Python 이 돌린 사용자 A 의 값. 사용자마다 다른 id 는 자리 이름으로 바꾼다. */
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> pythonSide(Case c) {
+        Map<String, Object> py = PYTHON.get(c.id);
+        Map<String, Object> outcome = (Map<String, Object>) py.get("outcome");
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("outcome", outcome.containsKey("raised") ? outcome : outcome(c.a, outcome.get("result")));
+        out.put("request", c.a.mask(py.get("request")));
+        out.put("rows", rows(c.a));
+        return out;
+    }
+
+    private static Map<String, Object> outcome(Side side, Object result) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("result", side.mask(normalize(result)));
+        return out;
     }
 
     /** 예외 클래스 이름은 두 언어가 다르다(의도된 차이) — 접두어만 남긴다. */
@@ -369,9 +425,11 @@ class ChatReplyParityTest extends IntegrationTest {
         UUID meal(int dayOffset, int hour, String type, String status, boolean skipped, boolean deleted,
                   String... foods) {
             UUID meal = UUID.randomUUID();
+            // 앱이 오늘 끼니를 고르는 시계와 같은 "지금". deleted_at 은 있는지만 본다
             jdbc.update("insert into meals (id, user_id, medication_snapshot_id, meal_type, eaten_at, status,"
                             + " raw_text, skipped, deleted_at) values (?, ?, ?, ?::meal_type,"
-                            + " (date_trunc('day', now() at time zone 'Asia/Seoul') - make_interval(days => ?)"
+                            + " (date_trunc('day', " + Recordings.sqlNow() + " at time zone 'Asia/Seoul')"
+                            + " - make_interval(days => ?)"
                             + " + make_interval(hours => ?)) at time zone 'Asia/Seoul', ?::meal_status,"
                             + " 'test meal', ?, case when ? then now() end)",
                     meal, side.user, snapshot, type, dayOffset, hour, status, skipped, deleted);
