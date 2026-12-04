@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
-/** 컨텍스트가 뜬다 = ddl-auto=validate 가 Alembic 스키마와 맞다는 뜻이다. 그 위에서 읽고 쓰기까지 본다. */
+/** 컨텍스트가 뜬다 = ddl-auto=validate 가 Flyway 스키마와 맞다는 뜻이다. 그 위에서 읽고 쓰기까지 본다. */
 @Transactional // 테스트마다 롤백한다
 class UserMappingTest extends IntegrationTest {
 

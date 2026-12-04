@@ -20,7 +20,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 새 엔티티가 Alembic 스키마와 맞는지(validate 로 컨텍스트가 뜨는지) · 왕복 저장되는지 본다.
+ * 새 엔티티가 Flyway 스키마와 맞는지(validate 로 컨텍스트가 뜨는지) · 왕복 저장되는지 본다.
  * 사용자 · 스냅샷은 SQL 로 깐다 (서비스는 Task 7).
  */
 class MealEntityMappingTest extends IntegrationTest {

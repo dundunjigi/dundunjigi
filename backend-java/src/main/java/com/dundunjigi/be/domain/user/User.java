@@ -15,7 +15,7 @@ import org.hibernate.annotations.SourceType;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
 
-/** {@code users}. 정본은 backend/app/models/user.py — 스키마를 바꾸면 Alembic 과 함께 여기도 맞춘다. */
+/** {@code users}. 스키마의 정본은 db/migration(Flyway) — 새 마이그레이션 파일을 더하면 여기도 맞춘다. */
 @Entity
 @Table(name = "users")
 public class User {

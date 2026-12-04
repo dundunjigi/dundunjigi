@@ -5,7 +5,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
-/** 실제 Alembic 스키마 위에서 앱 전체를 띄운다. 하위 클래스는 MockMvc 를 주입받아 쓴다. */
+/** 실제 Flyway 스키마 위에서 앱 전체를 띄운다. 하위 클래스는 MockMvc 를 주입받아 쓴다. */
 @SpringBootTest
 @AutoConfigureMockMvc
 public abstract class IntegrationTest {

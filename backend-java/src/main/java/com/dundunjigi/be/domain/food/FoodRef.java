@@ -12,7 +12,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 /**
- * {@code food_refs} — 공공 영양 DB 복제본. 정본 backend/app/models/food.py. 앱은 읽기만 한다(적재는 스크립트).
+ * {@code food_refs} — 공공 영양 DB 복제본. Python 대응 backend/app/models/food.py. 앱은 읽기만 한다(적재는 스크립트).
  *
  * <p>⚠️ NUMERIC 컬럼에 {@code NaN} 이 들어 있을 수 있다(Postgres NUMERIC 만 담는 값). 이 엔티티로 그런 행을 읽으면
  * 드라이버가 BigDecimal 변환에서 던진다. 후보 검색은 그래서 엔티티 대신 {@code FoodRefSearchRepository} 가

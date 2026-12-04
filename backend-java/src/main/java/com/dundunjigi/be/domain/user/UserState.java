@@ -16,7 +16,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.SourceType;
 import org.hibernate.type.SqlTypes;
 
-/** {@code user_states}. 체중의 유일한 출처. 정본 backend/app/models/user.py::UserState. */
+/** {@code user_states}. 체중의 유일한 출처. Python 대응 backend/app/models/user.py::UserState. */
 @Entity
 @Table(name = "user_states")
 public class UserState {
