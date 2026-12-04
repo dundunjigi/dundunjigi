@@ -3,6 +3,7 @@ package com.dundunjigi.be.repository;
 import com.dundunjigi.be.domain.chat.ChatMessageRole;
 import com.dundunjigi.be.domain.chat.ChatMessageStatus;
 import com.dundunjigi.be.domain.feedback.SafetyStatus;
+import com.dundunjigi.be.domain.meal.MealType;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
@@ -127,6 +128,52 @@ public class ChatRepository {
                 messageId);
     }
 
+    /** 워커 전용 — 소유자를 보지 않는다. 만료 판정은 DB 시계다. */
+    public Optional<WorkerReply> findReplyForWorker(UUID messageId) {
+        return jdbc.query("""
+                select conversation_id, status::text as status,
+                       created_at < clock_timestamp() - make_interval(secs => ?) as stale
+                from chat_messages where id = ?""",
+                (rs, n) -> new WorkerReply(rs.getObject("conversation_id", UUID.class),
+                        ChatMessageStatus.valueOf(rs.getString("status")), rs.getBoolean("stale")),
+                REPLY_STALE_SEC, messageId).stream().findFirst();
+    }
+
+    /** 워커 전용 — 답변을 잠그고 커밋된 상태를 읽는다. 카드 INSERT 의 FK 검사와 충돌하지 않는 잠금이다. */
+    public Optional<ChatMessageStatus> lockReplyForWorker(UUID messageId) {
+        return jdbc.queryForList("select status::text from chat_messages where id = ? for no key update",
+                String.class, messageId).stream().findFirst().map(ChatMessageStatus::valueOf);
+    }
+
+    /** 워커 전용 — 소유자도 닫힘 여부도 보지 않는다. 닫힌 대화의 마지막 질문에도 답은 쓴다. */
+    public Optional<Conversation> findForWorker(UUID conversationId) {
+        return jdbc.query("select id, user_id, meal_id from chat_conversations where id = ?",
+                ChatRepository::conversation, conversationId).stream().findFirst();
+    }
+
+    /** 답변의 {@code SAFE} · {@code BLOCKED} 완료. 실패는 {@link #failMessage}. */
+    public void completeMessage(UUID messageId, String text, SafetyStatus safety) {
+        jdbc.update("update chat_messages set status = 'READY', text = ?, safety_status = ?::safety_status"
+                + " where id = ?", text, safety.name(), messageId);
+    }
+
+    /** 그 구간의 확정된 살아있는 끼니, 먹은 순 ({@code list_evaluated_meals_on}). */
+    public List<EatenMeal> evaluatedMeals(UUID userId, OffsetDateTime from, OffsetDateTime to) {
+        return jdbc.query("""
+                select id, meal_type::text as meal_type, skipped from meals
+                where user_id = ? and deleted_at is null and status = 'EVALUATED' and eaten_at >= ? and eaten_at < ?
+                order by eaten_at, created_at""",
+                (rs, n) -> new EatenMeal(rs.getObject("id", UUID.class), MealType.valueOf(rs.getString("meal_type")),
+                        rs.getBoolean("skipped")),
+                userId, from, to);
+    }
+
+    /** Python 은 순서를 정하지 않는다 — Java 는 id 순으로 고정한다. */
+    public List<String> foodNames(UUID mealId) {
+        return jdbc.queryForList("select display_name from meal_items where meal_id = ? order by id",
+                String.class, mealId);
+    }
+
     private static Conversation conversation(ResultSet rs, int n) throws SQLException {
         return new Conversation(rs.getObject("id", UUID.class), rs.getObject("user_id", UUID.class),
                 rs.getObject("meal_id", UUID.class));
@@ -148,4 +195,8 @@ public class ChatRepository {
             SafetyStatus safetyStatus, OffsetDateTime createdAt) {}
 
     public record StoredCard(UUID id, UUID messageId, String foodName, String foodRefId) {}
+
+    public record WorkerReply(UUID conversationId, ChatMessageStatus status, boolean stale) {}
+
+    public record EatenMeal(UUID id, MealType type, boolean skipped) {}
 }
