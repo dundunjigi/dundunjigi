@@ -4,8 +4,8 @@ import java.nio.file.Path;
 import org.testcontainers.images.builder.ImageFromDockerfile;
 
 /**
- * Python backend 코드(app/ · alembic/)와 requirements 를 담은 테스트용 이미지. Alembic 스키마 생성
- * ({@link AlembicPostgres})과 Python 채점기 비교({@code PythonParityTest})가 같은 이미지를 쓴다.
+ * Python backend 코드(app/ · alembic/)와 requirements 를 담은 테스트용 이미지. {@link SchemaParityTest} 가 Alembic 스키마를
+ * 만들 때만 쓴다 ({@link TestPostgres#runAlembic}). {@code backend/} 를 지울 때(M6b-3) 함께 지운다.
  * JVM 안에서는 한 번만 빌드한다 (같은 인스턴스를 공유하면 Testcontainers 가 빌드 결과를 재사용한다).
  *
  * <p>{@code backend/Dockerfile} 의 {@code app} 단계와 같은 베이스 · requirements 로 인라인 빌드한다.

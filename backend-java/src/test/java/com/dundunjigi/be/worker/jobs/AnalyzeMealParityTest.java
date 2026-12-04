@@ -12,9 +12,7 @@ import com.dundunjigi.be.infra.storage.LocalDiskStorage;
 import com.dundunjigi.be.infra.storage.StorageTestProps;
 import com.dundunjigi.be.service.meal.MealAnalysisService;
 import com.dundunjigi.be.service.nutrition.NutritionSearchService;
-import com.dundunjigi.be.support.AlembicPostgres;
 import com.dundunjigi.be.support.IntegrationTest;
-import com.dundunjigi.be.support.PythonBackendImage;
 import com.dundunjigi.be.support.recording.RecordingExtension;
 import com.dundunjigi.be.support.recording.Recordings;
 import com.dundunjigi.be.support.recording.ReplayClockConfig;
@@ -22,11 +20,8 @@ import com.dundunjigi.be.worker.Heartbeat;
 import com.dundunjigi.be.worker.JobRegistry;
 import com.dundunjigi.be.worker.WorkerLoop;
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.time.Duration;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,25 +37,18 @@ import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.output.OutputFrame;
-import org.testcontainers.containers.startupcheck.OneShotStartupCheckStrategy;
-import org.testcontainers.images.builder.Transferable;
-import org.testcontainers.utility.MountableFile;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Java {@code meal.analyze} 가 Python 정본({@code backend/app/worker/jobs/analyze_meal.py})과 <b>같은 입력에 같은 결과</b>를
- * 내는지 본다 — 작업 결과(raise 여부 · task result) · 식사 상태 · {@code meal_items} 행 · AI 에 보낸 요청.
+ * Java {@code meal.analyze} 가 녹화한 Python 작업({@code backend/app/worker/jobs/analyze_meal.py})과 <b>같은 입력에 같은
+ * 결과</b>를 내는지 본다 — 작업 결과(raise 여부 · task result) · 식사 상태 · {@code meal_items} 행 · AI 에 보낸 요청.
  *
- * <p>Python 의 답은 녹화한 것을 읽는다 ({@link Recordings#answer}). 녹화할 때({@code -Precordings=python})는 Python 이
- * 사례마다 식사 A 를 만들어 {@code run_inline} 으로 돌린다 ({@code src/test/resources/worker/python_analyze.py}).
- * Java 는 같은 값의 식사 B 를 넣어 큐로 돌린다(claim → {@link WorkerLoop#processOne}).
- * AI 응답은 사례마다 JSON 문자열 하나로 정해 양쪽이 각자 실제 클라이언트처럼 읽는다 (Python float · Java BigDecimal).
+ * <p>Python 의 답은 녹화한 것을 읽는다 ({@link Recordings#answer}). Java 는 사례마다 식사를 넣어 큐로 돌린다
+ * (claim → {@link WorkerLoop#processOne}). AI 응답은 사례마다 JSON 문자열 하나로 정해 실제 클라이언트처럼 읽는다.
  *
- * <p>food_refs 는 Java 가 사례 전부를 먼저 넣고 커밋한다 — 이름 매칭이 양쪽에서 같은 테이블을 본다.
+ * <p>food_refs 는 사례 전부를 먼저 넣고 커밋한다 — 이름 매칭이 녹화할 때와 같은 테이블을 본다.
  * 사례의 food_ref id 는 {@value #REF_PREFIX} 로 시작해 끝나면 지운다.
  */
 @ExtendWith(RecordingExtension.class)
@@ -76,8 +64,6 @@ class AnalyzeMealParityTest extends IntegrationTest {
             .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build();
 
     private static final List<Map<String, Object>> CASES = new ArrayList<>();
-    /** {@code -Precordings=python} 일 때만 채운다. */
-    private static final Map<Integer, Map<String, Object>> PYTHON = new HashMap<>();
 
     @Autowired TaskQueue queue;
     @Autowired JdbcTemplate jdbc;
@@ -88,14 +74,9 @@ class AnalyzeMealParityTest extends IntegrationTest {
 
     @BeforeAll
     static void seed(@Autowired JdbcTemplate jdbc) {
-        AlembicPostgres.ensureStarted(); // 스키마가 생긴 뒤에 Python 이 붙는다
         CASES.clear();
-        PYTHON.clear();
         buildCases();
         insertFoodRefs(jdbc);
-        if (Recordings.mode() == Recordings.Mode.PYTHON) {
-            runPython();
-        }
     }
 
     /** {@code app.tests.factories.make_food_ref} 의 기본값 그대로. */
@@ -111,36 +92,9 @@ class AnalyzeMealParityTest extends IntegrationTest {
         }
     }
 
-    private static void runPython() {
-        byte[] payload = JSON.writeValueAsString(CASES).getBytes(StandardCharsets.UTF_8);
-        try (GenericContainer<?> python = new GenericContainer<>(PythonBackendImage.get())
-                .withNetwork(AlembicPostgres.network())
-                .withCopyToContainer(Transferable.of(payload), "/work/cases.json")
-                .withCopyToContainer(MountableFile.forClasspathResource("worker/python_analyze.py"),
-                        "/work/python_analyze.py")
-                .withEnv("DB_URL", "db:5432/" + AlembicPostgres.databaseName())
-                .withEnv("DB_USER", AlembicPostgres.username())
-                .withEnv("DB_PASSWORD", AlembicPostgres.password())
-                .withEnv("STORAGE_TYPE", "local")
-                .withEnv("LOCAL_STORAGE_BASE_URL", MEDIA_BASE)
-                .withEnv("PYTHONPATH", "/srv")
-                .withCommand("python", "/work/python_analyze.py", "/work/cases.json")
-                .withStartupCheckStrategy(new OneShotStartupCheckStrategy().withTimeout(Duration.ofMinutes(5)))) {
-            python.start(); // 0 이 아닌 코드로 끝나면 여기서 예외
-            for (String line : python.getLogs(OutputFrame.OutputType.STDOUT).split("\n")) {
-                if (line.startsWith("PARITY ")) {
-                    @SuppressWarnings("unchecked")
-                    Map<String, Object> row = JSON.readValue(line.substring("PARITY ".length()).strip(), Map.class);
-                    PYTHON.put(((Number) row.get("id")).intValue(), row);
-                }
-            }
-        }
-    }
-
     @Test
     void pythonAnsweredEveryCase() {
-        JsonNode answered = Recordings.answer("python answered", Map.of("cases", CASES.size()), PYTHON::size,
-                CASES::size);
+        JsonNode answered = Recordings.recorded("python answered", Map.of("cases", CASES.size()));
         assertThat(answered.asInt()).isEqualTo(CASES.size());
     }
 
@@ -169,31 +123,31 @@ class AnalyzeMealParityTest extends IntegrationTest {
     @SuppressWarnings("unchecked")
     private void compare(SoftAssertions soft, Map<String, Object> c, AnalyzeMealJob job, Heartbeat heartbeat) {
         String label = "case " + c.get("id") + " " + c.get("name");
-        UUID mealB = seedMeal(c);
+        UUID meal = seedMeal(c);
         FakeAi ai = new FakeAi((Map<String, Object>) c.get("ai"));
 
-        // Java: 식사 B 를 큐로 돌린다
+        // Java: 식사를 큐로 돌린다
         jdbc.update("DELETE FROM task_queue");
         jdbc.update("INSERT INTO task_queue (id, type, payload, attempts) VALUES (gen_random_uuid(), ?, ?::jsonb, ?)",
-                AnalyzeMealJob.TYPE, JSON.writeValueAsString(payload(mealB)), c.get("attempts"));
+                AnalyzeMealJob.TYPE, JSON.writeValueAsString(payload(meal)), c.get("attempts"));
         Lease lease = queue.claim(Set.of(AnalyzeMealJob.TYPE)).orElseThrow();
         Map<String, Object> javaOutcome = new LinkedHashMap<>();
         try {
             new WorkerLoop(queue, ai, new JobRegistry(List.of(job)), props, heartbeat).processOne(lease);
             String result = jdbc.queryForObject("SELECT result::text FROM task_queue WHERE id = ?", String.class,
                     lease.task().id());
-            javaOutcome.put("result", selfId(result == null ? null : JSON.readValue(result, Map.class), mealB));
+            javaOutcome.put("result", selfId(result == null ? null : JSON.readValue(result, Map.class), meal));
         } catch (RuntimeException e) {
             javaOutcome.put("raised", true);
         }
 
-        // Python 쪽(식사 A)의 값 — 녹화에서 읽는다. 갱신(UPDATE)이면 같은 모양을 B 에서 만든다
+        // Python 의 값 — 녹화에서 읽는다. 갱신(UPDATE)이면 같은 모양을 Java 의 식사에서 만들어 적는다
         Map<String, Object> javaSide = new LinkedHashMap<>();
         javaSide.put("outcome", javaOutcome);
-        javaSide.put("status", status(mealB));
-        javaSide.put("items", items(mealB));
+        javaSide.put("status", status(meal));
+        javaSide.put("items", items(meal));
         javaSide.put("request", withoutOwnIds(ai.call));
-        JsonNode recorded = Recordings.answer(label, c, () -> pythonSide(c), () -> javaSide);
+        JsonNode recorded = Recordings.answer(label, c, () -> javaSide);
         if (recorded.isNull()) {
             soft.fail("%s 녹화한 답이 비어 있다", label);
             return;
@@ -210,11 +164,11 @@ class AnalyzeMealParityTest extends IntegrationTest {
         }
 
         // meals.status
-        soft.assertThat(status(mealB)).as("%s status", label).isEqualTo(py.get("status"));
+        soft.assertThat(status(meal)).as("%s status", label).isEqualTo(py.get("status"));
 
         // meal_items
         List<Map<String, Object>> a = recordedItems(recorded.get("items"));
-        List<Map<String, Object>> b = items(mealB);
+        List<Map<String, Object>> b = items(meal);
         soft.assertThat(b.size()).as("%s item count", label).isEqualTo(a.size());
         for (int n = 0; n < Math.min(a.size(), b.size()); n++) {
             soft.assertThat(b.get(n).keySet()).as("%s item %d columns", label, n)
@@ -232,24 +186,6 @@ class AnalyzeMealParityTest extends IntegrationTest {
 
         // AI 요청 — mealId · eatenAt 은 각자 값이다
         soft.assertThat(withoutOwnIds(ai.call)).as("%s request", label).isEqualTo(py.get("request"));
-    }
-
-    /** 녹화할 때 Python 이 돌린 식사 A 의 값. 자기 식사 id 는 지운다. */
-    @SuppressWarnings("unchecked")
-    private Map<String, Object> pythonSide(Map<String, Object> c) {
-        Map<String, Object> py = PYTHON.get((Integer) c.get("id"));
-        if (py == null) {
-            return null;
-        }
-        UUID mealA = UUID.fromString((String) py.get("mealA"));
-        Map<String, Object> outcome = (Map<String, Object>) py.get("outcome");
-        Map<String, Object> out = new LinkedHashMap<>();
-        out.put("outcome", outcome.containsKey("raised") ? outcome
-                : Map.of("result", selfId((Map<String, Object>) outcome.get("result"), mealA)));
-        out.put("status", status(mealA));
-        out.put("items", items(mealA));
-        out.put("request", withoutOwnIds((Map<String, Object>) py.get("request")));
-        return out;
     }
 
     /** 녹화한 값을 Python 출력을 읽던 때와 같은 Java 값으로 — 실수는 Double. */
@@ -272,7 +208,7 @@ class AnalyzeMealParityTest extends IntegrationTest {
     }
 
     /**
-     * {@code python_analyze.py::_make_meal} 과 같은 값의 식사 B (factories 의 make_user · make_meal · make_meal_item).
+     * 녹화할 때 Python 이 돌린 식사와 같은 값의 식사 (factories 의 make_user · make_meal · make_meal_item).
      * factory 의 {@code raw_ai_result=None} 은 SQLAlchemy 가 SQL NULL 이 아니라 JSON {@code null} 로 넣는다.
      */
     @SuppressWarnings("unchecked")
@@ -306,7 +242,7 @@ class AnalyzeMealParityTest extends IntegrationTest {
         return meal;
     }
 
-    /** {@code services/meal.py::to_grams} 중 사례가 쓰는 단위(g · 개)만. 녹화할 때 A 의 행과 비교된다. */
+    /** {@code services/meal.py::to_grams} 중 사례가 쓰는 단위(g · 개)만. 녹화한 Python 의 행과 비교된다. */
     private static BigDecimal grams(BigDecimal amount, String unit) {
         return unit.equals("g") ? amount : null;
     }

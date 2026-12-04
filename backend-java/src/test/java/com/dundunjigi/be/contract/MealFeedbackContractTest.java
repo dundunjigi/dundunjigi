@@ -2,8 +2,6 @@ package com.dundunjigi.be.contract;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.dundunjigi.be.support.recording.Recordings;
-import com.dundunjigi.be.support.recording.Recordings.Mode;
 import java.nio.charset.StandardCharsets;
 import java.util.Set;
 import java.util.UUID;
@@ -48,8 +46,8 @@ class MealFeedbackContractTest extends MealContractBase {
         assertThat(initial.at("/data/suggestions/0/nutrients/0/amount").asDouble()).isEqualTo(75);
         assertThat(initial.at("/data/suggestions/1/nutrients").size()).isZero();
 
-        // Python 사용자의 행은 녹화할 때만 있다. 재생에서 Python 쪽 {card} 는 쓰이지 않는다
-        v.put("card", Recordings.mode() == Mode.PYTHON ? seedCard(v.python.get("meal")) : "", seedCard(v.java.get("meal")));
+        // 카드는 Java 끼니에만 심는다. Python 쪽 {card} 는 쓰이지 않는다
+        v.put("card", "", seedCard(v.java.get("meal")));
         var replaced = both("PUT", FEEDBACK + "/suggestions", json("user"), """
                 {"food_card_id":"{card}"}
                 """, v).java().body();

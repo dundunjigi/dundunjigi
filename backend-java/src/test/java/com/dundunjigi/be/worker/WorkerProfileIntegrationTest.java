@@ -2,7 +2,7 @@ package com.dundunjigi.be.worker;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.dundunjigi.be.support.AlembicPostgres;
+import com.dundunjigi.be.support.TestPostgres;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -27,7 +27,7 @@ class WorkerProfileIntegrationTest {
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
-        AlembicPostgres.register(registry);
+        TestPostgres.register(registry);
     }
 
     @Autowired

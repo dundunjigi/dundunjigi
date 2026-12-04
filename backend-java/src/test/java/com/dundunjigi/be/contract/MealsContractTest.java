@@ -14,11 +14,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * POST /meals · GET /meals — Python {@code test_meals_api.py} · {@code test_meals_create_from_foods_api.py} ·
- * {@code test_meals_create_parsing.py} · {@code test_meals_skipped_api.py} 사례와 경계값을 양쪽에 보내 비교한다.
+ * {@code test_meals_create_parsing.py} · {@code test_meals_skipped_api.py} 사례와 경계값의 응답을
+ * 녹화한 Python 의 답과 비교한다.
  *
- * <p>쓰기 뒤에는 응답만이 아니라 저장된 행도 비교한다 ({@link #sameRows}). 사진은 양쪽 다 로컬 디스크에 저장한다
- * (Java 는 임시 디렉터리 — {@link ContractTest}). 분석 작업(meal.analyze)은 양쪽 모두 큐에만 들어간다 — 이 테스트에는
- * 워커가 없다(Java 워커는 {@code worker} 프로파일에서만 뜨고, Python 컨테이너는 uvicorn 만 돈다).
+ * <p>쓰기 뒤에는 응답만이 아니라 저장된 행도 비교한다 ({@link #sameRows}). 사진은 로컬 디스크(임시 디렉터리 —
+ * {@link ContractTest})에 저장한다. 분석 작업(meal.analyze)은 큐에만 들어간다 — 이 테스트에는 워커가 없다(워커는
+ * {@code worker} 프로파일에서만 뜬다).
  */
 class MealsContractTest extends MealContractBase {
 
@@ -275,7 +276,7 @@ class MealsContractTest extends MealContractBase {
         Vars v = user();
         for (String pct : new String[] {"1e400", "-1e400", "Infinity", "-Infinity"}) {
             String body = foodsBody("[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":1,\"unit\":\"g\"}]", ",\"satietyBeforePct\":" + pct);
-            assertThat(python("POST", MEALS, json("user"), body, v).status()).as(pct).isEqualTo(500);
+            assertThat(python("POST", MEALS, json("user"), body).status()).as(pct).isEqualTo(500);
             Response jv = java("POST", MEALS, json("user"), body, v);
             assertThat(jv.status()).as(pct).isEqualTo(422);
             assertThat(jv.body().at("/error/message").asString()).isEqualTo("satietyBeforePct 는 정수여야 합니다.");
@@ -388,11 +389,11 @@ class MealsContractTest extends MealContractBase {
         both("GET", MEALS + "?limit=25", as("user"), null, v);
         get(v, MEALS + "?limit=24", "/data/nextCursor");
 
-        // 교차: Python 커서를 Java 에, Java 커서를 Python 에 — 형식이 서로 읽히는지만 본다.
+        // 교차: Python 커서를 Java 에, Java 커서를 Python 에(녹화한 답) — 형식이 서로 읽히는지만 본다.
         // 커서는 자리표시자로 넘긴다 (Java 커서에는 매번 다른 id 가 들어 있어 녹화 입력에 넣지 않는다)
         v.put("crossed", v.java.get("c1"), v.python.get("c1"));
         assertThat(java("GET", MEALS + "?cursor={crossed}", as("user"), null, v).status()).isEqualTo(200);
-        assertThat(python("GET", MEALS + "?cursor={crossed}", as("user"), null, v).status()).isEqualTo(200);
+        assertThat(python("GET", MEALS + "?cursor={crossed}", as("user"), null).status()).isEqualTo(200);
     }
 
     /** 커서를 풀면 {@code eatenAt.isoformat()|uuid} — uuid 만 다르다. */
@@ -474,7 +475,7 @@ class MealsContractTest extends MealContractBase {
     @Test
     void trailing_slash_is_a_known_difference() {
         Vars v = user();
-        assertThat(python("GET", MEALS + "/", as("user"), null, v).status()).isEqualTo(307);
+        assertThat(python("GET", MEALS + "/", as("user"), null).status()).isEqualTo(307);
         assertThat(java("GET", MEALS + "/", as("user"), null, v).status()).isEqualTo(404);
     }
 

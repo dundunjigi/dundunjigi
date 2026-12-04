@@ -9,7 +9,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Flutter web 빌드를 흉내 낸 파일. 계약 비교가 Python({@code /srv/web}) · Java 양쪽에 같은 것을 둔다. */
+/** Flutter web 빌드를 흉내 낸 파일. 녹화한 Python 의 {@code /web} 응답이 이 이름 · 내용이라 바꾸면 계약 비교가 어긋난다. */
 public final class WebBuildFixture {
 
     public static final Map<String, byte[]> FILES = files(

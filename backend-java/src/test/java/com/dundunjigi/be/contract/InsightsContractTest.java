@@ -15,8 +15,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * 장기 피드백 조회 · 새로고침 — 같은 데이터를 양쪽 사용자에게 만들고 응답을 비교한다. "오늘" 은 녹화 시계의 KST 날짜다 —
- * 녹화를 KST 자정을 걸쳐 하면 흔들릴 수 있다.
+ * 장기 피드백 조회 · 새로고침 — 데이터를 만들고 응답을 녹화한 Python 의 답과 비교한다. "오늘" 은 녹화 시계의 KST 날짜다 —
+ * 갱신을 KST 자정을 걸쳐 하면 흔들릴 수 있다.
  */
 class InsightsContractTest extends MealContractBase {
     private static final String LONG_TERM = "/api/v1/insights/long-term";
@@ -51,9 +51,7 @@ class InsightsContractTest extends MealContractBase {
     }
 
     private void userSql(Vars v, String sql) {
-        for (Map<String, String> side : sides(v)) {
-            jdbc.update(sql, UUID.fromString(side.get("user")));
-        }
+        jdbc.update(sql, UUID.fromString(v.java.get("user")));
     }
 
     private void row(Vars v, String type, String start, String end, String safety) {
@@ -285,7 +283,7 @@ class InsightsContractTest extends MealContractBase {
         Map<String, String> anonymous = Map.of("Content-Type", "application/json");
         assertThat(both("POST", REFRESH, anonymous, "{").java().status()).isEqualTo(422);
         assertThat(both("POST", REFRESH, anonymous, "{\"period\":\"bad\"}").java().status()).isEqualTo(401);
-        // 양쪽이 같은 큐를 본다 — 없는 사용자 id 를 쪽마다 다르게 준다
+        // 큐는 다른 테스트와 같이 쓴다 — 없는 사용자 id 를 새로 만든다
         Vars v = new Vars().put("user", UUID.randomUUID().toString(), UUID.randomUUID().toString());
         assertThat(refresh(v, "{\"period\":\"7d\"}").java().status()).isEqualTo(202);
         assertThat(tasks(v.java.get("user"))).hasSize(1);

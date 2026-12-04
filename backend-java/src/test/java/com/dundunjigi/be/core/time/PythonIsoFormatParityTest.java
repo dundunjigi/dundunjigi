@@ -2,7 +2,6 @@ package com.dundunjigi.be.core.time;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.dundunjigi.be.support.PythonScript;
 import com.dundunjigi.be.support.recording.RecordingExtension;
 import com.dundunjigi.be.support.recording.Recordings;
 import java.nio.charset.StandardCharsets;
@@ -22,9 +21,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * {@link PythonIsoFormat#parse} 가 테스트 이미지 Python 3.12 의 {@code datetime.fromisoformat}(C 구현)과 같은 입력을 받고
- * 같은 값을 내는지 본다 ({@code src/test/resources/python/isoformat_cases.py}). Python 의 출력은 녹화한 것을 읽는다
- * ({@link Recordings#pythonOnly}).
+ * {@link PythonIsoFormat#parse} 가 Python 3.12 의 {@code datetime.fromisoformat}(C 구현)과 같은 입력을 받고 같은 값을
+ * 내는지 녹화한 Python 의 출력과 비교한다 ({@link Recordings#recorded}).
  */
 @ExtendWith(RecordingExtension.class)
 class PythonIsoFormatParityTest {
@@ -60,15 +58,14 @@ class PythonIsoFormatParityTest {
     static List<JsonNode> python;
 
     @BeforeAll
-    static void runPython() {
+    static void readRecording() {
         Random r = new Random(7);
         for (int i = 0; i < 500; i++) {
             CASES.add(randomCase(r));
         }
         String payload = JSON.writeValueAsString(CASES);
-        JsonNode out = Recordings.pythonOnly("python", Map.of("sha256",
-                        Recordings.sha256(payload.getBytes(StandardCharsets.UTF_8))),
-                () -> JSON.readTree(PythonScript.run("python/isoformat_cases.py", payload)));
+        JsonNode out = Recordings.recorded("python", Map.of("sha256",
+                Recordings.sha256(payload.getBytes(StandardCharsets.UTF_8))));
         python = new ArrayList<>();
         out.forEach(python::add);
     }

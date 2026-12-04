@@ -46,18 +46,18 @@ final class Recording {
     private final Mode mode;
     private final Instant at;
     private final Duration offset;
-    /** 파일에 있던 호출. 녹화가 없으면 null. REPLAY 와 UPDATE 의 pythonOnly 가 읽는다. */
-    private final ArrayNode recorded;
+    /** 파일에 있던 호출. 녹화가 없으면 null. REPLAY 와 UPDATE 의 {@link #recorded} 가 읽는다. */
+    private final ArrayNode stored;
     /** 이 세션을 둘러싼 클래스 세션. 없으면 null. */
     private final Recording enclosing;
     /** 안쪽 세션이 적었다. 호출이 없어도 {@code at} 을 남긴다. */
     private boolean entryRequired;
-    /** PYTHON · UPDATE 에서 새로 적을 호출. */
+    /** UPDATE 에서 새로 적을 호출. */
     private final List<JsonNode> calls = new ArrayList<>();
     private int next;
     private boolean answered;
 
-    private Recording(Path path, String file, String key, Mode mode, Instant at, Duration offset, ArrayNode recorded,
+    private Recording(Path path, String file, String key, Mode mode, Instant at, Duration offset, ArrayNode stored,
             Recording enclosing) {
         this.path = path;
         this.file = file;
@@ -65,7 +65,7 @@ final class Recording {
         this.mode = mode;
         this.at = at;
         this.offset = offset;
-        this.recorded = recorded;
+        this.stored = stored;
         this.enclosing = enclosing;
     }
 
@@ -75,21 +75,21 @@ final class Recording {
 
     static Recording open(Path root, String file, String key, Mode mode, Recording enclosing) {
         Path resources = root.toAbsolutePath().getParent();
-        if (mode != Mode.REPLAY && !Files.isDirectory(resources)) {
+        if (mode == Mode.UPDATE && !Files.isDirectory(resources)) {
             throw new IllegalStateException("녹화를 적을 곳이 없다. 작업 폴더가 backend-java 인지 확인한다: " + resources);
         }
         Path path = root.resolve(file + ".json");
-        JsonNode entry = mode == Mode.PYTHON ? null : load(path).get(key);
-        ArrayNode recorded = entry == null ? null : (ArrayNode) entry.get("calls");
+        JsonNode entry = load(path).get(key);
+        ArrayNode stored = entry == null ? null : (ArrayNode) entry.get("calls");
         Instant now = Instant.now();
         if (mode == Mode.REPLAY && entry != null) {
             Instant at = Instant.parse(entry.get("at").asString());
-            return new Recording(path, file, key, mode, at, Duration.between(now, at), recorded, enclosing);
+            return new Recording(path, file, key, mode, at, Duration.between(now, at), stored, enclosing);
         }
         if (mode == Mode.REPLAY && enclosing != null) {
-            return new Recording(path, file, key, mode, enclosing.at, enclosing.offset, recorded, enclosing);
+            return new Recording(path, file, key, mode, enclosing.at, enclosing.offset, stored, enclosing);
         }
-        return new Recording(path, file, key, mode, now, Duration.ZERO, recorded, enclosing);
+        return new Recording(path, file, key, mode, now, Duration.ZERO, stored, enclosing);
     }
 
     String name() {
@@ -106,12 +106,12 @@ final class Recording {
         return Instant.now().plus(offset);
     }
 
-    synchronized JsonNode answer(String label, Object input, Supplier<?> python, Supplier<?> java) {
+    synchronized JsonNode answer(String label, Object input, Supplier<?> java) {
         JsonNode normalized = normalize(Recordings.tree(input));
         if (mode == Mode.REPLAY) {
             return replayNext(label, normalized);
         }
-        JsonNode output = Recordings.tree(mode == Mode.PYTHON ? python.get() : java.get());
+        JsonNode output = Recordings.tree(java.get());
         ObjectNode call = Recordings.MAPPER.createObjectNode();
         call.put("label", label);
         call.set("input", normalized);
@@ -121,19 +121,16 @@ final class Recording {
         return output.deepCopy();
     }
 
-    /** Python 만 답할 수 있는 값. PYTHON 이 아니면 읽기만 한다. */
-    synchronized JsonNode pythonOnly(String label, Object input, Supplier<?> python) {
-        if (mode == Mode.PYTHON) {
-            return answer(label, input, python, python);
-        }
+    /** Java 로 갱신하지 않는 값. 어느 모드에서나 읽는다. */
+    synchronized JsonNode recorded(String label, Object input) {
         JsonNode normalized = normalize(Recordings.tree(input));
         if (mode == Mode.REPLAY) {
             return replayNext(label, normalized);
         }
         // UPDATE: Java 호출이 늘거나 줄 수 있으므로 앞에서 읽은 곳 뒤의 같은 호출을 찾는다
         requireRecording(label);
-        for (int i = next; i < recorded.size(); i++) {
-            JsonNode call = recorded.get(i);
+        for (int i = next; i < stored.size(); i++) {
+            JsonNode call = stored.get(i);
             if (matches(call, label, normalized)) {
                 next = i + 1;
                 calls.add(call);
@@ -148,10 +145,10 @@ final class Recording {
             return;
         }
         if (mode == Mode.REPLAY) {
-            if (recorded != null && next < recorded.size()) {
-                throw new AssertionError("녹화한 호출을 다 쓰지 않았다: " + name() + " (" + next + "/" + recorded.size()
-                        + ")\n  다음 녹화: " + recorded.get(next).get("label").asString() + " "
-                        + recorded.get(next).get("input"));
+            if (stored != null && next < stored.size()) {
+                throw new AssertionError("녹화한 호출을 다 쓰지 않았다: " + name() + " (" + next + "/" + stored.size()
+                        + ")\n  다음 녹화: " + stored.get(next).get("label").asString() + " "
+                        + stored.get(next).get("input"));
             }
             return;
         }
@@ -184,10 +181,10 @@ final class Recording {
 
     private JsonNode replayNext(String label, JsonNode input) {
         requireRecording(label);
-        if (next >= recorded.size()) {
+        if (next >= stored.size()) {
             throw new AssertionError("녹화보다 호출이 많다: " + name() + "\n  지금: " + label + " " + input);
         }
-        JsonNode call = recorded.get(next);
+        JsonNode call = stored.get(next);
         if (!matches(call, label, input)) {
             throw new AssertionError("녹화한 호출과 다르다: " + name() + " #" + next
                     + "\n  녹화: " + call.get("label").asString() + " " + call.get("input")
@@ -198,7 +195,7 @@ final class Recording {
     }
 
     private void requireRecording(String label) {
-        if (recorded == null) {
+        if (stored == null) {
             throw new AssertionError("녹화가 없다: " + name() + " (" + label + ")");
         }
     }

@@ -12,7 +12,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 /**
  * user-states API 2개 — Python {@code test_user_states_api.py} · {@code test_user_states_latest_api.py} 사례와
- * 경계값을 양쪽에 보내 비교한다. 시각 값은 형식만 비교된다 ({@link JsonShape}).
+ * 경계값의 응답을 녹화한 Python 의 답과 비교한다. 시각 값은 형식만 비교된다 ({@link JsonShape}).
  */
 class UserStatesContractTest extends ContractTest {
 
@@ -155,12 +155,11 @@ class UserStatesContractTest extends ContractTest {
 
     /**
      * 의도된 차이: UTC 로 0년이 되는 시각. Python 은 처리되지 않은 오류(500)라 따라 하지 않고 Java 는 422 로 막는다.
-     * Python 이 고쳐지면(422) 이 테스트를 both(...) 비교로 바꾼다.
      */
     @Test void year_zero_in_utc_python_500_java_422() {
         Vars v = user();
         String body = "{\"weightKg\":70,\"recordedAt\":\"0001-01-01T00:00:00+09:00\"}";
-        assertThat(python("POST", "/api/v1/user-states", as("user"), body, v).status()).isEqualTo(500);
+        assertThat(python("POST", "/api/v1/user-states", as("user"), body).status()).isEqualTo(500);
         assertThat(java("POST", "/api/v1/user-states", as("user"), body, v).status()).isEqualTo(422);
     }
 

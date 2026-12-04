@@ -3,8 +3,7 @@ package com.dundunjigi.be.contract;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.dundunjigi.be.contract.Exchange.Response;
-import com.dundunjigi.be.support.AlembicPostgres;
-import com.dundunjigi.be.support.PythonApi;
+import com.dundunjigi.be.support.TestPostgres;
 import com.dundunjigi.be.support.WebBuildFixture;
 import com.dundunjigi.be.support.recording.RecordingExtension;
 import com.dundunjigi.be.support.recording.Recordings;
@@ -45,15 +44,13 @@ import tools.jackson.databind.node.ObjectNode;
 import tools.jackson.databind.node.StringNode;
 
 /**
- * 같은 요청에 대한 Python API(정본)의 답과 Java API 의 답이 status · 본문에서 계약상 같은지 본다 ({@link JsonShape}).
- * Python 의 답은 녹화에서 온다 ({@link Recordings}) — {@code -Precordings=python} 일 때만 Python API 를 띄워 같은
- * Postgres({@link AlembicPostgres})에 붙이고 그 답을 적는다. 재생에서는 Java 의 시계가 녹화한 시각에서 흐른다
- * ({@link ReplayClockConfig}).
+ * 같은 요청에 대한 Java API 의 답이 녹화한 Python API 의 답과 status · 본문에서 계약상 같은지 본다 ({@link JsonShape}).
+ * 녹화한 답은 {@link Recordings} 에서 읽는다. 갱신({@code -Precordings=update})이면 Java 의 답이 Python 자리에 적힌다.
+ * 재생에서는 Java 의 시계가 녹화한 시각에서 흐른다 ({@link ReplayClockConfig}).
  *
- * <p>쪽마다 DB 를 읽던 곳은 {@link #sides} · {@link #sameAsPython} · {@link #eachSide} 를 쓴다 — Python 사용자의 행은
- * 녹화할 때만 있다.
+ * <p>Python 쪽 DB 행을 읽던 곳은 {@link #sameAsPython} · {@link #eachSide} 가 녹화한 값을 준다.
  *
- * <p>APP_VERSION · GIT_SHA 는 양쪽 다 비운다 (/health 의 version · sha 가 null 이어야 같다).
+ * <p>APP_VERSION · GIT_SHA 는 비운다 (녹화한 /health 의 version · sha 가 null 이다).
  */
 @SpringBootTest(
         webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -67,7 +64,7 @@ public abstract class ContractTest {
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
-        AlembicPostgres.register(registry);
+        TestPostgres.register(registry);
         // 사진 등록(POST /meals multipart)이 쓰는 로컬 디스크. 작업 디렉터리(backend-java/var/media)를 더럽히지 않는다.
         // 모든 계약 클래스가 같은 값을 줘야 Spring 컨텍스트 하나를 같이 쓴다 — 그래서 여기(공통 부모)에 둔다.
         registry.add("storage.type", () -> "local");
@@ -100,7 +97,10 @@ public abstract class ContractTest {
     @LocalServerPort
     int port;
 
-    /** 쪽마다 따로 갖는 자리표시자 값 ({@code {user}} 등). 경로 · 헤더 값 · 본문에서 치환한다. */
+    /**
+     * 자리표시자 값 ({@code {user}} 등). Java 쪽 값은 경로 · 헤더 값 · 본문에서 치환한다. Python 쪽 값은 녹화한 응답에서 꺼낸
+     * 것이고 그 응답에 대한 단언에 쓴다.
+     */
     public static final class Vars {
         final Map<String, String> python = new HashMap<>();
         final Map<String, String> java = new HashMap<>();
@@ -112,17 +112,12 @@ public abstract class ContractTest {
         }
     }
 
-    /** DB 에 손댈 쪽. Python 을 부르지 않는 모드에서는 Python 사용자의 행이 없다. */
-    protected static List<Map<String, String>> sides(Vars v) {
-        return Recordings.mode() == Mode.PYTHON ? List.of(v.python, v.java) : List.of(v.java);
-    }
-
-    /** Python 쪽 DB 에서 읽은 값. PYTHON 이면 읽어 적고, 재생이면 녹화한 값, 갱신이면 Java 쪽에서 읽는다. */
+    /** Python 쪽 DB 에서 읽었던 값. 재생이면 녹화한 값, 갱신이면 Java 쪽에서 읽어 적는다. */
     protected static JsonNode pythonSide(String label, Vars v, Function<Map<String, String>, ?> read) {
-        return Recordings.answer(label, Map.of(), () -> read.apply(v.python), () -> read.apply(v.java));
+        return Recordings.answer(label, Map.of(), () -> read.apply(v.java));
     }
 
-    /** Java 쪽에서 읽은 값이 Python 쪽에서 읽은(녹화한) 값과 같다. */
+    /** Java 쪽에서 읽은 값이 Python 쪽에서 읽었던(녹화한) 값과 같다. */
     protected static <T> void sameAsPython(String label, Vars v, Function<Map<String, String>, T> read) {
         JsonNode java = Recordings.tree(read.apply(v.java));
         JsonNode python = pythonSide(label, v, read);
@@ -130,14 +125,14 @@ public abstract class ContractTest {
     }
 
     /**
-     * 쪽마다 읽은 값 — [Python(녹화), Java]. 쪽마다 같은 단언을 하던 곳이 Python 쪽은 녹화한 값으로 같은 단언을 하게 한다.
+     * 쪽마다의 값 — [Python(녹화), Java]. 쪽마다 같은 단언을 하는 곳이 쓴다.
      */
     protected static <T> List<T> eachSide(String label, Vars v, Function<Map<String, String>, T> read, Class<T> type) {
         T python = JSON.treeToValue(JSON.readTree(pythonSide(label, v, read).toString()), type);
         return java.util.Arrays.asList(python, read.apply(v.java));
     }
 
-    /** 양쪽에 같은 요청을 보내고 status · 본문을 비교한다. 다르면 양쪽 원문을 담아 실패. */
+    /** Java 에 요청을 보내고 status · 본문을 녹화한 Python 의 답과 비교한다. 다르면 양쪽 원문을 담아 실패. */
     protected Exchange both(String method, String path, Map<String, String> headers, String body, Vars vars) {
         return both(method, path, headers, bytes(body), vars, Set.of());
     }
@@ -147,18 +142,17 @@ public abstract class ContractTest {
     }
 
     /**
-     * 바이트 본문(multipart 등)으로 양쪽에 보낸다. 본문의 {@code {name}} 치환은 UTF-8 로 읽어 할 수 있을 때만 한다
+     * 바이트 본문(multipart 등)의 {@link #both}. 본문의 {@code {name}} 치환은 UTF-8 로 읽어 할 수 있을 때만 한다
      * (파일 바이트가 깨지지 않게 — {@link #sub(byte[], Map)}).
      *
      * @param skip 비교에서 뺄 JSON Pointer (예 {@code /data/nextCursor}) — 쪽마다 값이 다를 수밖에 없는 자리.
-     *             양쪽 다 그 자리에 값이 있는지(키가 있는지)는 본다.
+     *             양쪽 답 모두 그 자리에 값이 있는지(키가 있는지)는 본다.
      */
     protected Exchange both(String method, String path, Map<String, String> headers, byte[] body, Vars vars,
             Set<String> skip) {
         // Python 의 답은 녹화에서 온다. 갱신 모드에서는 Java 의 답을 Python 자리에 적는다
         Response sent = Recordings.mode() == Mode.UPDATE ? javaBytes(method, path, headers, body, vars) : null;
-        Response py = response(Recordings.answer(label(method, path), request(path, headers, body),
-                () -> wire(send(PythonApi.baseUrl(), method, path, headers, body, vars.python)), () -> wire(sent)));
+        Response py = response(Recordings.answer(label(method, path), request(path, headers, body), () -> wire(sent)));
         Response jv = sent != null ? sent : javaBytes(method, path, headers, body, vars);
         List<String> diffs = new ArrayList<>();
         if (py.status() != jv.status()) {
@@ -213,13 +207,10 @@ public abstract class ContractTest {
     }
 
     /**
-     * Python 쪽에만 보낸 요청의 답 (의도된 차이 · 쪽마다 따로 보는 단언용). Java 로 갱신하지 않는다 — 녹화한 Python 의 답이
-     * 그대로 남는다.
+     * 녹화한 Python 의 답만 읽는다 (의도된 차이 · 쪽마다 따로 보는 단언용). Java 로 갱신하지 않는다 — 녹화한 답이 그대로 남는다.
      */
-    protected Response python(String method, String path, Map<String, String> headers, String body, Vars vars) {
-        byte[] b = bytes(body);
-        return response(Recordings.pythonOnly(label(method, path), request(path, headers, b),
-                () -> wire(send(PythonApi.baseUrl(), method, path, headers, b, vars.python))));
+    protected Response python(String method, String path, Map<String, String> headers, String body) {
+        return response(Recordings.recorded(label(method, path), request(path, headers, bytes(body))));
     }
 
     /** 녹화 이름. 경로 안의 UUID(실행마다 다른 파일 이름 등)는 입력처럼 지운다. */
@@ -286,21 +277,15 @@ public abstract class ContractTest {
         return raw(sendRaw(base, method, path, headers), base);
     }
 
-    /** Python 에 보낸 정적 파일 요청의 답(녹화). 갱신하면 Java 의 답이 적힌다. */
+    /** Python 의 정적 파일 응답(녹화). 갱신하면 Java 의 답이 적힌다. */
     protected Raw pythonRaw(String method, String path, Map<String, String> headers) {
         return raw(Recordings.answer(label(method, path), rawRequest(path, headers),
-                () -> rawWire(pythonRawNow(method, path, headers)), () -> rawWire(javaRaw(method, path, headers))));
+                () -> rawWire(javaRaw(method, path, headers))));
     }
 
     /** {@link #pythonRaw} 이지만 의도된 차이라 Java 로 갱신하지 않는다. */
     protected Raw pythonOnlyRaw(String method, String path, Map<String, String> headers) {
-        return raw(Recordings.pythonOnly(label(method, path), rawRequest(path, headers),
-                () -> rawWire(pythonRawNow(method, path, headers))));
-    }
-
-    private static Raw pythonRawNow(String method, String path, Map<String, String> headers) {
-        String base = PythonApi.baseUrl();
-        return raw(sendRaw(base, method, path, headers), base);
+        return raw(Recordings.recorded(label(method, path), rawRequest(path, headers)));
     }
 
     private static Map<String, Object> rawRequest(String path, Map<String, String> headers) {
@@ -353,17 +338,13 @@ public abstract class ContractTest {
         }
     }
 
-    /** Java 쪽에만 보낸다 (교차 시나리오용). */
+    /** 비교 없이 Java 에만 보낸다 (의도된 차이 · 교차 시나리오용). */
     protected Response java(String method, String path, Map<String, String> headers, String body, Vars vars) {
         return send("http://localhost:" + port, method, path, headers, bytes(body), vars.java);
     }
 
     protected Response javaBytes(String method, String path, Map<String, String> headers, byte[] body, Vars vars) {
         return send("http://localhost:" + port, method, path, headers, body, vars.java);
-    }
-
-    protected Response python(String method, String path, Map<String, String> headers, String body) {
-        return python(method, path, headers, body, new Vars());
     }
 
     protected Response java(String method, String path, Map<String, String> headers, String body) {
@@ -381,9 +362,8 @@ public abstract class ContractTest {
         headers.forEach((name, value) -> h.put(name, sub(value, vars)));
         h.forEach(request::header);
         HttpResponse<String> response;
-        // 요청마다 새 클라이언트(= 새 연결)를 쓴다. Python 이 500 을 내면 uvicorn 이 그 연결을 닫는데,
-        // 연결을 풀에 두고 재사용하면 다음 POST 가 닫힌 소켓에 나가 "header parser received no bytes" 로 깨진다
-        // (JDK 는 POST 를 재시도하지 않는다). h2c 업그레이드 시도 없이 두 서버를 같은 조건으로 부르려고 HTTP/1.1 로 고정한다.
+        // 요청마다 새 클라이언트(= 새 연결)를 쓴다. 서버가 오류 뒤에 닫은 연결을 풀에 두고 재사용하면 다음 POST 가 닫힌 소켓에
+        // 나가 "header parser received no bytes" 로 깨진다 (JDK 는 POST 를 재시도하지 않는다). HTTP/1.1 은 녹화할 때와 같다.
         try (HttpClient http = HttpClient.newBuilder()
                 .version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(Duration.ofSeconds(10))
@@ -398,7 +378,7 @@ public abstract class ContractTest {
         return new Response(response.statusCode(), parse(response.body()), response.body());
     }
 
-    /** 빈 본문은 NullNode, JSON 이 아니면 원문 문자열 노드 — 양쪽을 같은 규칙으로 바꿔 비교가 차이를 잡게 한다. */
+    /** 빈 본문은 NullNode, JSON 이 아니면 원문 문자열 노드 — 녹화한 답과 Java 의 답을 같은 규칙으로 바꿔 비교가 차이를 잡게 한다. */
     private static JsonNode parse(String raw) {
         if (raw == null || raw.isBlank()) {
             return NullNode.getInstance();

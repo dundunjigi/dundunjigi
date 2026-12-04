@@ -30,8 +30,8 @@ class RecordingsTest {
     }
 
     private void record(Object input, String answer) {
-        Recording r = Recording.open(root, "a.Some", "method", Mode.PYTHON);
-        r.answer("call", input, () -> answer, RecordingsTest::never);
+        Recording r = Recording.open(root, "a.Some", "method", Mode.UPDATE);
+        r.answer("call", input, () -> answer);
         r.close(true);
     }
 
@@ -44,12 +44,12 @@ class RecordingsTest {
     }
 
     @Test
-    void replaysWhatPythonSaid() {
-        record(Map.of("n", 1), "python");
+    void replaysWhatWasRecorded() {
+        record(Map.of("n", 1), "recorded");
 
         Recording r = replay();
-        assertThat(r.answer("call", Map.of("n", 1), RecordingsTest::never, RecordingsTest::never).asString())
-                .isEqualTo("python");
+        assertThat(r.answer("call", Map.of("n", 1), RecordingsTest::never).asString())
+                .isEqualTo("recorded");
         r.close(true);
     }
 
@@ -58,7 +58,7 @@ class RecordingsTest {
         record(Map.of("id", UUID.randomUUID().toString()), "ok");
 
         Recording r = replay();
-        r.answer("call", Map.of("id", UUID.randomUUID().toString()), RecordingsTest::never, RecordingsTest::never);
+        r.answer("call", Map.of("id", UUID.randomUUID().toString()), RecordingsTest::never);
         r.close(true);
     }
 
@@ -71,7 +71,7 @@ class RecordingsTest {
         Recording r = replay();
         String later = OffsetDateTime.ofInstant(now.plusSeconds(60).plusMillis(5), ZoneOffset.ofHours(9)).toString();
         r.answer("call", Map.of("at", later, "sql", "x '" + now.plusSeconds(2).plusMillis(1) + "' y"),
-                RecordingsTest::never, RecordingsTest::never);
+                RecordingsTest::never);
         r.close(true);
     }
 
@@ -79,19 +79,19 @@ class RecordingsTest {
     void otherTimestampsAreComparedExactly() {
         record(Map.of("at", "2020-01-01T00:00:00.123456Z"), "ok");
         assertThatThrownBy(() -> replay().answer("call", Map.of("at", "2020-01-01T00:00:00.123457Z"),
-                RecordingsTest::never, RecordingsTest::never)).isInstanceOf(AssertionError.class);
+                RecordingsTest::never)).isInstanceOf(AssertionError.class);
 
         // 지금 근처라도 소수 자리가 없으면 시험이 고른 값이다
         Instant whole = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         record(Map.of("at", whole.toString()), "ok");
         assertThatThrownBy(() -> replay().answer("call", Map.of("at", whole.plusSeconds(1).toString()),
-                RecordingsTest::never, RecordingsTest::never)).isInstanceOf(AssertionError.class);
+                RecordingsTest::never)).isInstanceOf(AssertionError.class);
 
         // 5분 밖
         Instant far = whole.minus(Duration.ofMinutes(6)).plusMillis(1);
         record(Map.of("at", far.toString()), "ok");
         assertThatThrownBy(() -> replay().answer("call", Map.of("at", far.plusMillis(1).toString()),
-                RecordingsTest::never, RecordingsTest::never)).isInstanceOf(AssertionError.class);
+                RecordingsTest::never)).isInstanceOf(AssertionError.class);
     }
 
     @Test
@@ -103,7 +103,7 @@ class RecordingsTest {
 
         Recording r = replay();
         r.answer("call", Map.of("at", now.plusSeconds(1).toString().replace("Z", ".12+00:00")),
-                RecordingsTest::never, RecordingsTest::never);
+                RecordingsTest::never);
         r.close(true);
     }
 
@@ -125,7 +125,7 @@ class RecordingsTest {
             assertThat(Duration.between(recordedAt, r.now()).abs()).isLessThan(Duration.ofSeconds(5));
         }
         assertThat(own.at()).isEqualTo(Instant.parse("2021-05-01T00:00:00Z"));
-        assertThatThrownBy(() -> bare.answer("call", Map.of(), RecordingsTest::never, RecordingsTest::never))
+        assertThatThrownBy(() -> bare.answer("call", Map.of(), RecordingsTest::never))
                 .isInstanceOf(AssertionError.class).hasMessageContaining("녹화");
         innerTest.close(true);
         cls.close(true);
@@ -133,10 +133,10 @@ class RecordingsTest {
 
     @Test
     void aWritingTestLeavesAClassEntryForTheSeedingDate() throws IOException {
-        Recording cls = Recording.open(root, "a.Some", "(class)", Mode.PYTHON);
-        Recording inner = Recording.open(root, "a.Some$Inner", "(class)", Mode.PYTHON, cls);
-        Recording test = Recording.open(root, "a.Some$Inner", "method", Mode.PYTHON, inner);
-        test.answer("call", Map.of(), () -> "x", RecordingsTest::never);
+        Recording cls = Recording.open(root, "a.Some", "(class)", Mode.UPDATE);
+        Recording inner = Recording.open(root, "a.Some$Inner", "(class)", Mode.UPDATE, cls);
+        Recording test = Recording.open(root, "a.Some$Inner", "method", Mode.UPDATE, inner);
+        test.answer("call", Map.of(), () -> "x");
         test.close(true);
         inner.close(true);
         cls.close(true);
@@ -155,9 +155,9 @@ class RecordingsTest {
 
     @Test
     void aFailedTestAsksForNoClassEntry() {
-        Recording cls = Recording.open(root, "a.Some", "(class)", Mode.PYTHON);
-        Recording test = Recording.open(root, "a.Some", "method", Mode.PYTHON, cls);
-        test.answer("call", Map.of(), () -> "x", RecordingsTest::never);
+        Recording cls = Recording.open(root, "a.Some", "(class)", Mode.UPDATE);
+        Recording test = Recording.open(root, "a.Some", "method", Mode.UPDATE, cls);
+        test.answer("call", Map.of(), () -> "x");
         test.close(false);
         cls.close(true);
 
@@ -170,16 +170,16 @@ class RecordingsTest {
                 List.of(new BigDecimal("1.50"), new BigDecimal("0.1000000000000000000001"), new BigDecimal("70.0"));
         assertThat(Recordings.tree(values).toString()).isEqualTo("[1.50,0.1000000000000000000001,70.0]");
 
-        Recording p = Recording.open(root, "a.Some", "method", Mode.PYTHON);
-        p.answer("call", Map.of(), () -> values, RecordingsTest::never);
+        Recording p = Recording.open(root, "a.Some", "method", Mode.UPDATE);
+        p.answer("call", Map.of(), () -> values);
         p.close(true);
         // 다른 키를 적으며 파일을 다시 읽고 써도 그대로다
-        Recording other = Recording.open(root, "a.Some", "second", Mode.PYTHON);
-        other.answer("call", Map.of(), () -> 1, RecordingsTest::never);
+        Recording other = Recording.open(root, "a.Some", "second", Mode.UPDATE);
+        other.answer("call", Map.of(), () -> 1);
         other.close(true);
 
         Recording r = replay();
-        assertThat(r.answer("call", Map.of(), RecordingsTest::never, RecordingsTest::never).toString())
+        assertThat(r.answer("call", Map.of(), RecordingsTest::never).toString())
                 .isEqualTo("[1.50,0.1000000000000000000001,70.0]");
     }
 
@@ -197,10 +197,8 @@ class RecordingsTest {
     void recordingFromTheWrongDirectoryFails() {
         Path wrong = root.resolve("src/test/resources/recordings");
 
-        for (Mode mode : new Mode[] {Mode.PYTHON, Mode.UPDATE}) {
-            assertThatThrownBy(() -> Recording.open(wrong, "a.Some", "method", mode))
-                    .isInstanceOf(IllegalStateException.class).hasMessageContaining("작업 폴더");
-        }
+        assertThatThrownBy(() -> Recording.open(wrong, "a.Some", "method", Mode.UPDATE))
+                .isInstanceOf(IllegalStateException.class).hasMessageContaining("작업 폴더");
         Recording.open(wrong, "a.Some", "method", Mode.REPLAY).close(true);
     }
 
@@ -209,7 +207,7 @@ class RecordingsTest {
         record(Map.of("n", 1), "ok");
 
         Recording r = replay();
-        assertThatThrownBy(() -> r.answer("call", Map.of("n", 2), RecordingsTest::never, RecordingsTest::never))
+        assertThatThrownBy(() -> r.answer("call", Map.of("n", 2), RecordingsTest::never))
                 .isInstanceOf(AssertionError.class);
     }
 
@@ -217,7 +215,7 @@ class RecordingsTest {
     void aDifferentLabelFails() {
         record(Map.of(), "ok");
 
-        assertThatThrownBy(() -> replay().answer("other", Map.of(), RecordingsTest::never, RecordingsTest::never))
+        assertThatThrownBy(() -> replay().answer("other", Map.of(), RecordingsTest::never))
                 .isInstanceOf(AssertionError.class);
     }
 
@@ -226,15 +224,15 @@ class RecordingsTest {
         record(Map.of(), "ok");
 
         Recording r = replay();
-        r.answer("call", Map.of(), RecordingsTest::never, RecordingsTest::never);
-        assertThatThrownBy(() -> r.answer("call", Map.of(), RecordingsTest::never, RecordingsTest::never))
+        r.answer("call", Map.of(), RecordingsTest::never);
+        assertThatThrownBy(() -> r.answer("call", Map.of(), RecordingsTest::never))
                 .isInstanceOf(AssertionError.class);
     }
 
     @Test
     void aMissingRecordingFails() {
         Recording r = Recording.open(root, "a.Some", "other", Mode.REPLAY);
-        assertThatThrownBy(() -> r.answer("call", Map.of(), RecordingsTest::never, RecordingsTest::never))
+        assertThatThrownBy(() -> r.answer("call", Map.of(), RecordingsTest::never))
                 .isInstanceOf(AssertionError.class).hasMessageContaining("녹화");
     }
 
@@ -248,8 +246,8 @@ class RecordingsTest {
 
     @Test
     void aFailedTestWritesNothing() {
-        Recording r = Recording.open(root, "a.Some", "method", Mode.PYTHON);
-        r.answer("call", Map.of(), () -> "x", RecordingsTest::never);
+        Recording r = Recording.open(root, "a.Some", "method", Mode.UPDATE);
+        r.answer("call", Map.of(), () -> "x");
         r.close(false);
 
         assertThat(root.resolve("a.Some.json")).doesNotExist();
@@ -258,8 +256,8 @@ class RecordingsTest {
     @Test
     void aPassedSessionWithoutCallsRemovesItsKey() throws IOException {
         record(Map.of(), "ok");
-        Recording other = Recording.open(root, "a.Some", "second", Mode.PYTHON);
-        other.answer("call", Map.of(), () -> "kept", RecordingsTest::never);
+        Recording other = Recording.open(root, "a.Some", "second", Mode.UPDATE);
+        other.answer("call", Map.of(), () -> "kept");
         other.close(true);
 
         Recording.open(root, "a.Some", "method", Mode.UPDATE).close(true);
@@ -269,54 +267,54 @@ class RecordingsTest {
 
     @Test
     void updateModeRecordsJavaAndKeepsOtherKeys() {
-        record(Map.of(), "python");
+        record(Map.of(), "first");
         Recording other = Recording.open(root, "a.Some", "second", Mode.UPDATE);
-        other.answer("call", Map.of(), RecordingsTest::never, () -> "java");
+        other.answer("call", Map.of(), () -> "java");
         other.close(true);
 
         Recording first = replay();
-        assertThat(first.answer("call", Map.of(), RecordingsTest::never, RecordingsTest::never).asString())
-                .isEqualTo("python");
+        assertThat(first.answer("call", Map.of(), RecordingsTest::never).asString())
+                .isEqualTo("first");
         Recording second = Recording.open(root, "a.Some", "second", Mode.REPLAY);
-        assertThat(second.answer("call", Map.of(), RecordingsTest::never, RecordingsTest::never).asString())
+        assertThat(second.answer("call", Map.of(), RecordingsTest::never).asString())
                 .isEqualTo("java");
     }
 
     @Test
     void aSessionThatOnlyReadNeverTouchesItsKey() throws IOException {
-        Recording p = Recording.open(root, "a.Some", "method", Mode.PYTHON);
-        p.pythonOnly("table", Map.of(), () -> "one");
-        p.pythonOnly("table", Map.of(), () -> "two");
+        Recording p = Recording.open(root, "a.Some", "method", Mode.UPDATE);
+        p.answer("table", Map.of(), () -> "one");
+        p.answer("table", Map.of(), () -> "two");
         p.close(true);
         String before = file();
 
         // 하나만 읽고 끝나도 덮어쓰거나 지우지 않는다
         Recording u = Recording.open(root, "a.Some", "method", Mode.UPDATE);
-        assertThat(u.pythonOnly("table", Map.of(), RecordingsTest::never).asString()).isEqualTo("one");
+        assertThat(u.recorded("table", Map.of()).asString()).isEqualTo("one");
         u.close(true);
 
         assertThat(file()).isEqualTo(before);
     }
 
     @Test
-    void updateModeKeepsPythonOnlyAnswersNextToNewJavaOnes() {
-        Recording p = Recording.open(root, "a.Some", "method", Mode.PYTHON);
-        p.pythonOnly("table", Map.of(), () -> "table");
-        p.answer("call", Map.of(), () -> "python", RecordingsTest::never);
+    void updateModeKeepsReadOnlyAnswersNextToNewJavaOnes() {
+        Recording p = Recording.open(root, "a.Some", "method", Mode.UPDATE);
+        p.answer("table", Map.of(), () -> "table");
+        p.answer("call", Map.of(), () -> "first");
         p.close(true);
 
         // 갱신하면서 앞에 호출이 하나 늘어도 계산 표는 찾아 읽는다
         Recording u = Recording.open(root, "a.Some", "method", Mode.UPDATE);
-        u.answer("new", Map.of(), RecordingsTest::never, () -> "added");
-        u.pythonOnly("table", Map.of(), RecordingsTest::never);
-        u.answer("call", Map.of(), RecordingsTest::never, () -> "java");
+        u.answer("new", Map.of(), () -> "added");
+        u.recorded("table", Map.of());
+        u.answer("call", Map.of(), () -> "java");
         u.close(true);
 
         Recording r = replay();
-        assertThat(r.answer("new", Map.of(), RecordingsTest::never, RecordingsTest::never).asString())
+        assertThat(r.answer("new", Map.of(), RecordingsTest::never).asString())
                 .isEqualTo("added");
-        assertThat(r.pythonOnly("table", Map.of(), RecordingsTest::never).asString()).isEqualTo("table");
-        assertThat(r.answer("call", Map.of(), RecordingsTest::never, RecordingsTest::never).asString())
+        assertThat(r.recorded("table", Map.of()).asString()).isEqualTo("table");
+        assertThat(r.answer("call", Map.of(), RecordingsTest::never).asString())
                 .isEqualTo("java");
         r.close(true);
     }
@@ -324,8 +322,8 @@ class RecordingsTest {
     @Test
     void filesAreSortedWithLfAndKeepLoneSurrogates() throws IOException {
         for (String key : new String[] {"b", "a"}) {
-            Recording r = Recording.open(root, "a.Some", key, Mode.PYTHON);
-            r.answer("call", Map.of("s", "x\ud800y"), () -> "한글 \udc00 😀", RecordingsTest::never);
+            Recording r = Recording.open(root, "a.Some", key, Mode.UPDATE);
+            r.answer("call", Map.of("s", "x\ud800y"), () -> "한글 \udc00 😀");
             r.close(true);
         }
 
@@ -333,7 +331,7 @@ class RecordingsTest {
         assertThat(text).doesNotContain("\r").endsWith("}\n").contains("한글");
         assertThat(text.indexOf("\"a\"")).isLessThan(text.indexOf("\"b\""));
         Recording r = Recording.open(root, "a.Some", "a", Mode.REPLAY);
-        assertThat(r.answer("call", Map.of("s", "x\ud800y"), RecordingsTest::never, RecordingsTest::never).asString())
+        assertThat(r.answer("call", Map.of("s", "x\ud800y"), RecordingsTest::never).asString())
                 .isEqualTo("한글 \udc00 😀");
     }
 

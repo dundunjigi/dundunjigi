@@ -20,14 +20,14 @@ import tools.jackson.databind.cfg.JsonNodeFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Python 의 답을 녹화해 재생하는 입구. 세션은 {@link RecordingExtension} 이 연다.
+ * 녹화한 Python 의 답을 재생하는 입구. 세션은 {@link RecordingExtension} 이 연다.
  *
- * <p>모드는 {@code -Precordings=replay|python|update} (기본 replay). 녹화 파일은
- * {@code src/test/resources/recordings/} 에 커밋한다.
+ * <p>녹화 파일은 {@code src/test/resources/recordings/} 에 커밋한다. Python BE 를 돌려 한 번 만들었고 다시 만들 수 없다.
+ * 모드는 {@code -Precordings=replay|update} (기본 replay).
  */
 public final class Recordings {
 
-    public enum Mode { REPLAY, PYTHON, UPDATE }
+    public enum Mode { REPLAY, UPDATE }
 
     /** 소수는 BigDecimal 로 읽고 끝의 0 도 지우지 않는다 — 녹화한 값이 자릿수까지 그대로여야 한다. */
     static final JsonMapper MAPPER = JsonMapper.builder()
@@ -51,14 +51,14 @@ public final class Recordings {
         return Mode.valueOf(System.getProperty("recordings", "replay").toUpperCase(Locale.ROOT));
     }
 
-    /** REPLAY 는 녹화한 답, PYTHON 은 {@code python} 의 답, UPDATE 는 {@code java} 의 답(뒤의 둘은 적는다). */
-    public static JsonNode answer(String label, Object input, Supplier<?> python, Supplier<?> java) {
-        return current().answer(label, input, python, java);
+    /** REPLAY 는 녹화한 답. UPDATE 는 {@code java} 의 답이고 그것을 녹화에 적는다. */
+    public static JsonNode answer(String label, Object input, Supplier<?> java) {
+        return current().answer(label, input, java);
     }
 
-    /** Java 로 갱신하지 않는 값(계산 표). PYTHON 이면 적고, 그 밖에는 녹화를 읽는다. */
-    public static JsonNode pythonOnly(String label, Object input, Supplier<?> python) {
-        return current().pythonOnly(label, input, python);
+    /** Java 로 갱신하지 않는 녹화(계산 표 · 의도된 차이). 어느 모드에서나 녹화를 읽는다. */
+    public static JsonNode recorded(String label, Object input) {
+        return current().recorded(label, input);
     }
 
     /** 직렬화해 다시 읽은 트리. 녹화에서 읽은 값과 같은 모양이 된다. */

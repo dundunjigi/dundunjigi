@@ -9,7 +9,7 @@ import com.dundunjigi.be.infra.ai.AiClient;
 import com.dundunjigi.be.infra.queue.Lease;
 import com.dundunjigi.be.infra.queue.TaskQueue;
 import com.dundunjigi.be.infra.storage.FileStorage;
-import com.dundunjigi.be.support.AlembicPostgres;
+import com.dundunjigi.be.support.TestPostgres;
 import com.dundunjigi.be.worker.WorkerLoop;
 import com.dundunjigi.be.worker.jobs.AnalyzeMealJob;
 import java.net.URI;
@@ -46,7 +46,7 @@ class MealFlowEndToEndTest {
 
     @DynamicPropertySource
     static void configure(DynamicPropertyRegistry properties) {
-        AlembicPostgres.register(properties);
+        TestPostgres.register(properties);
         properties.add("storage.local-dir", () -> media.toString());
     }
 

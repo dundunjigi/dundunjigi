@@ -12,6 +12,6 @@ public abstract class IntegrationTest {
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
-        AlembicPostgres.register(registry);
+        TestPostgres.register(registry);
     }
 }

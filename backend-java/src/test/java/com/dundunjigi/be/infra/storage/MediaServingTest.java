@@ -3,7 +3,7 @@ package com.dundunjigi.be.infra.storage;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-import com.dundunjigi.be.support.AlembicPostgres;
+import com.dundunjigi.be.support.TestPostgres;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.Socket;
@@ -34,7 +34,7 @@ class MediaServingTest {
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
-        AlembicPostgres.register(registry);
+        TestPostgres.register(registry);
         registry.add("storage.type", () -> "local");
         registry.add("storage.local-dir", () -> MEDIA.toString());
     }

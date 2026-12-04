@@ -14,7 +14,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
-/** Flyway 와 Alembic 이 만드는 스키마가 같다. {@code backend/} 를 지울 때(M6b-3) 함께 지운다. */
+/**
+ * Flyway 와 Alembic 이 만드는 스키마가 같다. Python 이미지({@link PythonBackendImage})를 만드는 테스트는 이것뿐이다.
+ * {@code backend/} 를 지울 때(M6b-3) 함께 지운다.
+ */
 class SchemaParityTest {
 
     private static final String ALEMBIC = "schema_alembic";
@@ -27,10 +30,10 @@ class SchemaParityTest {
 
     @BeforeAll
     static void build() {
-        AlembicPostgres.createDatabase(ALEMBIC);
-        AlembicPostgres.createDatabase(FLYWAY);
-        AlembicPostgres.runAlembic(ALEMBIC);
-        AlembicPostgres.migrateWithFlyway(FLYWAY);
+        TestPostgres.createDatabase(ALEMBIC);
+        TestPostgres.createDatabase(FLYWAY);
+        TestPostgres.runAlembic(ALEMBIC);
+        TestPostgres.migrateWithFlyway(FLYWAY);
     }
 
     static List<String> catalogQueries() {
@@ -98,7 +101,7 @@ class SchemaParityTest {
 
     private static List<String> rows(String database, String query) throws SQLException {
         try (Connection c = DriverManager.getConnection(
-                        AlembicPostgres.jdbcUrl(database), AlembicPostgres.username(), AlembicPostgres.password());
+                        TestPostgres.jdbcUrl(database), TestPostgres.username(), TestPostgres.password());
                 Statement s = c.createStatement();
                 ResultSet r = s.executeQuery(query)) {
             List<String> rows = new ArrayList<>();

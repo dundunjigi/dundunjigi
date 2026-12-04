@@ -2,9 +2,6 @@ package com.dundunjigi.be.contract;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.dundunjigi.be.support.PythonApi;
-import com.dundunjigi.be.support.recording.Recordings;
-import com.dundunjigi.be.support.recording.Recordings.Mode;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -30,9 +27,6 @@ class MediaContractTest extends ContractTest {
             Path file = MEDIA_DIR.resolve(key);
             Files.createDirectories(file.getParent());
             Files.write(file, DATA);
-            if (Recordings.mode() == Mode.PYTHON) {
-                PythonApi.putMediaFile(key, DATA);
-            }
         }
     }
 

@@ -8,8 +8,8 @@ import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
 /**
- * GET /home — 같은 데이터를 양쪽 사용자에게 만들고 응답을 비교한다. "지금" 은 녹화 시계다 — 테스트 SQL 도 DB 의
- * {@code now()} 대신 {@link Recordings#sqlNow()} 를 쓴다 (앱은 그 시계로 오늘 · 경과 분을 센다). 녹화를 KST 자정을 걸쳐
+ * GET /home — 데이터를 만들고 응답을 녹화한 Python 의 답과 비교한다. "지금" 은 녹화 시계다 — 테스트 SQL 도 DB 의
+ * {@code now()} 대신 {@link Recordings#sqlNow()} 를 쓴다 (앱은 그 시계로 오늘 · 경과 분을 센다). 갱신을 KST 자정을 걸쳐
  * 하면 흔들릴 수 있다.
  */
 class HomeContractTest extends MealContractBase {

@@ -2,7 +2,6 @@ package com.dundunjigi.be.domain.meal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.dundunjigi.be.support.PythonScript;
 import com.dundunjigi.be.support.recording.RecordingExtension;
 import com.dundunjigi.be.support.recording.Recordings;
 import java.math.BigDecimal;
@@ -22,8 +21,8 @@ import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * {@link MealEditing} 이 backend 의 실제 {@code _amount_key} 등과 같은 값을 내는지 본다 ({@code python/meal_editing_cases.py}).
- * Python 의 출력은 녹화한 것을 읽는다 ({@link Recordings#pythonOnly}).
+ * {@link MealEditing} 이 backend 의 {@code _amount_key} 등과 같은 값을 내는지 녹화한 Python 의 출력과 비교한다
+ * ({@link Recordings#recorded}).
  */
 @ExtendWith(RecordingExtension.class)
 class MealEditingParityTest {
@@ -46,7 +45,7 @@ class MealEditingParityTest {
     static JsonNode python;
 
     @BeforeAll
-    static void runPython() {
+    static void readRecording() {
         for (String u : UNITS) {
             for (String a : AMOUNTS) {
                 AMOUNT_CASES.add(amountCase(null, a, u));
@@ -78,9 +77,8 @@ class MealEditingParityTest {
         input.put("scale", SCALE_CASES);
         input.put("foods", FOOD_CASES);
         String payload = JSON.writeValueAsString(input);
-        python = Recordings.pythonOnly("python", Map.of("sha256",
-                        Recordings.sha256(payload.getBytes(StandardCharsets.UTF_8))),
-                () -> JSON.readTree(PythonScript.run("python/meal_editing_cases.py", payload)));
+        python = Recordings.recorded("python", Map.of("sha256",
+                Recordings.sha256(payload.getBytes(StandardCharsets.UTF_8))));
     }
 
     private static Map<String, Object> amountCase(String g, String amount, String unit) {

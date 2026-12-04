@@ -10,7 +10,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 /**
- * GET /dashboard — 같은 데이터를 양쪽 사용자에게 만들고 응답을 비교한다. "오늘" 은 녹화 시계의 KST 날짜다 — 녹화를 KST
+ * GET /dashboard — 데이터를 만들고 응답을 녹화한 Python 의 답과 비교한다. "오늘" 은 녹화 시계의 KST 날짜다 — 갱신을 KST
  * 자정을 걸쳐 하면 흔들릴 수 있다.
  */
 class DashboardContractTest extends MealContractBase {
@@ -39,9 +39,7 @@ class DashboardContractTest extends MealContractBase {
     }
 
     private void userSql(Vars v, String sql) {
-        for (Map<String, String> side : sides(v)) {
-            jdbc.update(sql, UUID.fromString(side.get("user")));
-        }
+        jdbc.update(sql, UUID.fromString(v.java.get("user")));
     }
 
     private void weight(Vars v, String kg, String recordedAt) {

@@ -3,7 +3,7 @@ package com.dundunjigi.be.core.config;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.dundunjigi.be.support.AlembicPostgres;
+import com.dundunjigi.be.support.TestPostgres;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -28,7 +28,7 @@ class FlywayConfigTest {
 
     @Test
     void anEmptyDatabaseGetsTheSchema() throws SQLException {
-        AlembicPostgres.createDatabase("fw_empty");
+        TestPostgres.createDatabase("fw_empty");
 
         migrate("fw_empty");
 
@@ -38,7 +38,7 @@ class FlywayConfigTest {
 
     @Test
     void migratingAgainDoesNothing() throws SQLException {
-        AlembicPostgres.createDatabase("fw_again");
+        TestPostgres.createDatabase("fw_again");
         migrate("fw_again");
 
         migrate("fw_again");
@@ -48,8 +48,7 @@ class FlywayConfigTest {
 
     @Test
     void anAlembicDatabaseAtHeadIsTakenOverWithItsRows() throws SQLException {
-        AlembicPostgres.createDatabase("fw_alembic");
-        AlembicPostgres.runAlembic("fw_alembic");
+        TestPostgres.createAlembicHeadDatabase("fw_alembic");
         execute("fw_alembic",
                 "insert into food_refs (id, name, dataset_version) values ('KEEP', '남는 행', 'test')");
 
@@ -96,8 +95,8 @@ class FlywayConfigTest {
 
     @Test
     void aSchemaNamedAfterTheUserDoesNotMoveTheHistory() throws SQLException {
-        AlembicPostgres.createDatabase("fw_userschema");
-        execute("fw_userschema", "create schema \"" + AlembicPostgres.username() + "\"");
+        TestPostgres.createDatabase("fw_userschema");
+        execute("fw_userschema", "create schema \"" + TestPostgres.username() + "\"");
 
         migrate("fw_userschema");
         migrate("fw_userschema");
@@ -109,7 +108,7 @@ class FlywayConfigTest {
 
     @Test
     void anAlembicDatabaseIsNotBaselinedAtAnotherVersion() throws SQLException {
-        AlembicPostgres.createDatabase("fw_baseline");
+        TestPostgres.createDatabase("fw_baseline");
         execute("fw_baseline", "create table alembic_version (version_num varchar(32))",
                 "insert into alembic_version values ('" + FlywayConfig.ALEMBIC_HEAD + "')");
 
@@ -137,7 +136,7 @@ class FlywayConfigTest {
     }
 
     private static void refused(String database, String... setup) throws SQLException {
-        AlembicPostgres.createDatabase(database);
+        TestPostgres.createDatabase(database);
         execute(database, setup);
         List<String> before = query(database, TABLES);
 
@@ -154,13 +153,13 @@ class FlywayConfigTest {
     /** application.yml 과 같은 설정. */
     private static FluentConfiguration configure(String database) {
         return Flyway.configure()
-                .dataSource(AlembicPostgres.jdbcUrl(database), AlembicPostgres.username(), AlembicPostgres.password())
+                .dataSource(TestPostgres.jdbcUrl(database), TestPostgres.username(), TestPostgres.password())
                 .defaultSchema("public");
     }
 
     private static Connection open(String database) throws SQLException {
         return DriverManager.getConnection(
-                AlembicPostgres.jdbcUrl(database), AlembicPostgres.username(), AlembicPostgres.password());
+                TestPostgres.jdbcUrl(database), TestPostgres.username(), TestPostgres.password());
     }
 
     private static void execute(String database, String... statements) throws SQLException {

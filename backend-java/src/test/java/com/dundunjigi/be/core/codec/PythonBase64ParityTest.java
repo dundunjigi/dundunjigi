@@ -2,7 +2,6 @@ package com.dundunjigi.be.core.codec;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.dundunjigi.be.support.PythonScript;
 import com.dundunjigi.be.support.recording.RecordingExtension;
 import com.dundunjigi.be.support.recording.Recordings;
 import java.nio.charset.StandardCharsets;
@@ -23,9 +22,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * {@link PythonBase64} 가 테스트 이미지 Python 3.12 의 {@code base64.urlsafe_b64encode} · {@code urlsafe_b64decode(s.encode())}
- * 와 같은지 본다 ({@code src/test/resources/python/base64_cases.py}). Python 의 출력은 녹화한 것을 읽는다
- * ({@link Recordings#pythonOnly}).
+ * {@link PythonBase64} 가 Python 3.12 의 {@code base64.urlsafe_b64encode} · {@code urlsafe_b64decode(s.encode())} 와
+ * 같은지 녹화한 Python 의 출력과 비교한다 ({@link Recordings#recorded}).
  */
 @ExtendWith(RecordingExtension.class)
 class PythonBase64ParityTest {
@@ -43,7 +41,7 @@ class PythonBase64ParityTest {
     static Map<String, List<JsonNode>> python;
 
     @BeforeAll
-    static void runPython() {
+    static void readRecording() {
         Random r = new Random(64);
         String alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_+/====!. \n한";
         for (int i = 0; i < 300; i++) {
@@ -67,9 +65,8 @@ class PythonBase64ParityTest {
         in.put("decode", DECODE);
         in.put("encode", ENCODE);
         String payload = JSON.writeValueAsString(in);
-        JsonNode out = Recordings.pythonOnly("python", Map.of("sha256",
-                        Recordings.sha256(payload.getBytes(StandardCharsets.UTF_8))),
-                () -> JSON.readTree(PythonScript.run("python/base64_cases.py", payload)));
+        JsonNode out = Recordings.recorded("python", Map.of("sha256",
+                Recordings.sha256(payload.getBytes(StandardCharsets.UTF_8))));
         python = new LinkedHashMap<>();
         for (String k : List.of("decode", "encode")) {
             List<JsonNode> rows = new ArrayList<>();
