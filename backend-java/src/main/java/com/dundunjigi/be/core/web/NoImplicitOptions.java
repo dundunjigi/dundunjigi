@@ -2,10 +2,13 @@ package com.dundunjigi.be.core.web;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.Set;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
@@ -25,18 +28,36 @@ public class NoImplicitOptions implements WebMvcConfigurer {
     static final String IMPLICIT_HANDLER =
             "org.springframework.web.servlet.mvc.method.RequestMappingInfoHandlerMapping$HttpOptionsHandler";
 
+    // "/web/" · "/web" 은 WebAssetsConfig 의 view controller — OPTIONS 에 200 을 낸다
+    private static final Set<String> STATIC_FILE_PATTERNS = Set.of("/media/**", "/web/**", "/web/", "/web");
+
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(new HandlerInterceptor() {
             @Override
             public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
                     throws HttpRequestMethodNotSupportedException {
-                if (handler instanceof HandlerMethod m && IMPLICIT_HANDLER.equals(m.getBeanType().getName())) {
+                boolean implicit = handler instanceof HandlerMethod m
+                        && IMPLICIT_HANDLER.equals(m.getBeanType().getName());
+                if (implicit || rejectedByStaticFiles(request)) {
                     // GlobalExceptionHandler 가 다른 405 와 같은 { success, data, error } 로 낸다
                     throw new HttpRequestMethodNotSupportedException(request.getMethod());
                 }
                 return true;
             }
         });
+    }
+
+    /**
+     * 정적 파일({@code /media} · {@code /web})은 Starlette {@code StaticFiles} 처럼 파일이 있든 없든 GET · HEAD 만 받는다.
+     * Spring 은 OPTIONS 에 200, 없는 파일의 다른 메서드에 404 를 낸다. Boot 의 처리기({@code /**} · {@code /webjars/**})는
+     * 건드리지 않는다 — 없는 경로는 404 그대로다.
+     */
+    private static boolean rejectedByStaticFiles(HttpServletRequest request) {
+        Object pattern = request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE);
+        return pattern != null
+                && STATIC_FILE_PATTERNS.contains(pattern.toString())
+                && !HttpMethod.GET.matches(request.getMethod())
+                && !HttpMethod.HEAD.matches(request.getMethod());
     }
 }

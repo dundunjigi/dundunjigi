@@ -4,8 +4,12 @@ import com.dundunjigi.be.core.error.ApiError;
 import com.dundunjigi.be.core.error.ErrorCode;
 import com.dundunjigi.be.core.error.RequestValidationError;
 import jakarta.servlet.http.HttpServletRequest;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.Deque;
 import java.util.List;
 import java.util.Map;
+import org.apache.catalina.connector.ClientAbortException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -25,6 +29,8 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.HandlerMapping;
+import org.springframework.web.util.UriUtils;
 
 /**
  * 예외 → {@code { success, data, error }} 변환. Python {@code backend/app/core/response.py} 와 같은 규칙.
@@ -64,7 +70,7 @@ public class GlobalExceptionHandler {
         // 사용자가 보낸 값(체중 · 키 등 민감 건강정보)을 남기지 않는다. 예외 메시지에도 값이 섞이므로
         // 경로 · 예외 종류 · 필드 이름 · 오류 종류만 찍는다.
         log.warn("요청 검증 실패: path={} kind={} fields={}",
-                request.getRequestURI(), e.getClass().getSimpleName(), fieldErrors(e));
+                loggablePath(request), e.getClass().getSimpleName(), fieldErrors(e));
         return error(ErrorCode.VALIDATION_ERROR, "요청 형식이 올바르지 않습니다.", 422);
     }
 
@@ -75,7 +81,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     ResponseEntity<ApiResponse<Void>> handleUploadTooLarge(MaxUploadSizeExceededException e,
                                                            HttpServletRequest request) {
-        log.warn("업로드 크기 초과: path={}", request.getRequestURI());
+        log.warn("업로드 크기 초과: path={}", loggablePath(request));
         return error(ErrorCode.VALIDATION_ERROR, "이미지 파일은 10MB 를 넘을 수 없습니다.", 422);
     }
 
@@ -85,7 +91,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MultipartException.class)
     ResponseEntity<ApiResponse<Void>> handleMultipart(MultipartException e, HttpServletRequest request) {
-        log.warn("multipart 파싱 실패: path={} causes={}", request.getRequestURI(), causeChain(e));
+        log.warn("multipart 파싱 실패: path={} causes={}", loggablePath(request), causeChain(e));
         String message = hasBoundary(request.getHeader("Content-Type"))
                 ? "Invalid multipart data."
                 : "Missing boundary in multipart.";
@@ -107,13 +113,64 @@ public class GlobalExceptionHandler {
         return java.util.regex.Pattern.compile("(?i);\\s*boundary\\s*=\\s*(?:;|$)").matcher(contentType).find();
     }
 
+    /**
+     * 받는 쪽이 전송 도중에 끊었다(화면 이탈 · 새로고침 · 시간 초과). 서버 오류가 아니고 응답을 쓸 곳도 없다 — Python 처럼
+     * 조용히 넘긴다.
+     */
+    @ExceptionHandler(ClientAbortException.class)
+    void handleClientAbort(HttpServletRequest request) {
+        log.debug("클라이언트가 전송 중에 끊었다: path={}", loggablePath(request));
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<ApiResponse<Void>> handleOther(Exception e, HttpServletRequest request) {
         if (e instanceof ErrorResponse framework) {
             return fromStatus(framework.getStatusCode().value(), e);
         }
-        log.error(describeUnhandled(request.getRequestURI(), e));
+        log.error(describeUnhandled(loggablePath(request), e));
         return internalError(500);
+    }
+
+    private static final String MEDIA_PATTERN = "/media/**";
+
+    /** 사진 경로는 이미지 키라 로그에 남기지 않는다. 클라이언트가 끊긴 전송 실패도 여기로 온다. */
+    static String loggablePath(HttpServletRequest request) {
+        return MEDIA_PATTERN.equals(request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE))
+                ? MEDIA_PATTERN
+                : loggablePath(request.getRequestURI());
+    }
+
+    /**
+     * 원문 URI 만 아는 곳({@link WrappedErrorController})용. {@code /%6Dedia} · {@code /./media} · {@code /media;x} 도
+     * 사진으로 나가므로 원문과 함께 풀어 정리한 경로도 본다.
+     */
+    static String loggablePath(String uri) {
+        boolean media = uri.replaceAll("^/+", "/").startsWith("/media/") || normalized(uri).startsWith("/media/");
+        return media ? MEDIA_PATTERN : uri;
+    }
+
+    /** 경로 매개변수({@code ;…})를 떼고, 퍼센트 인코딩을 풀고, {@code .} · {@code ..} · 겹친 {@code /} 를 정리한다. */
+    private static String normalized(String uri) {
+        Deque<String> segments = new ArrayDeque<>();
+        for (String raw : uri.split("/")) {
+            for (String segment : decoded(raw.replaceFirst(";.*", "")).split("/")) {
+                if (segment.equals("..")) {
+                    segments.pollLast();
+                } else if (!segment.isEmpty() && !segment.equals(".")) {
+                    segments.addLast(segment);
+                }
+            }
+        }
+        return "/" + String.join("/", segments);
+    }
+
+    /** 잘못된 인코딩은 그대로 둔다 — 로그를 남기다 예외를 내지 않는다. */
+    private static String decoded(String segment) {
+        try {
+            return UriUtils.decode(segment, StandardCharsets.UTF_8);
+        } catch (IllegalArgumentException e) {
+            return segment;
+        }
     }
 
     /** 처리되지 않은 예외의 응답. 메시지에 내부 정보를 싣지 않는다. */

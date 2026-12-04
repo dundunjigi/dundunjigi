@@ -9,6 +9,7 @@ services:
   api-java:
     build:
       context: ../backend-java
+      target: app
     image: glp1-be-java
     container_name: glp1-api-java
     ports:
@@ -43,6 +44,7 @@ services:
   worker-java:
     build:
       context: ../backend-java
+      target: app
     image: glp1-be-java
     container_name: glp1-worker-java
     profiles: [java-worker]
