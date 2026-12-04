@@ -35,12 +35,12 @@
 
 ```bash
 cd backend && pytest -q          # Testcontainers 로 Postgres 를 띄운다 → Docker 가 켜져 있어야 한다
-cd backend-java && ./gradlew test   # Testcontainers 로 Postgres + Alembic 을 띄운다 → Docker 필요
+cd backend-java && ./gradlew test   # Testcontainers 로 Postgres 를 띄운다(스키마는 Flyway) → Docker 필요
 cd ai && python -m pytest -q     # 모델 호출은 모킹 — 키 불필요. CI(AI tests)와 같은 명령
 cd frontend && flutter analyze && flutter test
 ```
 
-- 테이블 정의의 정본은 `backend/app/models/` 다. 스키마를 바꾸면 Alembic revision 을 추가하고(`--autogenerate` 결과는 눈으로 검토), 이미 머지된 revision 은 고치지 않는다.
+- 스키마의 정본은 `backend-java/src/main/resources/db/migration/`(Flyway)다. 적용된 파일은 고치지 않고 새 버전 파일을 더한다. Alembic(`backend/alembic/`)은 동결했다 — `backend/` 를 지우기 전까지는 스키마를 바꾸지 않는다([backend-java/README.md](backend-java/README.md)).
 - 로컬 실행 · 포트 · `.env` 설정은 [README.md](README.md#로컬-실행) 를 따른다.
 
 ---
