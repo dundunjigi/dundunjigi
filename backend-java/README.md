@@ -146,6 +146,10 @@ Python(FastAPI · pydantic v2)이 받고 내는 JSON 과 같아야 한다. 그�
 | `POST /api/v1/chat/conversations` 에 형식이 깨진 `Content-Type` — `garbage` · `application` · `application/json; foo` 에 빈 본문, `application/json; foo` 에 `{}` | 201 | 422 — 맞추려면 공통 Content-Type 처리를 바꿔야 한다. 정상 클라이언트는 이런 헤더를 보내지 않는다 |
 | `chat.reply` 의 AI 호출 실패 때 `task_queue.result.reason` | `AI_ERROR:<Python 예외 이름>` | `AI_ERROR:<Java 예외 이름>` — 내부 기록만 다르고 답변 · 작업 상태는 같다 |
 | `/chat` 응답이 객체가 아닌 JSON(배열 · 숫자 등) | reason `BAD_RESPONSE` | AI 클라이언트 오류가 되어 reason `AI_ERROR:AiUnavailableException`. 답변 `FAILED` · 작업 `DONE` 은 같다 |
+| `/media` (끝 `/` 없음) | 307 → `/media/` (그 뒤 404) | 404 — 앱 · AI 는 파일 URL 만 쓴다 (`MediaContractTest`) |
+| `/media/**` 의 만족할 수 없는 · 형식이 깨진 `Range` | 416 빈 본문 · 400 `Malformed range header.` | 둘 다 416 `{ success, data, error }` — 클라이언트는 `Range` 를 보내지 않는다. 정상 범위의 206 은 같다(여러 구간의 boundary 값만 다르다) |
+| `/media/**` 의 업로드가 만들지 않는 확장자 `.heic` · `.heif` · `.txt` | `image/heic` · `image/heif` · `text/plain; charset=utf-8` | `application/octet-stream` · `application/octet-stream` · `text/plain` — 업로드는 jpg · png · webp 만 만든다 |
+| `/media/**` 의 `ETag` 값 | 수정 시각 · 크기의 해시 | 수정 시각 · 크기 — 값은 맞추지 않는다. 전환 직후 한 번 다시 받는다 |
 
 ## 계약 비교 테스트
 

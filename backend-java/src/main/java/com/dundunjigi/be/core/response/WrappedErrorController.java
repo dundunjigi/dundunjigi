@@ -33,7 +33,7 @@ public class WrappedErrorController implements ErrorController {
             if (request.getAttribute(RequestDispatcher.ERROR_EXCEPTION) instanceof Throwable e) {
                 // 메시지는 남기지 않는다 — GlobalExceptionHandler 와 같은 규칙
                 Object uri = request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI);
-                log.error(GlobalExceptionHandler.describeUnhandled(String.valueOf(uri), e));
+                log.error(GlobalExceptionHandler.describeUnhandled(GlobalExceptionHandler.loggablePath(String.valueOf(uri)), e));
             }
             return GlobalExceptionHandler.internalError(status);
         }

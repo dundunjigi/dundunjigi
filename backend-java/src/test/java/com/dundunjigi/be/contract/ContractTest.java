@@ -54,7 +54,7 @@ public abstract class ContractTest {
         registry.add("storage.local-dir", () -> MEDIA_DIR.toString());
     }
 
-    private static final Path MEDIA_DIR = mediaDir();
+    protected static final Path MEDIA_DIR = mediaDir();
 
     private static Path mediaDir() {
         try {

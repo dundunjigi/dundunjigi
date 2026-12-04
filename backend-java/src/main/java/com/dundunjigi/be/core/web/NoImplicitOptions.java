@@ -3,11 +3,14 @@ package com.dundunjigi.be.core.web;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.HandlerInterceptor;
+import org.springframework.web.servlet.HandlerMapping;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.resource.ResourceHttpRequestHandler;
 
 /**
  * Spring 이 OPTIONS 에 자동으로 답하는 200(Allow 헤더만)을 막고, 다른 안 받는 메서드처럼 405 로 낸다.
@@ -31,12 +34,25 @@ public class NoImplicitOptions implements WebMvcConfigurer {
             @Override
             public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
                     throws HttpRequestMethodNotSupportedException {
-                if (handler instanceof HandlerMethod m && IMPLICIT_HANDLER.equals(m.getBeanType().getName())) {
+                boolean implicit = handler instanceof HandlerMethod m
+                        && IMPLICIT_HANDLER.equals(m.getBeanType().getName());
+                if (implicit || rejectedByStaticFiles(handler, request)) {
                     // GlobalExceptionHandler 가 다른 405 와 같은 { success, data, error } 로 낸다
                     throw new HttpRequestMethodNotSupportedException(request.getMethod());
                 }
                 return true;
             }
         });
+    }
+
+    /**
+     * 정적 파일({@code /media})은 Starlette {@code StaticFiles} 처럼 파일이 있든 없든 GET · HEAD 만 받는다. Spring 은 OPTIONS 에
+     * 200, 없는 파일의 다른 메서드에 404 를 낸다. Boot 기본 처리기({@code /**})는 건드리지 않는다 — 없는 경로는 404 그대로다.
+     */
+    private static boolean rejectedByStaticFiles(Object handler, HttpServletRequest request) {
+        return handler instanceof ResourceHttpRequestHandler
+                && !"/**".equals(request.getAttribute(HandlerMapping.BEST_MATCHING_PATTERN_ATTRIBUTE))
+                && !HttpMethod.GET.matches(request.getMethod())
+                && !HttpMethod.HEAD.matches(request.getMethod());
     }
 }

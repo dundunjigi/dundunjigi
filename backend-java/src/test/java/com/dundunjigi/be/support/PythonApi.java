@@ -3,6 +3,7 @@ package com.dundunjigi.be.support;
 import java.time.Duration;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.images.builder.Transferable;
 
 /**
  * Python BE(uvicorn)를 {@link AlembicPostgres} 와 같은 DB 에 붙여 띄운다. 계약 비교 테스트의 정본 쪽. JVM 당 한 번.
@@ -42,5 +43,11 @@ public final class PythonApi {
             AlembicPostgres.stopOnExit(container); // Ryuk 없이(Windows) 돌려도 컨테이너가 남지 않게
         }
         return "http://" + api.getHost() + ":" + api.getMappedPort(8000);
+    }
+
+    /** Python 쪽 로컬 저장 폴더(이미지 WORKDIR {@code /srv} 의 {@code var/media})에 파일을 둔다. */
+    public static synchronized void putMediaFile(String key, byte[] data) {
+        baseUrl();
+        api.copyFileToContainer(Transferable.of(data), "/srv/var/media/" + key);
     }
 }

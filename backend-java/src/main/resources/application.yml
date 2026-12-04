@@ -40,6 +40,10 @@ logging:
     # 실제로 남기는 건 자식 로거 ContainerBase.[엔진].[localhost].[/].[dispatcherServlet] 인데, 내장 Tomcat 엔진 이름은
     # 고정이 아니다(JVM 에 여럿 뜨면 Tomcat, Tomcat-1, …). 이름에 묶이지 않게 부모 로거를 끈다.
     org.apache.catalina.core.ContainerBase: OFF
+    # 정적 파일 처리기는 거절한 경로(= 이미지 키)를 경고로 남긴다
+    org.springframework.web.servlet.resource: "OFF"
+    # Tomcat 은 요청 줄에 못 쓰는 글자가 있으면 그 경로를 통째로 INFO(반복은 DEBUG)로 남긴다. 오류 로그는 남긴다.
+    org.apache.coyote.http11.Http11Processor: WARN
 
 server:
   # Python api 와 같은 컨테이너 포트. 호스트에서 둘을 함께 띄우면 SERVER_PORT 로 바꾼다.

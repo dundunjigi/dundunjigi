@@ -64,7 +64,7 @@ public class GlobalExceptionHandler {
         // 사용자가 보낸 값(체중 · 키 등 민감 건강정보)을 남기지 않는다. 예외 메시지에도 값이 섞이므로
         // 경로 · 예외 종류 · 필드 이름 · 오류 종류만 찍는다.
         log.warn("요청 검증 실패: path={} kind={} fields={}",
-                request.getRequestURI(), e.getClass().getSimpleName(), fieldErrors(e));
+                loggablePath(request.getRequestURI()), e.getClass().getSimpleName(), fieldErrors(e));
         return error(ErrorCode.VALIDATION_ERROR, "요청 형식이 올바르지 않습니다.", 422);
     }
 
@@ -75,7 +75,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     ResponseEntity<ApiResponse<Void>> handleUploadTooLarge(MaxUploadSizeExceededException e,
                                                            HttpServletRequest request) {
-        log.warn("업로드 크기 초과: path={}", request.getRequestURI());
+        log.warn("업로드 크기 초과: path={}", loggablePath(request.getRequestURI()));
         return error(ErrorCode.VALIDATION_ERROR, "이미지 파일은 10MB 를 넘을 수 없습니다.", 422);
     }
 
@@ -85,7 +85,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MultipartException.class)
     ResponseEntity<ApiResponse<Void>> handleMultipart(MultipartException e, HttpServletRequest request) {
-        log.warn("multipart 파싱 실패: path={} causes={}", request.getRequestURI(), causeChain(e));
+        log.warn("multipart 파싱 실패: path={} causes={}", loggablePath(request.getRequestURI()), causeChain(e));
         String message = hasBoundary(request.getHeader("Content-Type"))
                 ? "Invalid multipart data."
                 : "Missing boundary in multipart.";
@@ -112,8 +112,13 @@ public class GlobalExceptionHandler {
         if (e instanceof ErrorResponse framework) {
             return fromStatus(framework.getStatusCode().value(), e);
         }
-        log.error(describeUnhandled(request.getRequestURI(), e));
+        log.error(describeUnhandled(loggablePath(request.getRequestURI()), e));
         return internalError(500);
+    }
+
+    /** 사진 경로는 이미지 키라 로그에 남기지 않는다. 클라이언트가 끊긴 전송 실패도 여기로 온다. */
+    static String loggablePath(String uri) {
+        return uri.replaceAll("^/+", "/").startsWith("/media/") ? "/media/**" : uri;
     }
 
     /** 처리되지 않은 예외의 응답. 메시지에 내부 정보를 싣지 않는다. */
