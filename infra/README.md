@@ -126,6 +126,8 @@ python smoke-java-only.py      # API 전체 흐름 · 사진 · 웹 · 큐 · �
 - 평가용 웹: http://127.0.0.1:8000/web/ (`release` 이미지라 처음 빌드는 Flutter 때문에 오래 걸린다)
 - AI 는 스텁이라 문장은 고정값이다. 실제 AI 는 확인 범위가 아니다.
 - 스키마는 api 가 기동할 때 Flyway 가 만든다. Alembic 으로 만든 기존 볼륨은 데이터를 둔 채 넘겨받는다.
+- 이 변경 전에 띄운 `glp1-java-only` 프로젝트는 `up` 에 `--remove-orphans` 를 한 번 붙인다(예전 `migrate` 컨테이너만 지우고 볼륨은 그대로 둔다).
+- api 가 기동을 거부하고 java-only 볼륨이 이전 Alembic 버전이라면 이 스택에는 올리는 경로가 없다. `docker compose -f docker-compose.java-only.yml down -v` 로 볼륨째 다시 만든다(검사용 DB 데이터가 지워진다).
 - 내리기: `docker compose -f docker-compose.java-only.yml down` (데이터까지 지우려면 `down -v`)
 
 ---
