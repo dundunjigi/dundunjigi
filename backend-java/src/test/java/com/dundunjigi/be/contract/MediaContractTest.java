@@ -109,6 +109,13 @@ class MediaContractTest extends ContractTest {
         both(method, "/nope", Map.of(), null);
     }
 
+    /** 405 규칙은 {@code /media} · {@code /web} 에만 건다 — Boot 의 {@code /webjars/**} 처리기는 Python 처럼 404 다. */
+    @ParameterizedTest
+    @ValueSource(strings = {"POST", "OPTIONS"})
+    void otherMethodsUnderWebjarsStayNotFound(String method) {
+        both(method, "/webjars/nope.js", Map.of(), null);
+    }
+
     @ParameterizedTest
     @ValueSource(strings = {"jpg", "webp"})
     void partOfAFileMatches(String extension) {

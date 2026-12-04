@@ -65,6 +65,7 @@ SPRING_PROFILES_ACTIVE=worker JAVA_TASK_TYPES=meal.analyze ./gradlew bootRun
 
 - `STORAGE_TYPE=local` (기본값)이면 Java API 가 `LOCAL_STORAGE_DIR` (기본 `var/media`)에 사진을 쓴다. Compose 에서는 Python API 와 `media` 볼륨을 공유한다. 앱에는 `/media/meals/…` 경로를 주고, AI 에는 `LOCAL_STORAGE_BASE_URL` 에 키를 붙인 주소를 준다. Python API 가 파일을 내려준다.
 - `STORAGE_TYPE=s3` 이면 API 와 워커에 같은 `S3_BUCKET` 을 설정한다. API 가 사진을 업로드하고 API · 워커는 조회할 때 서명한 URL 을 발급한다.
+- `/media` 의 webp 는 Python 이미지(python:3.12-slim)의 `mimetypes` 에 맞춰 일부러 `application/octet-stream` 으로 낸다. M6b 에서 AI 담당과 다시 정한다.
 - 업로드는 JPEG · PNG · WebP, 사진 한 장당 10 MiB까지 받는다. 파일을 저장한 뒤 DB 트랜잭션을 시작하므로 DB 쓰기에 실패하면 저장소에 파일이 남을 수 있다.
 
 ## 이 파트가 지켜야 하는 절대 규칙
@@ -149,6 +150,7 @@ Python(FastAPI · pydantic v2)이 받고 내는 JSON 과 같아야 한다. 그�
 | `/media` (끝 `/` 없음) | 307 → `/media/` (그 뒤 404) | 404 — 앱 · AI 는 파일 URL 만 쓴다 (`MediaContractTest`) |
 | `/media/**` 의 만족할 수 없는 · 형식이 깨진 `Range` | 416 빈 본문 · 400 `Malformed range header.` | 둘 다 416 `{ success, data, error }` — 클라이언트는 `Range` 를 보내지 않는다. 정상 범위의 206 은 같다(여러 구간의 boundary 값만 다르다) |
 | `/media/**` 의 업로드가 만들지 않는 확장자 `.heic` · `.heif` · `.txt` | `image/heic` · `image/heif` · `text/plain; charset=utf-8` | `application/octet-stream` · `application/octet-stream` · `text/plain` — 업로드는 jpg · png · webp 만 만든다 |
+| `/media/**` 의 없는 파일에 `HEAD` | 404 에 `content-length` 를 보낸다 | 404 에 `content-length` 가 없다 |
 | `/media/**` 의 `ETag` 값 | 수정 시각 · 크기의 해시 | 수정 시각 · 크기 — 값은 맞추지 않는다. 전환 직후 한 번 다시 받는다 |
 
 ## 계약 비교 테스트
