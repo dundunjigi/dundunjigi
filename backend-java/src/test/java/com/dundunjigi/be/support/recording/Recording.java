@@ -6,6 +6,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.time.DateTimeException;
 import java.time.Duration;
 import java.time.Instant;
@@ -25,15 +26,18 @@ import tools.jackson.databind.node.ObjectNode;
 /**
  * 녹화 키 하나의 세션. 파일 {@code <root>/<file>.json} 은 {@code {"<key>": {"at", "calls": [{"label", "input", "output"}]}}} 모양이다.
  *
- * <p>입력은 매번 달라지는 부분을 지우고 저장 · 비교한다: UUID 는 {@code <uuid>}, 소수 셋째 자리 이상까지 적혀 있고 세션 시계와
- * {@link #NOW_WINDOW} 안인 ISO 시각은 {@code <now>}. 그 밖의 시각은 그대로 비교한다.
+ * <p>입력은 매번 달라지는 부분을 지우고 저장 · 비교한다: UUID 는 {@code <uuid>}, 소수 자리와 오프셋이 있고 세션 시계와
+ * {@link #NOW_WINDOW} 안인 ISO 시각은 {@code <now>}. 그 밖의 시각(소수 자리가 없는 것 포함)은 그대로 비교한다.
+ *
+ * <p>REPLAY 에서 자기 항목이 없는 세션은 둘러싼 클래스 세션의 시계를 잇는다. 그래서 테스트가 적히면 둘러싼 클래스 세션은 호출이
+ * 없어도 {@code at} 만 든 항목을 남긴다({@code @BeforeAll} 이 심는 날짜가 녹화한 날이 되도록).
  */
 final class Recording {
 
     private static final Pattern UUID =
             Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}");
-    private static final Pattern PRECISE_TIME =
-            Pattern.compile("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3,9}(?:Z|[+-]\\d{2}:\\d{2})");
+    private static final Pattern FRACTIONAL_TIME =
+            Pattern.compile("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{1,9}(?:Z|[+-]\\d{2}:\\d{2})");
     private static final Duration NOW_WINDOW = Duration.ofMinutes(5);
 
     private final Path path;
@@ -44,12 +48,17 @@ final class Recording {
     private final Duration offset;
     /** 파일에 있던 호출. 녹화가 없으면 null. REPLAY 와 UPDATE 의 pythonOnly 가 읽는다. */
     private final ArrayNode recorded;
+    /** 이 세션을 둘러싼 클래스 세션. 없으면 null. */
+    private final Recording enclosing;
+    /** 안쪽 세션이 적었다. 호출이 없어도 {@code at} 을 남긴다. */
+    private boolean entryRequired;
     /** PYTHON · UPDATE 에서 새로 적을 호출. */
     private final List<JsonNode> calls = new ArrayList<>();
     private int next;
     private boolean answered;
 
-    private Recording(Path path, String file, String key, Mode mode, Instant at, Duration offset, ArrayNode recorded) {
+    private Recording(Path path, String file, String key, Mode mode, Instant at, Duration offset, ArrayNode recorded,
+            Recording enclosing) {
         this.path = path;
         this.file = file;
         this.key = key;
@@ -57,18 +66,30 @@ final class Recording {
         this.at = at;
         this.offset = offset;
         this.recorded = recorded;
+        this.enclosing = enclosing;
     }
 
     static Recording open(Path root, String file, String key, Mode mode) {
+        return open(root, file, key, mode, null);
+    }
+
+    static Recording open(Path root, String file, String key, Mode mode, Recording enclosing) {
+        Path resources = root.toAbsolutePath().getParent();
+        if (mode != Mode.REPLAY && !Files.isDirectory(resources)) {
+            throw new IllegalStateException("녹화를 적을 곳이 없다. 작업 폴더가 backend-java 인지 확인한다: " + resources);
+        }
         Path path = root.resolve(file + ".json");
         JsonNode entry = mode == Mode.PYTHON ? null : load(path).get(key);
         ArrayNode recorded = entry == null ? null : (ArrayNode) entry.get("calls");
         Instant now = Instant.now();
         if (mode == Mode.REPLAY && entry != null) {
             Instant at = Instant.parse(entry.get("at").asString());
-            return new Recording(path, file, key, mode, at, Duration.between(now, at), recorded);
+            return new Recording(path, file, key, mode, at, Duration.between(now, at), recorded, enclosing);
         }
-        return new Recording(path, file, key, mode, now, Duration.ZERO, recorded);
+        if (mode == Mode.REPLAY && enclosing != null) {
+            return new Recording(path, file, key, mode, enclosing.at, enclosing.offset, recorded, enclosing);
+        }
+        return new Recording(path, file, key, mode, now, Duration.ZERO, recorded, enclosing);
     }
 
     String name() {
@@ -134,15 +155,31 @@ final class Recording {
             }
             return;
         }
-        if (answered) {
+        if (answered || (calls.isEmpty() && entryRequired)) {
             ObjectNode entry = Recordings.MAPPER.createObjectNode();
             entry.put("at", at.toString());
             entry.putArray("calls").addAll(calls);
             save(entry);
-        } else if (calls.isEmpty()) {
+            if (enclosing != null) {
+                enclosing.requireEntry();
+            }
+        } else if (calls.isEmpty() && !holdsOnlyTheInstant()) {
             save(null);
         }
         // 읽기만 한 세션은 파일을 건드리지 않는다
+    }
+
+    private synchronized void requireEntry() {
+        entryRequired = true;
+        if (enclosing != null) {
+            enclosing.requireEntry();
+        }
+    }
+
+    /** 파일의 이 키가 호출 없이 {@code at} 만 든 항목인가. 안쪽 세션을 위한 것이라 남은 녹화가 아니다. */
+    private boolean holdsOnlyTheInstant() {
+        JsonNode entry = load(path).get(key);
+        return entry != null && entry.get("calls").isEmpty();
     }
 
     private JsonNode replayNext(String label, JsonNode input) {
@@ -196,7 +233,7 @@ final class Recording {
     private String normalize(String text) {
         Instant now = now();
         String withoutIds = UUID.matcher(text).replaceAll("<uuid>");
-        return PRECISE_TIME.matcher(withoutIds).replaceAll(m -> isNear(m.group(), now) ? "<now>" : m.group());
+        return FRACTIONAL_TIME.matcher(withoutIds).replaceAll(m -> isNear(m.group(), now) ? "<now>" : m.group());
     }
 
     private static boolean isNear(String time, Instant now) {
@@ -243,7 +280,14 @@ final class Recording {
                     .with(new DefaultPrettyPrinter().withObjectIndenter(indenter).withArrayIndenter(indenter))
                     .writeValueAsString(out);
             Files.createDirectories(path.getParent());
-            Files.writeString(path, escapeLoneSurrogates(text) + "\n", StandardCharsets.UTF_8);
+            // 쓰다가 끊겨도 기존 녹화가 깨지지 않게 같은 폴더의 임시 파일을 옮긴다
+            Path temporary = Files.createTempFile(path.getParent(), file, ".tmp");
+            try {
+                Files.writeString(temporary, escapeLoneSurrogates(text) + "\n", StandardCharsets.UTF_8);
+                Files.move(temporary, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+            } finally {
+                Files.deleteIfExists(temporary);
+            }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

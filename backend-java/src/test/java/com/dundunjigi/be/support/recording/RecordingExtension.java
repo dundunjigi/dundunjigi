@@ -1,6 +1,5 @@
 package com.dundunjigi.be.support.recording;
 
-import com.dundunjigi.be.support.recording.Recordings.Mode;
 import org.junit.jupiter.api.extension.AfterAllCallback;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeAllCallback;
@@ -28,9 +27,8 @@ public final class RecordingExtension
     public void afterAll(ExtensionContext context) {
         Recording session = context.getStore(NAMESPACE).remove(classSlot(context), Recording.class);
         if (session != null) {
-            // PYTHON 의 클래스 세션은 Python 의 답 자체라 테스트 결과와 무관하게 남긴다
-            Recordings.closeClass(session,
-                    Recordings.mode() == Mode.PYTHON || context.getExecutionException().isEmpty());
+            // 실패한 @BeforeAll 이 멀쩡한 녹화를 덮어쓰지 않게 한다. 테스트의 실패는 여기에 잡히지 않는다
+            Recordings.closeClass(session, context.getExecutionException().isEmpty());
         }
     }
 
