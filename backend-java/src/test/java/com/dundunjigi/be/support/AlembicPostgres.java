@@ -88,6 +88,7 @@ public final class AlembicPostgres {
     public static synchronized void migrateWithFlyway(String database) {
         Flyway.configure()
                 .dataSource(jdbcUrl(database), POSTGRES.getUsername(), POSTGRES.getPassword())
+                .defaultSchema("public") // application.yml 과 같다
                 .load()
                 .migrate();
     }

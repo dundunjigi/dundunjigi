@@ -13,6 +13,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.configuration.FluentConfiguration;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.env.YamlPropertySourceLoader;
 import org.springframework.core.io.ClassPathResource;
@@ -89,6 +90,45 @@ class FlywayConfigTest {
     }
 
     @Test
+    void aPublicSchemaWithOnlyAFunctionIsRefused() throws SQLException {
+        refused("fw_function", "create function somebody_else() returns int language sql as 'select 1'");
+    }
+
+    @Test
+    void aSchemaNamedAfterTheUserDoesNotMoveTheHistory() throws SQLException {
+        AlembicPostgres.createDatabase("fw_userschema");
+        execute("fw_userschema", "create schema \"" + AlembicPostgres.username() + "\"");
+
+        migrate("fw_userschema");
+        migrate("fw_userschema");
+
+        assertThat(query("fw_userschema",
+                        "select schemaname from pg_tables where tablename = 'flyway_schema_history'"))
+                .containsExactly("public");
+    }
+
+    @Test
+    void anAlembicDatabaseIsNotBaselinedAtAnotherVersion() throws SQLException {
+        AlembicPostgres.createDatabase("fw_baseline");
+        execute("fw_baseline", "create table alembic_version (version_num varchar(32))",
+                "insert into alembic_version values ('" + FlywayConfig.ALEMBIC_HEAD + "')");
+
+        assertThatThrownBy(() -> FlywayConfig.migrate(configure("fw_baseline").baselineVersion("2").load()))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("baseline-version");
+        assertThat(query("fw_baseline", TABLES)).containsExactly("alembic_version");
+    }
+
+    @Test
+    void theApplicationPinsTheSchemaAndTheBaselineVersion() throws IOException {
+        var yaml = new YamlPropertySourceLoader()
+                .load("api", new ClassPathResource("application.yml")).get(0);
+
+        assertThat(yaml.getProperty("spring.flyway.default-schema")).isEqualTo("public");
+        assertThat(String.valueOf(yaml.getProperty("spring.flyway.baseline-version"))).isEqualTo("1");
+    }
+
+    @Test
     void theWorkerProfileDoesNotMigrate() throws IOException {
         var sources = new YamlPropertySourceLoader()
                 .load("worker", new ClassPathResource("application-worker.yml"));
@@ -108,9 +148,14 @@ class FlywayConfigTest {
     }
 
     private static void migrate(String database) {
-        FlywayConfig.migrate(Flyway.configure()
+        FlywayConfig.migrate(configure(database).load());
+    }
+
+    /** application.yml 과 같은 설정. */
+    private static FluentConfiguration configure(String database) {
+        return Flyway.configure()
                 .dataSource(AlembicPostgres.jdbcUrl(database), AlembicPostgres.username(), AlembicPostgres.password())
-                .load());
+                .defaultSchema("public");
     }
 
     private static Connection open(String database) throws SQLException {

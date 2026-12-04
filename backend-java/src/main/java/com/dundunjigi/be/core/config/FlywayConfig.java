@@ -23,6 +23,9 @@ public class FlywayConfig {
     /** V1 이 옮겨 온 Alembic revision. */
     static final String ALEMBIC_HEAD = "3a9c7e5b2d41";
 
+    /** {@link #ALEMBIC_HEAD} 의 스키마에 해당하는 Flyway 버전. */
+    private static final String BASELINE_VERSION = "1";
+
     private static final Logger log = LoggerFactory.getLogger(FlywayConfig.class);
 
     private enum State { EMPTY, MANAGED, ALEMBIC_HEAD_DATABASE, REFUSED }
@@ -39,7 +42,12 @@ public class FlywayConfig {
                     + " 도 아닌데 비어 있지 않다. Alembic DB 라면 먼저 " + ALEMBIC_HEAD + " 까지 올린다");
         }
         if (state == State.ALEMBIC_HEAD_DATABASE) {
-            log.info("Alembic {} DB 를 Flyway 버전 1 로 넘겨받는다", ALEMBIC_HEAD);
+            String configured = flyway.getConfiguration().getBaselineVersion().getVersion();
+            if (!BASELINE_VERSION.equals(configured)) {
+                throw new IllegalStateException("Alembic " + ALEMBIC_HEAD + " DB 는 버전 " + BASELINE_VERSION
+                        + " 로만 넘겨받는다. 설정된 baseline-version: " + configured);
+            }
+            log.info("Alembic {} DB 를 Flyway 버전 {} 로 넘겨받는다", ALEMBIC_HEAD, BASELINE_VERSION);
             flyway.baseline();
         }
         flyway.migrate();
@@ -63,6 +71,8 @@ public class FlywayConfig {
             boolean occupied = exists(s, "select exists (select 1 from pg_class c join pg_namespace n"
                     + " on n.oid = c.relnamespace where n.nspname = 'public')"
                     + " or exists (select 1 from pg_type t join pg_namespace n on n.oid = t.typnamespace"
+                    + " where n.nspname = 'public')"
+                    + " or exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace"
                     + " where n.nspname = 'public')");
             return occupied ? State.REFUSED : State.EMPTY;
         } catch (SQLException e) {
