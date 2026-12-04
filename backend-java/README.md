@@ -4,7 +4,7 @@ Python `backend/` 를 Java + Spring Boot 로 옮기는 중이다. 설계와 전�
 전환이 끝날 때까지 두 BE 가 **같은 DB** 를 쓰고, 엔드포인트 묶음별로 Caddy 경로를 넘긴다.
 
 - 스택: Java 21 · Spring Boot · Spring Data JPA · PostgreSQL
-- M3c에서 식사 상세 조회 · 삭제 · 확정 · 평가 · 피드백 · 포만감 체크인을 옮겼다. M4a에서 홈 · 대시보드 조회를 옮겼다. M4b에서 장기 피드백 조회 · 새로고침과 `feedback.long` 작업을 옮겼다. M5a에서 채팅 API(대화 만들기 · 메시지 보내기 · 조회)를 옮겼다. 답변을 만드는 `chat.reply` 작업은 아직 Python 워커가 처리한다. 스테이징 Caddy 는 `infra/caddy/java-routes` 에 적힌 경로를 Java 로 보내고, 운영 트래픽은 Python 이 받는다. [스테이징 배포 구성](../infra/README.md#java-be-공존)
+- M3c에서 식사 상세 조회 · 삭제 · 확정 · 평가 · 피드백 · 포만감 체크인을 옮겼다. M4a에서 홈 · 대시보드 조회를 옮겼다. M4b에서 장기 피드백 조회 · 새로고침과 `feedback.long` 작업을 옮겼다. M5a에서 채팅 API(대화 만들기 · 메시지 보내기 · 조회)를 옮겼다. M5b에서 답변을 만드는 `chat.reply` 작업을 옮겼다. 스테이징 Caddy 는 `infra/caddy/java-routes` 에 적힌 경로를 Java 로 보내고, 운영 트래픽은 Python 이 받는다. [스테이징 배포 구성](../infra/README.md#java-be-공존)
 
 | 엔드포인트 | 비고 |
 |---|---|
@@ -59,7 +59,7 @@ SPRING_PROFILES_ACTIVE=worker JAVA_TASK_TYPES=meal.analyze ./gradlew bootRun
 - 기동 검사(Python 과 같은 식): `1 ≤ threads ≤ pool+overflow`, `lease > timeout`. 어긋나면 부팅 시점에 실패한다.
 - 하트비트로 lease 를 연장한다. SIGTERM 이면 진행 중인 작업을 끝낸 뒤 종료한다(release 하지 않음).
 - 사진 등록 시 API 가 식사와 분석 작업을 같은 트랜잭션에 저장한다. 워커는 큐에서 작업을 가져와 AI 를 호출하고 분석 결과와 작업 완료를 함께 커밋한다.
-- `JAVA_TASK_TYPES=meal.analyze,feedback.meal,feedback.long`으로 사진 분석, 단기 피드백, 장기 피드백을 모두 Java 워커에 맡긴다. 식사 피드백 작업은 확정 시점의 평가를 기준으로 처리하고, 응답을 저장하기 전에 식사와 평가가 바뀌었는지 확인한다. 장기 피드백 작업은 세 축 점수가 모두 있는 날이 3일 미만이면 AI 를 부르지 않고 같은 기간(유형 · 시작일)의 저장된 피드백을 지운다.
+- `JAVA_TASK_TYPES=meal.analyze,feedback.meal,feedback.long,chat.reply`으로 사진 분석, 단기 피드백, 장기 피드백, 채팅 답변을 모두 Java 워커에 맡긴다. 식사 피드백 작업은 확정 시점의 평가를 기준으로 처리하고, 응답을 저장하기 전에 식사와 평가가 바뀌었는지 확인한다. 장기 피드백 작업은 세 축 점수가 모두 있는 날이 3일 미만이면 AI 를 부르지 않고 같은 기간(유형 · 시작일)의 저장된 피드백을 지운다. 채팅 답변 작업은 AI 가 실패하면 재시도하지 않고 답변을 `FAILED` 로 닫는다(FE 는 30초만 기다린다).
 
 ## 식사 사진 저장소
 
@@ -144,6 +144,8 @@ Python(FastAPI · pydantic v2)이 받고 내는 JSON 과 같아야 한다. 그�
 | 투약 본문에서 한 필드를 두 이름으로 함께 (`{"doseMg":0.5,"dose_mg":1}`) | **pydantic 버전에 따라 다르다** — 테스트 이미지(requirements.txt 에 pydantic 미고정, 빌드 때 최신)는 422, 로컬 pydantic 2.13.5 는 별칭 값을 쓰고 200 | 422 — 계약 비교의 정본(테스트 이미지)에 맞췄다. 운영 Python 이미지가 다른 버전으로 빌드되면 갈릴 수 있다 |
 | AI 응답에 `NaN` · `Infinity` 리터럴 | `json` 이 받아 들인다 | Jackson 이 거부해 재시도 가능한 실패(`AiUnavailableException`)가 된다. 실제 AI(FastAPI, `allow_nan=False`)는 보내지 않는다 |
 | `POST /api/v1/chat/conversations` 에 형식이 깨진 `Content-Type` — `garbage` · `application` · `application/json; foo` 에 빈 본문, `application/json; foo` 에 `{}` | 201 | 422 — 맞추려면 공통 Content-Type 처리를 바꿔야 한다. 정상 클라이언트는 이런 헤더를 보내지 않는다 |
+| `chat.reply` 의 AI 호출 실패 때 `task_queue.result.reason` | `AI_ERROR:<Python 예외 이름>` | `AI_ERROR:<Java 예외 이름>` — 내부 기록만 다르고 답변 · 작업 상태는 같다 |
+| `/chat` 응답이 객체가 아닌 JSON(배열 · 숫자 등) | reason `BAD_RESPONSE` | AI 클라이언트 오류가 되어 reason `AI_ERROR:AiUnavailableException`. 답변 `FAILED` · 작업 `DONE` 은 같다 |
 
 ## 계약 비교 테스트
 
