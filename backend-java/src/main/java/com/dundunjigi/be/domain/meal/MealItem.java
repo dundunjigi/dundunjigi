@@ -16,7 +16,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 /**
- * {@code meal_items} — 한 끼에서 인식된 음식 1건. 정본 backend/app/models/meal.py::MealItem.
+ * {@code meal_items} — 한 끼에서 인식된 음식 1건. Python 대응 backend/app/models/meal.py::MealItem.
  *
  * <p>estimated_* 와 raw_ai_result 는 AI 워커가 SQL 로 쓴다 — Java 는 읽기만 한다 ({@code insertable/updatable = false}).
  * {@code user_corrections} 는 FK ON DELETE CASCADE 로 함께 지워진다.

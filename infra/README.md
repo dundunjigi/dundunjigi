@@ -125,7 +125,9 @@ python smoke-java-only.py      # API 전체 흐름 · 사진 · 웹 · 큐 · �
 
 - 평가용 웹: http://127.0.0.1:8000/web/ (`release` 이미지라 처음 빌드는 Flutter 때문에 오래 걸린다)
 - AI 는 스텁이라 문장은 고정값이다. 실제 AI 는 확인 범위가 아니다.
-- 스키마는 `migrate` 컨테이너(Alembic)가 한 번 만든다.
+- 스키마는 api 가 기동할 때 Flyway 가 만든다. Alembic 으로 만든 기존 볼륨은 데이터를 둔 채 넘겨받는다.
+- 이 변경 전에 띄운 `glp1-java-only` 프로젝트는 `up` 에 `--remove-orphans` 를 한 번 붙인다(예전 `migrate` 컨테이너만 지우고 볼륨은 그대로 둔다).
+- api 가 기동을 거부하고 java-only 볼륨이 이전 Alembic 버전이라면 이 스택에는 올리는 경로가 없다. `docker compose -f docker-compose.java-only.yml down -v` 로 볼륨째 다시 만든다(검사용 DB 데이터가 지워진다).
 - 내리기: `docker compose -f docker-compose.java-only.yml down` (데이터까지 지우려면 `down -v`)
 
 ---
@@ -456,6 +458,7 @@ Python → Java 전환 기간(`backend-java/`)에는 두 BE 가 **같은 DB** �
 - **Java 는 스테이징에만 있다.** `docker-compose.staging.yml` 의 `api-java-blue` · `api-java-green` 이 Java 쌍이고(작업 큐용 `worker-java` 는 아래 「작업 타입을 Java 워커로 넘기기」), 운영 compose 에는 없다(메모리 측정 뒤 올린다).
 - **Python 과 Java 는 같은 색으로 움직인다.** `bg-deploy.sh` 가 `api-<색>` 과 `api-java-<색>` 을 함께 빌드 · 기동 · 전환 · 정지하고, `bg-switch.sh` 도 함께 되돌린다.
   롤백 대상 태그의 Java 이미지가 없으면 Python 만 되돌리고 Java 경로도 Python 이 받는다.
+- **공존 구성은 `SPRING_FLYWAY_ENABLED=false` 다**(`docker-compose.be-java.yml` · `docker-compose.staging.yml`). 같이 쓰는 DB 의 스키마는 Alembic 이 만든다.
 - **`caddy/java-routes` 가 Java 로 보낼 경로 목록이다.** 한 줄에 하나, 원칙은 **정확한 경로만** 적는다. `/*` 같은 와일드카드를 피하는 이유: Python 은 끝에 `/` 가 붙은 경로를
   307 로 돌려보내는데 Java 는 이를 옮기지 않아 404 이다. 정확 매칭이면 그런 변형은 계속 Python 으로 간다. `/health` · `/web` 은 항상 Python 이 받는다.
   `/api/v1/medications/*` (M2c) — `PATCH /api/v1/medications/{recordId}` 는 경로에 id 가 있어 정확한 경로로 적을 수 없다.

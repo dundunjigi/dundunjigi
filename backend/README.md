@@ -199,7 +199,9 @@ docker exec glp1-db pg_dump -U glp1 -d glp1_dev -t food_refs --data-only -Fc -Z9
 
 ### 스키마 변경
 
-테이블 정의의 진실은 `app/models/` 하나다. DDL 을 psql 에 직접 치지 않는다.
+> **Alembic 은 동결했다.** 스키마의 정본은 `backend-java/` 의 Flyway 다. 아래 절차는 [backend-java/README.md](../backend-java/README.md) 절대 규칙 2번의 예외(꼭 바꿔야 할 때)에만 쓰고, 그 밖에는 새 revision 을 만들지 않는다.
+
+Python 쪽 테이블 정의의 진실은 `app/models/` 하나다. DDL 을 psql 에 직접 치지 않는다.
 
 ```bash
 # 모델을 고친 뒤

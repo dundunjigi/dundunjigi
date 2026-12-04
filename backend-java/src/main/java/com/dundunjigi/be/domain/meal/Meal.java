@@ -18,7 +18,7 @@ import org.hibernate.annotations.SourceType;
 import org.hibernate.type.SqlTypes;
 
 /**
- * {@code meals} — 한 끼. 정본 backend/app/models/meal.py::Meal. {@code updated_at} 은 없다.
+ * {@code meals} — 한 끼. Python 대응 backend/app/models/meal.py::Meal. {@code updated_at} 은 없다.
  *
  * <p>{@code @DynamicUpdate}: 바뀐 칸만 UPDATE 한다. 분석 워커가 SQL 로 쓰는 칸(status · total_*)을 잠금 없이 읽어 둔
  * 인스턴스가 커밋하면서 옛 값으로 덮지 않게 한다 (SQLAlchemy 와 같다).

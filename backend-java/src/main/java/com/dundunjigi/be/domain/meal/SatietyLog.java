@@ -10,7 +10,7 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.hibernate.annotations.DynamicUpdate;
 
-/** {@code satiety_logs} — 끼니당 하나(UNIQUE meal_id). 정본 backend/app/models/meal.py::SatietyLog. created_at 은 없다. */
+/** {@code satiety_logs} — 끼니당 하나(UNIQUE meal_id). Python 대응 backend/app/models/meal.py::SatietyLog. created_at 은 없다. */
 @Entity
 @DynamicUpdate
 @Table(name = "satiety_logs")

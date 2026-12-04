@@ -59,6 +59,8 @@ services:
       LOCAL_STORAGE_BASE_URL: http://api:8000/media
       # 512m 에서 힙 75% 는 메타스페이스 · 스레드 스택이 빡빡하다 (설계 9절)
       JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=65
+      # Python 과 DB 를 함께 쓴다 — 스키마는 Alembic 이 만든다 (Java 가 빈 DB 에 먼저 만들면 Alembic 이 실패한다)
+      SPRING_FLYWAY_ENABLED: "false"
     volumes:
       - media:/srv/var/media
     networks:

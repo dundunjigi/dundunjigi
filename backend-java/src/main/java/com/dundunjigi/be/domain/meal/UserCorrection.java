@@ -15,7 +15,7 @@ import org.hibernate.annotations.SourceType;
 import org.hibernate.type.SqlTypes;
 
 /**
- * {@code user_corrections} — AI 인식값을 사용자가 고친 변경 전/후. 정본 backend/app/models/meal.py::UserCorrection.
+ * {@code user_corrections} — AI 인식값을 사용자가 고친 변경 전/후. Python 대응 backend/app/models/meal.py::UserCorrection.
  * 값이 null 인 키도 남긴다 (Python 은 {@code {"confidence": null}} 을 그대로 저장한다) — 호출자는 {@code LinkedHashMap} 을 쓴다.
  */
 @Entity

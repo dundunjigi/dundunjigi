@@ -21,7 +21,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 import org.hibernate.type.SqlTypes;
 
 /**
- * {@code medication_records} — 기간 모델(effective_from ~ effective_to, 현재 행은 effective_to NULL). 정본
+ * {@code medication_records} — 기간 모델(effective_from ~ effective_to, 현재 행은 effective_to NULL). Python 대응
  * backend/app/models/medication.py::MedicationRecord.
  *
  * <p><b>행 하나 = 용량 변경 1건</b>이다. 투약 1회가 아니다. 부분 UNIQUE 인덱스({@code user_id WHERE effective_to IS NULL})

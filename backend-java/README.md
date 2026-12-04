@@ -77,7 +77,7 @@ SPRING_PROFILES_ACTIVE=worker JAVA_TASK_TYPES=meal.analyze ./gradlew bootRun
 [backend/README.md](../backend/README.md) 「이 파트가 지켜야 하는 절대 규칙」이 정본이다. 그대로 지킨다. Java 에서 더하는 것:
 
 1. **동작을 바꾸지 않는다.** 응답 JSON · 에러 코드 · status · 메시지 문구가 Python 과 같아야 한다.
-2. **스키마는 Alembic(backend/) 소유.** Java 는 `ddl-auto=validate` 로 검사만 한다. 테이블을 바꾸려면 `backend/app/models/` + Alembic revision 을 먼저 하고, 같은 PR 에서 Java 엔티티를 맞춘다.
+2. **스키마는 Flyway(`src/main/resources/db/migration/`) 소유.** Java 는 `ddl-auto=validate` 로 검사만 하고 Hibernate 로 DDL 을 만들지 않는다. 적용된 파일은 고치지 않고 `V<번호>__<설명>.sql` 을 새로 더한 뒤 같은 PR 에서 엔티티를 맞춘다. **`backend/` 를 지우기 전(M6b-3)까지는 스키마를 바꾸지 않는다** — 꼭 바꿔야 하면 Alembic revision 과 Flyway 파일을 함께 넣고 `SchemaParityTest` 를 통과시킨다. 이때 `FlywayConfig` 의 `ALEMBIC_HEAD` · `BASELINE_VERSION`(V1 넘겨받기 규칙)도 함께 검토한다. `ALEMBIC_HEAD` 는 넘겨받기가 받아들이는 Alembic 버전과 같아야 한다.
 3. **레이어 규칙은 테스트가 강제한다** (`arch/LayerRulesTest`): `service.*` 끼리 참조 금지, `repository` 는 `service` 에서만, `@Transactional` 은 `service` 에만. 규칙이 패키지 기반이라 배치도 지켜야 한다.
    - Spring Data 리포지터리는 `com.dundunjigi.be.repository` 패키지 **아래에만** 둔다.
    - `com.dundunjigi.be.service` 바로 아래에는 아무것도 두지 않는다. 서비스는 모두 `service.<모듈>` 하위 패키지에 둔다. `service` 에 직접 놓인 클래스는 slice 규칙을 빠져나간다.
@@ -86,18 +86,36 @@ SPRING_PROFILES_ACTIVE=worker JAVA_TASK_TYPES=meal.analyze ./gradlew bootRun
 ## 실행
 
 ```bash
-# DB 와 스키마 (Python BE 와 같다 — 루트 README 「로컬 실행」)
+# DB 는 Python BE 와 같이 쓴다(루트 README 「로컬 실행」). 같이 쓰는 DB 의 스키마는 alembic upgrade head 로 먼저 만든다
+# — Java 가 빈 DB 에 먼저 만들면 Alembic 이 실패한다 (아래 「마이그레이션」)
 cd infra && docker compose up -d && cd ../backend && alembic upgrade head && cd ../backend-java
 
 cp .env.example .env
-./gradlew bootRun          # http://127.0.0.1:8010/health  (Windows: .\gradlew.bat bootRun)
-./gradlew test             # Docker 필요 — Testcontainers 가 Postgres 와 Alembic 이미지를 띄운다
+SPRING_FLYWAY_ENABLED=false ./gradlew bootRun    # http://127.0.0.1:8010/health
+# Windows PowerShell: $env:SPRING_FLYWAY_ENABLED = "false"; .\gradlew.bat bootRun
+#   이 창에서 테스트를 돌리기 전에는 지운다: Remove-Item Env:SPRING_FLYWAY_ENABLED
+./gradlew test             # Docker 필요
 ```
 
-컨테이너로: `cd infra && docker compose -f docker-compose.yml -f docker-compose.be-java.yml up -d --build`
+공유 DB 에서는 Flyway 를 끈다 — 켠 채 띄우면 Alembic DB 를 넘겨받아 `flyway_schema_history` 테이블을 만들고, Python 쪽 `alembic check` 와 어긋난다. 셸 환경변수로 준다(`.env` 에 대문자 이름으로 적어도 적용되지 않는다).
+이미 켠 채 띄웠다면 그 테이블만 지운다: `docker exec glp1-db psql -U glp1 -d glp1_dev -c "DROP TABLE public.flyway_schema_history;"` (`alembic_version` 이 있는 DB 에서만. Java 가 빈 DB 에 스키마를 만든 경우는 DB 를 비우고 다시 시작한다).
+Flyway 를 켜 두는 것은 Java 혼자 쓰는 DB 다([Java 단독 확인](../infra/README.md#java-단독-확인)).
 
-첫 `./gradlew test` 는 Alembic 이미지(`backend/requirements.txt` 로 인라인 빌드)를 만드느라 수 분 걸린다. Windows 에서 Testcontainers 가
-포트 매핑 오류로 죽으면 `$env:TESTCONTAINERS_RYUK_DISABLED = "true"` 를 준다.
+컨테이너로: `cd infra && docker compose -f docker-compose.yml -f docker-compose.be-java.yml up -d --build` (이 구성은 Flyway 를 끄므로 스키마가 먼저 있어야 한다)
+
+Testcontainers 가 Postgres 를 띄우고 Flyway 로 스키마를 만든다. Python 비교 테스트는 Python 이미지(`backend/requirements.txt` 로 인라인 빌드)도 만들어, 첫 실행은 수 분 걸린다.
+Windows 에서 Testcontainers 가 포트 매핑 오류로 죽으면 `$env:TESTCONTAINERS_RYUK_DISABLED = "true"` 를 준다.
+
+### 마이그레이션
+
+api 가 기동할 때 적용한다(worker 는 하지 않는다). `SPRING_FLYWAY_ENABLED=false` 로 끈다.
+
+| 기동할 때의 DB (`public` 스키마) | 동작 |
+|---|---|
+| 비어 있다 | V1 부터 적용 |
+| Flyway 기록이 있다 | 새 파일만 적용 |
+| Alembic `3a9c7e5b2d41` | 데이터를 두고 버전 1 로 표시한 뒤 새 파일 적용 |
+| 다른 Alembic 버전 · 정체를 알 수 없는 테이블 · 타입 · 함수 | 기동 실패 |
 
 ## Q/Q/S 채점기
 

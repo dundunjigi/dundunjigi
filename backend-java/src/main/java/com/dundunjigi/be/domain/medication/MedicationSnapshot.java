@@ -19,7 +19,7 @@ import org.hibernate.type.SqlTypes;
 
 /**
  * {@code medication_snapshots} — 식사 당시 투약 정보를 값으로 복사해 둔 것. 생성 후 바꾸지 않는다(updated_at 없음).
- * 정본 backend/app/models/medication.py::MedicationSnapshot. 약제 · 용량은 로그에 남기지 않는다.
+ * Python 대응 backend/app/models/medication.py::MedicationSnapshot. 약제 · 용량은 로그에 남기지 않는다.
  */
 @Entity
 @Table(name = "medication_snapshots")
