@@ -660,7 +660,8 @@ class MedicationsContractTest extends ContractTest {
                 "{\"drugName\":\"위고비\",\"doseMg\":1.0,\"startedAt\":\"" + daysAgo(40) + "\"}", v);
         assertThat(first.status()).isEqualTo(200);
         String written = first.body().at("/data/medicationId").asString();
-        // Python 이 읽은 id 가 Java 가 쓴 행의 id 였다 — 녹화할 때의 그 id 를 함께 적어 둔다
+        // Python 이 읽은 id 가 Java 가 쓴 행의 id 였다 — 녹화할 때의 그 id 를 함께 적어 둔다.
+        // 아래 Python 쪽 단언이 실제로 무언가를 확인하는 것은 녹화할 때뿐이다 (재생에서는 녹화한 값끼리의 비교)
         JsonNode writtenWhenRecorded = Recordings.answer("Java 가 쓴 투약 기록 id", Map.of(), () -> written, () -> written);
         Exchange cur = current(v);
         assertThat(cur.python().body().at("/data/medicationId").asString())

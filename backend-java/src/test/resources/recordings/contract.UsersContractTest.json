@@ -1,10 +1,10 @@
 {
   "(class)" : {
-    "at" : "2026-12-04T11:31:12.776239100Z",
+    "at" : "2026-12-04T11:49:12.765273500Z",
     "calls" : [ ]
   },
   "[method:create_nickname_64_code_points_with_emoji()]" : {
-    "at" : "2026-12-04T11:31:17.184082800Z",
+    "at" : "2026-12-04T11:49:20.704454400Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -16,7 +16,7 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"4323a5a5-b879-4f07-b159-45e69ba217b5\",\"nickname\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:17.197924Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"e32bd8a1-fd6a-45f9-8522-27e401ada1a6\",\"nickname\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:20.729974Z\"},\"error\":null}",
           "status" : 201
         }
       },
@@ -37,7 +37,7 @@
     ]
   },
   "[method:create_returns_201_wrapped()]" : {
-    "at" : "2026-12-04T11:31:15.628955300Z",
+    "at" : "2026-12-04T11:49:17.320769300Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -49,14 +49,14 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"2d3901de-272a-413e-81a5-169d152af0c3\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:15.651138Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"e64af41b-c3ba-4439-9dd2-6d8ea4575507\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:17.345783Z\"},\"error\":null}",
           "status" : 201
         }
       }
     ]
   },
   "[method:create_without_content_type()]" : {
-    "at" : "2026-12-04T11:31:14.714954700Z",
+    "at" : "2026-12-04T11:49:15.706338800Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -73,7 +73,7 @@
     ]
   },
   "[method:create_wrong_content_type()]" : {
-    "at" : "2026-12-04T11:31:16.174744700Z",
+    "at" : "2026-12-04T11:49:18.666242700Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -92,7 +92,7 @@
     ]
   },
   "[method:get_me()]" : {
-    "at" : "2026-12-04T11:31:14.438297500Z",
+    "at" : "2026-12-04T11:49:15.282070900Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -104,7 +104,7 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"e67c6fdb-f559-43eb-b52b-9a026ddeff21\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:14.455700Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"0293ab36-3a16-459a-9831-45a0b813202f\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:15.304290Z\"},\"error\":null}",
           "status" : 201
         }
       },
@@ -119,14 +119,14 @@
           "path" : "/api/v1/users/me"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"e67c6fdb-f559-43eb-b52b-9a026ddeff21\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"0293ab36-3a16-459a-9831-45a0b813202f\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
           "status" : 200
         }
       }
     ]
   },
   "[method:get_me_empty_header()]" : {
-    "at" : "2026-12-04T11:31:16.922235200Z",
+    "at" : "2026-12-04T11:49:20.154817Z",
     "calls" : [
       {
         "label" : "GET /api/v1/users/me",
@@ -145,7 +145,7 @@
     ]
   },
   "[method:get_me_malformed_header()]" : {
-    "at" : "2026-12-04T11:31:15.926820400Z",
+    "at" : "2026-12-04T11:49:17.905426300Z",
     "calls" : [
       {
         "label" : "GET /api/v1/users/me",
@@ -164,7 +164,7 @@
     ]
   },
   "[method:get_me_python_style_uuid_forms()]" : {
-    "at" : "2026-12-04T11:31:14.766886900Z",
+    "at" : "2026-12-04T11:49:15.772641Z",
     "calls" : [
       {
         "label" : "GET /api/v1/users/me",
@@ -197,7 +197,7 @@
     ]
   },
   "[method:get_me_unknown_user()]" : {
-    "at" : "2026-12-04T11:31:16.058643800Z",
+    "at" : "2026-12-04T11:49:18.161889200Z",
     "calls" : [
       {
         "label" : "GET /api/v1/users/me",
@@ -216,7 +216,7 @@
     ]
   },
   "[method:get_me_without_header()]" : {
-    "at" : "2026-12-04T11:31:16.118625900Z",
+    "at" : "2026-12-04T11:49:18.560111600Z",
     "calls" : [
       {
         "label" : "GET /api/v1/users/me",
@@ -233,7 +233,7 @@
     ]
   },
   "[method:get_profile_path_is_405()]" : {
-    "at" : "2026-12-04T11:31:18.604153300Z",
+    "at" : "2026-12-04T11:49:23.653350500Z",
     "calls" : [
       {
         "label" : "GET /api/v1/users/profile",
@@ -250,7 +250,7 @@
     ]
   },
   "[method:method_not_allowed()]" : {
-    "at" : "2026-12-04T11:31:12.900318200Z",
+    "at" : "2026-12-04T11:49:12.956088900Z",
     "calls" : [
       {
         "label" : "DELETE /api/v1/users/me",
@@ -267,7 +267,7 @@
     ]
   },
   "[method:options_goes_through_the_same_rules()]" : {
-    "at" : "2026-12-04T11:31:15.980275700Z",
+    "at" : "2026-12-04T11:49:18.006892500Z",
     "calls" : [
       {
         "label" : "OPTIONS /api/v1/users/me",
@@ -296,7 +296,7 @@
     ]
   },
   "[method:patch_all_fields()]" : {
-    "at" : "2026-12-04T11:31:14.871863900Z",
+    "at" : "2026-12-04T11:49:15.936768900Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -308,7 +308,7 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"4fdf6373-fefa-437c-8c8e-cee7be37e568\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:14.881376Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"1c75a0c9-ee0f-46e5-8573-590692bf604e\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:15.957060Z\"},\"error\":null}",
           "status" : 201
         }
       },
@@ -323,14 +323,14 @@
           "path" : "/api/v1/users/me"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"4fdf6373-fefa-437c-8c8e-cee7be37e568\",\"nickname\":\"b\",\"heightCm\":160.0,\"weightKg\":60.01,\"baselineIntake\":500.5,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"1c75a0c9-ee0f-46e5-8573-590692bf604e\",\"nickname\":\"b\",\"heightCm\":160.0,\"weightKg\":60.01,\"baselineIntake\":500.5,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
           "status" : 200
         }
       }
     ]
   },
   "[method:patch_broken_json_without_header()]" : {
-    "at" : "2026-12-04T11:31:14.596482200Z",
+    "at" : "2026-12-04T11:49:15.486656700Z",
     "calls" : [
       {
         "label" : "PATCH /api/v1/users/me",
@@ -389,7 +389,7 @@
     ]
   },
   "[method:patch_empty_body_object()]" : {
-    "at" : "2026-12-04T11:31:13.145039300Z",
+    "at" : "2026-12-04T11:49:13.347004400Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -401,7 +401,7 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"a06d5e1d-453d-4341-9575-99b87ac91b7d\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:13.163233Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"d5aef440-091c-4a97-8425-e09a78c0210e\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:13.371488Z\"},\"error\":null}",
           "status" : 201
         }
       },
@@ -416,14 +416,14 @@
           "path" : "/api/v1/users/me"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"a06d5e1d-453d-4341-9575-99b87ac91b7d\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"d5aef440-091c-4a97-8425-e09a78c0210e\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
           "status" : 200
         }
       }
     ]
   },
   "[method:patch_explicit_nulls()]" : {
-    "at" : "2026-12-04T11:31:16.986477200Z",
+    "at" : "2026-12-04T11:49:20.250950600Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -435,7 +435,7 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"14c6853b-8ab2-4eac-8bee-af21a91dea78\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:16.999205Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"b90a541d-b915-4a00-b7f9-bf53da7a43cd\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:20.278163Z\"},\"error\":null}",
           "status" : 201
         }
       },
@@ -450,14 +450,14 @@
           "path" : "/api/v1/users/me"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"14c6853b-8ab2-4eac-8bee-af21a91dea78\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"b90a541d-b915-4a00-b7f9-bf53da7a43cd\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
           "status" : 200
         }
       }
     ]
   },
   "[method:patch_invalid_value_with_bad_header()]" : {
-    "at" : "2026-12-04T11:31:16.230699300Z",
+    "at" : "2026-12-04T11:49:18.761503Z",
     "calls" : [
       {
         "label" : "PATCH /api/v1/users/me",
@@ -476,7 +476,7 @@
     ]
   },
   "[method:patch_invalid_values()]" : {
-    "at" : "2026-12-04T11:31:18.339170500Z",
+    "at" : "2026-12-04T11:49:23.227221300Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -488,7 +488,7 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"e2de837c-15c9-445f-8b0e-86ba9334e739\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:18.359598Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"62fa9141-0830-4594-a5c7-b9d997276f37\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:23.260068Z\"},\"error\":null}",
           "status" : 201
         }
       },
@@ -548,7 +548,7 @@
           "path" : "/api/v1/users/me"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"e2de837c-15c9-445f-8b0e-86ba9334e739\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":77.0,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"62fa9141-0830-4594-a5c7-b9d997276f37\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":77.0,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
           "status" : 200
         }
       },
@@ -563,14 +563,14 @@
           "path" : "/api/v1/users/me"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"e2de837c-15c9-445f-8b0e-86ba9334e739\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":77.0,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"62fa9141-0830-4594-a5c7-b9d997276f37\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":77.0,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
           "status" : 200
         }
       }
     ]
   },
   "[method:patch_nan_with_header()]" : {
-    "at" : "2026-12-04T11:31:12.965257500Z",
+    "at" : "2026-12-04T11:49:13.075886800Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -582,7 +582,7 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"b409b072-5ca3-47d9-8be2-62ff1fecf2aa\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:12.985562Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"6fa8245b-153e-41b2-8742-bc3cdbb23290\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:13.103798Z\"},\"error\":null}",
           "status" : 201
         }
       },
@@ -619,7 +619,7 @@
     ]
   },
   "[method:patch_partial_keeps_other_fields()]" : {
-    "at" : "2026-12-04T11:31:15.196087900Z",
+    "at" : "2026-12-04T11:49:16.621942700Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -631,7 +631,7 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"ae1b97b5-a7a3-4d61-a950-d9f045e9c115\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:15.219016Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"9978849c-5bb5-445b-9e40-f4cc344c27e2\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:16.649873Z\"},\"error\":null}",
           "status" : 201
         }
       },
@@ -646,14 +646,14 @@
           "path" : "/api/v1/users/me"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"ae1b97b5-a7a3-4d61-a950-d9f045e9c115\",\"nickname\":\"새이름\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"9978849c-5bb5-445b-9e40-f4cc344c27e2\",\"nickname\":\"새이름\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
           "status" : 200
         }
       }
     ]
   },
   "[method:patch_typo_field()]" : {
-    "at" : "2026-12-04T11:31:12.784424900Z",
+    "at" : "2026-12-04T11:49:12.772036100Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -665,7 +665,7 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"069fdec6-e388-47fa-81ac-fe77e8304629\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:12.806334Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"3a034cf0-eea9-4b04-9788-903a75bab32c\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:12.791649Z\"},\"error\":null}",
           "status" : 201
         }
       },
@@ -687,7 +687,7 @@
     ]
   },
   "[method:patch_unknown_user()]" : {
-    "at" : "2026-12-04T11:31:18.264054300Z",
+    "at" : "2026-12-04T11:49:23.098026700Z",
     "calls" : [
       {
         "label" : "PATCH /api/v1/users/me",
@@ -707,7 +707,7 @@
     ]
   },
   "[method:patch_weight_adds_record()]" : {
-    "at" : "2026-12-04T11:31:15.019617800Z",
+    "at" : "2026-12-04T11:49:16.233334700Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -719,7 +719,7 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"595e2b1d-691b-4af2-9e75-47c94b829c6b\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:15.041242Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"99cb21b6-d4e8-471b-92f9-2d45321f9b2e\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:16.262468Z\"},\"error\":null}",
           "status" : 201
         }
       },
@@ -734,7 +734,7 @@
           "path" : "/api/v1/users/me"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"595e2b1d-691b-4af2-9e75-47c94b829c6b\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":77.1,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"99cb21b6-d4e8-471b-92f9-2d45321f9b2e\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":77.1,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
           "status" : 200
         }
       },
@@ -749,14 +749,14 @@
           "path" : "/api/v1/users/me"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"595e2b1d-691b-4af2-9e75-47c94b829c6b\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":77.1,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"99cb21b6-d4e8-471b-92f9-2d45321f9b2e\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":77.1,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
           "status" : 200
         }
       }
     ]
   },
   "[method:patch_without_body_with_header()]" : {
-    "at" : "2026-12-04T11:31:17.291379100Z",
+    "at" : "2026-12-04T11:49:20.900262400Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -768,7 +768,7 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"b0c34277-4af5-4c8d-a3a4-933f35f2bed0\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:17.309465Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"435cf61f-c6db-4a8b-9f07-b12e323cf037\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:20.925994Z\"},\"error\":null}",
           "status" : 201
         }
       },
@@ -790,7 +790,7 @@
     ]
   },
   "[method:upper_case_path()]" : {
-    "at" : "2026-12-04T11:31:17.097006Z",
+    "at" : "2026-12-04T11:49:20.489396500Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -802,7 +802,7 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"da5eff3e-269b-4316-afb4-f578c763bf3d\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:17.109809Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"fab17c4d-aa25-4ac2-b18a-1470376c563c\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:20.519668Z\"},\"error\":null}",
           "status" : 201
         }
       },
@@ -823,8 +823,74 @@
       }
     ]
   },
+  "[method:user_row_without_states()]" : {
+    "at" : "2026-12-04T11:49:22.921835400Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/user-states/latest",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/user-states/latest"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":null,\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/users/me",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"1991b260-e6dd-4e1c-8f8b-62afb21afa2e\",\"nickname\":\"z\",\"heightCm\":null,\"weightKg\":null,\"baselineIntake\":600.0,\"onboardingStatus\":\"PROFILE_REQUIRED\"},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:user_with_current_medication_is_ready()]" : {
+    "at" : "2026-12-04T11:49:18.300432800Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"4e9da236-55a9-492f-b44e-c7cba48a04f5\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:18.324891Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/users/me",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"4e9da236-55a9-492f-b44e-c7cba48a04f5\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"READY\"},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
   "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#10]" : {
-    "at" : "2026-12-04T11:31:17.864637700Z",
+    "at" : "2026-12-04T11:49:22.135508800Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -836,14 +902,14 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"3c608a94-1bd4-44c1-b0ec-98fc7927c27c\",\"nickname\":\"a\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:17.875340Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"12d4d3aa-4fdd-4910-9a3b-e6e52c84fb3e\",\"nickname\":\"a\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:22.158451Z\"},\"error\":null}",
           "status" : 201
         }
       }
     ]
   },
   "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#11]" : {
-    "at" : "2026-12-04T11:31:17.933434700Z",
+    "at" : "2026-12-04T11:49:22.298217500Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -862,7 +928,7 @@
     ]
   },
   "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#12]" : {
-    "at" : "2026-12-04T11:31:17.971895900Z",
+    "at" : "2026-12-04T11:49:22.408930500Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -874,14 +940,14 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"276068e3-0cbc-475d-8deb-78c1288ee5cc\",\"nickname\":\"a\",\"heightCm\":174.0,\"weightKg\":78.46,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:17.988059Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"353a88cc-501c-44b0-a336-b48e77e96aa3\",\"nickname\":\"a\",\"heightCm\":174.0,\"weightKg\":78.46,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:22.432532Z\"},\"error\":null}",
           "status" : 201
         }
       }
     ]
   },
   "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#13]" : {
-    "at" : "2026-12-04T11:31:18.051226700Z",
+    "at" : "2026-12-04T11:49:22.543496700Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -900,7 +966,7 @@
     ]
   },
   "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#14]" : {
-    "at" : "2026-12-04T11:31:18.099452200Z",
+    "at" : "2026-12-04T11:49:22.635953700Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -919,7 +985,7 @@
     ]
   },
   "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#15]" : {
-    "at" : "2026-12-04T11:31:18.154465200Z",
+    "at" : "2026-12-04T11:49:22.729515800Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -938,7 +1004,7 @@
     ]
   },
   "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#16]" : {
-    "at" : "2026-12-04T11:31:18.204226900Z",
+    "at" : "2026-12-04T11:49:22.828434900Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -957,7 +1023,7 @@
     ]
   },
   "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#1]" : {
-    "at" : "2026-12-04T11:31:17.386051500Z",
+    "at" : "2026-12-04T11:49:21.103302700Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -976,7 +1042,7 @@
     ]
   },
   "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#2]" : {
-    "at" : "2026-12-04T11:31:17.441280500Z",
+    "at" : "2026-12-04T11:49:21.213230300Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -995,7 +1061,7 @@
     ]
   },
   "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#3]" : {
-    "at" : "2026-12-04T11:31:17.487926Z",
+    "at" : "2026-12-04T11:49:21.318359200Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1014,7 +1080,7 @@
     ]
   },
   "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#4]" : {
-    "at" : "2026-12-04T11:31:17.534779800Z",
+    "at" : "2026-12-04T11:49:21.425576900Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1026,14 +1092,14 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"191cd172-affc-4313-ae0e-cd4b626e584e\",\"nickname\":\"a\",\"heightCm\":300.0,\"weightKg\":500.0,\"baselineIntake\":10000.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:17.549264Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"f4dfc091-d64c-4178-8f1f-477e1eaabe8e\",\"nickname\":\"a\",\"heightCm\":300.0,\"weightKg\":500.0,\"baselineIntake\":10000.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:21.454421Z\"},\"error\":null}",
           "status" : 201
         }
       }
     ]
   },
   "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#5]" : {
-    "at" : "2026-12-04T11:31:17.610025100Z",
+    "at" : "2026-12-04T11:49:21.569029Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1052,7 +1118,7 @@
     ]
   },
   "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#6]" : {
-    "at" : "2026-12-04T11:31:17.653987Z",
+    "at" : "2026-12-04T11:49:21.676607400Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1071,7 +1137,7 @@
     ]
   },
   "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#7]" : {
-    "at" : "2026-12-04T11:31:17.720561300Z",
+    "at" : "2026-12-04T11:49:21.763726100Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1090,7 +1156,7 @@
     ]
   },
   "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#8]" : {
-    "at" : "2026-12-04T11:31:17.772360500Z",
+    "at" : "2026-12-04T11:49:21.893610500Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1109,7 +1175,7 @@
     ]
   },
   "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#9]" : {
-    "at" : "2026-12-04T11:31:17.809802800Z",
+    "at" : "2026-12-04T11:49:21.997935800Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1128,7 +1194,7 @@
     ]
   },
   "[test-template:create_json_content_type_variants(java.lang.String)]/[test-template-invocation:#1]" : {
-    "at" : "2026-12-04T11:31:15.332464600Z",
+    "at" : "2026-12-04T11:49:16.868033300Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1140,14 +1206,14 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"b6e630be-9984-49b9-aea1-d5959ac4e3b7\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:15.346642Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"6fb76741-a8b7-4362-b3fc-5f7dabbe86ed\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:16.899064Z\"},\"error\":null}",
           "status" : 201
         }
       }
     ]
   },
   "[test-template:create_json_content_type_variants(java.lang.String)]/[test-template-invocation:#2]" : {
-    "at" : "2026-12-04T11:31:15.426636500Z",
+    "at" : "2026-12-04T11:49:17.022606300Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1159,14 +1225,14 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"817e97d7-846a-4d58-9a5b-3c95795dbb4a\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:15.440785Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"5c49b587-99c2-42ab-aae8-039a984f21b2\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:17.046591Z\"},\"error\":null}",
           "status" : 201
         }
       }
     ]
   },
   "[test-template:create_json_content_type_variants(java.lang.String)]/[test-template-invocation:#3]" : {
-    "at" : "2026-12-04T11:31:15.520389800Z",
+    "at" : "2026-12-04T11:49:17.163648600Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1178,14 +1244,14 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"5cd18424-db71-4d46-9b43-a844422a21cc\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:15.540097Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"28d9a009-0838-42b2-b6ed-fabc36aa6e12\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:17.192681Z\"},\"error\":null}",
           "status" : 201
         }
       }
     ]
   },
   "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#10]" : {
-    "at" : "2026-12-04T11:31:13.929171300Z",
+    "at" : "2026-12-04T11:49:14.451222400Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1204,7 +1270,7 @@
     ]
   },
   "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#11]" : {
-    "at" : "2026-12-04T11:31:13.981573300Z",
+    "at" : "2026-12-04T11:49:14.546746Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1223,7 +1289,7 @@
     ]
   },
   "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#12]" : {
-    "at" : "2026-12-04T11:31:14.060725900Z",
+    "at" : "2026-12-04T11:49:14.654188500Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1242,7 +1308,7 @@
     ]
   },
   "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#13]" : {
-    "at" : "2026-12-04T11:31:14.117276900Z",
+    "at" : "2026-12-04T11:49:14.757730100Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1261,7 +1327,7 @@
     ]
   },
   "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#14]" : {
-    "at" : "2026-12-04T11:31:14.175008Z",
+    "at" : "2026-12-04T11:49:14.861889400Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1280,7 +1346,7 @@
     ]
   },
   "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#15]" : {
-    "at" : "2026-12-04T11:31:14.232182500Z",
+    "at" : "2026-12-04T11:49:14.961717400Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1299,7 +1365,7 @@
     ]
   },
   "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#16]" : {
-    "at" : "2026-12-04T11:31:14.296174100Z",
+    "at" : "2026-12-04T11:49:15.078136300Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1318,7 +1384,7 @@
     ]
   },
   "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#17]" : {
-    "at" : "2026-12-04T11:31:14.363858300Z",
+    "at" : "2026-12-04T11:49:15.180382Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1337,7 +1403,7 @@
     ]
   },
   "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#1]" : {
-    "at" : "2026-12-04T11:31:13.280272200Z",
+    "at" : "2026-12-04T11:49:13.591290600Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1356,7 +1422,7 @@
     ]
   },
   "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#2]" : {
-    "at" : "2026-12-04T11:31:13.344309Z",
+    "at" : "2026-12-04T11:49:13.652269900Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1375,7 +1441,7 @@
     ]
   },
   "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#3]" : {
-    "at" : "2026-12-04T11:31:13.398732100Z",
+    "at" : "2026-12-04T11:49:13.716142Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1387,14 +1453,14 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"3cb74f57-ec4e-4bca-8911-47f50e67aa2c\",\"nickname\":\"a\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:13.408807Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"9fb8f4d0-4b2b-4d51-a224-972bea44d842\",\"nickname\":\"a\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:13.738443Z\"},\"error\":null}",
           "status" : 201
         }
       }
     ]
   },
   "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#4]" : {
-    "at" : "2026-12-04T11:31:13.464754300Z",
+    "at" : "2026-12-04T11:49:13.810507300Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1406,14 +1472,14 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"8f33c4dd-6ae2-4cd9-81d0-d02dc3063639\",\"nickname\":\"a\",\"heightCm\":100.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:13.475853Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"dd1130de-e176-4e49-8c3f-439297f3fd81\",\"nickname\":\"a\",\"heightCm\":100.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:13.828085Z\"},\"error\":null}",
           "status" : 201
         }
       }
     ]
   },
   "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#5]" : {
-    "at" : "2026-12-04T11:31:13.537764Z",
+    "at" : "2026-12-04T11:49:13.905484100Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1432,7 +1498,7 @@
     ]
   },
   "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#6]" : {
-    "at" : "2026-12-04T11:31:13.591062500Z",
+    "at" : "2026-12-04T11:49:13.982844500Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1444,14 +1510,14 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"a151806e-bf32-4cf6-8096-a38b411f3dca\",\"nickname\":\"a\",\"heightCm\":100.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:13.603119Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"a354fe95-513d-451f-ab16-2ced869256d7\",\"nickname\":\"a\",\"heightCm\":100.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:14.001960Z\"},\"error\":null}",
           "status" : 201
         }
       }
     ]
   },
   "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#7]" : {
-    "at" : "2026-12-04T11:31:13.661370400Z",
+    "at" : "2026-12-04T11:49:14.079299Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1463,14 +1529,14 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"a295876b-300e-4275-9832-8a38eee3a546\",\"nickname\":\"a\",\"heightCm\":300.0,\"weightKg\":0.0,\"baselineIntake\":0.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:13.673641Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"8dbf1a9b-b0e0-454d-92d4-b78500508dea\",\"nickname\":\"a\",\"heightCm\":300.0,\"weightKg\":0.0,\"baselineIntake\":0.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:14.097306Z\"},\"error\":null}",
           "status" : 201
         }
       }
     ]
   },
   "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#8]" : {
-    "at" : "2026-12-04T11:31:13.732676600Z",
+    "at" : "2026-12-04T11:49:14.183691600Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1482,14 +1548,14 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"6eb19546-0e67-4256-843f-a40066cc86d7\",\"nickname\":\"a\",\"heightCm\":174.1,\"weightKg\":78.46,\"baselineIntake\":650.01,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:13.752468Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"e4d8ad5a-7dcd-433b-8840-1f5268fd01e6\",\"nickname\":\"a\",\"heightCm\":174.1,\"weightKg\":78.46,\"baselineIntake\":650.01,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:14.202699Z\"},\"error\":null}",
           "status" : 201
         }
       }
     ]
   },
   "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#9]" : {
-    "at" : "2026-12-04T11:31:13.843445700Z",
+    "at" : "2026-12-04T11:49:14.305581700Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1501,14 +1567,14 @@
           "path" : "/api/v1/users/profile"
         },
         "output" : {
-          "raw" : "{\"success\":true,\"data\":{\"userId\":\"9bd304c6-6864-4f2f-bbf3-3d3b420e40d6\",\"nickname\":\" \",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:31:13.858467Z\"},\"error\":null}",
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"8fadb4fd-c42a-40bd-81d4-e86c69bea2ee\",\"nickname\":\" \",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:14.339218Z\"},\"error\":null}",
           "status" : 201
         }
       }
     ]
   },
   "[test-template:create_trailing_or_lenient_json(java.lang.String)]/[test-template-invocation:#1]" : {
-    "at" : "2026-12-04T11:31:15.710279300Z",
+    "at" : "2026-12-04T11:49:17.470373300Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1527,7 +1593,7 @@
     ]
   },
   "[test-template:create_trailing_or_lenient_json(java.lang.String)]/[test-template-invocation:#2]" : {
-    "at" : "2026-12-04T11:31:15.765584500Z",
+    "at" : "2026-12-04T11:49:17.577378200Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1546,7 +1612,7 @@
     ]
   },
   "[test-template:create_trailing_or_lenient_json(java.lang.String)]/[test-template-invocation:#3]" : {
-    "at" : "2026-12-04T11:31:15.807997200Z",
+    "at" : "2026-12-04T11:49:17.676462300Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1565,7 +1631,7 @@
     ]
   },
   "[test-template:create_trailing_or_lenient_json(java.lang.String)]/[test-template-invocation:#4]" : {
-    "at" : "2026-12-04T11:31:15.866502700Z",
+    "at" : "2026-12-04T11:49:17.793579800Z",
     "calls" : [
       {
         "label" : "POST /api/v1/users/profile",
@@ -1584,7 +1650,7 @@
     ]
   },
   "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#10]" : {
-    "at" : "2026-12-04T11:31:16.736000700Z",
+    "at" : "2026-12-04T11:49:19.734773800Z",
     "calls" : [
       {
         "label" : "PATCH /api/v1/users/me",
@@ -1603,7 +1669,7 @@
     ]
   },
   "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#11]" : {
-    "at" : "2026-12-04T11:31:16.791542400Z",
+    "at" : "2026-12-04T11:49:19.848641300Z",
     "calls" : [
       {
         "label" : "PATCH /api/v1/users/me",
@@ -1622,7 +1688,7 @@
     ]
   },
   "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#12]" : {
-    "at" : "2026-12-04T11:31:16.844305Z",
+    "at" : "2026-12-04T11:49:19.952436900Z",
     "calls" : [
       {
         "label" : "PATCH /api/v1/users/me",
@@ -1641,7 +1707,7 @@
     ]
   },
   "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#13]" : {
-    "at" : "2026-12-04T11:31:16.885867400Z",
+    "at" : "2026-12-04T11:49:20.042068300Z",
     "calls" : [
       {
         "label" : "PATCH /api/v1/users/me",
@@ -1660,7 +1726,7 @@
     ]
   },
   "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#1]" : {
-    "at" : "2026-12-04T11:31:16.266433800Z",
+    "at" : "2026-12-04T11:49:18.857183400Z",
     "calls" : [
       {
         "label" : "PATCH /api/v1/users/me",
@@ -1679,7 +1745,7 @@
     ]
   },
   "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#2]" : {
-    "at" : "2026-12-04T11:31:16.328985400Z",
+    "at" : "2026-12-04T11:49:18.941941500Z",
     "calls" : [
       {
         "label" : "PATCH /api/v1/users/me",
@@ -1698,7 +1764,7 @@
     ]
   },
   "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#3]" : {
-    "at" : "2026-12-04T11:31:16.376408Z",
+    "at" : "2026-12-04T11:49:19.043955500Z",
     "calls" : [
       {
         "label" : "PATCH /api/v1/users/me",
@@ -1717,7 +1783,7 @@
     ]
   },
   "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#4]" : {
-    "at" : "2026-12-04T11:31:16.424829300Z",
+    "at" : "2026-12-04T11:49:19.151643500Z",
     "calls" : [
       {
         "label" : "PATCH /api/v1/users/me",
@@ -1736,7 +1802,7 @@
     ]
   },
   "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#5]" : {
-    "at" : "2026-12-04T11:31:16.480835700Z",
+    "at" : "2026-12-04T11:49:19.248974600Z",
     "calls" : [
       {
         "label" : "PATCH /api/v1/users/me",
@@ -1755,7 +1821,7 @@
     ]
   },
   "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#6]" : {
-    "at" : "2026-12-04T11:31:16.530147200Z",
+    "at" : "2026-12-04T11:49:19.350556900Z",
     "calls" : [
       {
         "label" : "PATCH /api/v1/users/me",
@@ -1774,7 +1840,7 @@
     ]
   },
   "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#7]" : {
-    "at" : "2026-12-04T11:31:16.579531Z",
+    "at" : "2026-12-04T11:49:19.450544100Z",
     "calls" : [
       {
         "label" : "PATCH /api/v1/users/me",
@@ -1793,7 +1859,7 @@
     ]
   },
   "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#8]" : {
-    "at" : "2026-12-04T11:31:16.632621200Z",
+    "at" : "2026-12-04T11:49:19.541758900Z",
     "calls" : [
       {
         "label" : "PATCH /api/v1/users/me",
@@ -1812,7 +1878,7 @@
     ]
   },
   "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#9]" : {
-    "at" : "2026-12-04T11:31:16.683279500Z",
+    "at" : "2026-12-04T11:49:19.643561100Z",
     "calls" : [
       {
         "label" : "PATCH /api/v1/users/me",

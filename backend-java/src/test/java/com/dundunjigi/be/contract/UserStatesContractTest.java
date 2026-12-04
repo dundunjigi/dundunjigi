@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.dundunjigi.be.support.recording.Recordings;
 import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -163,13 +164,16 @@ class UserStatesContractTest extends ContractTest {
         assertThat(java("POST", "/api/v1/user-states", as("user"), body, v).status()).isEqualTo(422);
     }
 
+    /** 소수 6자리를 늘 붙인다 — 정각 초에도 녹화 입력의 {@code <now>} 정규화(소수 자리가 있는 시각만)가 걸리게. */
+    private static final DateTimeFormatter NOW_FORMAT = DateTimeFormatter.ofPattern("uuuu-MM-dd'T'HH:mm:ss.SSSSSSXXX");
+
     @Test void future_within_one_minute_is_accepted() {
-        String t = OffsetDateTime.now(Recordings.clock()).plusSeconds(30).toString();
+        String t = OffsetDateTime.now(Recordings.clock()).plusSeconds(30).format(NOW_FORMAT);
         post(user(), "{\"weightKg\":70,\"recordedAt\":\"" + t + "\"}");
     }
 
     @Test void future_beyond_tolerance_is_rejected() {
-        String t = OffsetDateTime.now(Recordings.clock()).plusMinutes(5).toString();
+        String t = OffsetDateTime.now(Recordings.clock()).plusMinutes(5).format(NOW_FORMAT);
         post(user(), "{\"weightKg\":70,\"recordedAt\":\"" + t + "\"}");
     }
 
