@@ -29,6 +29,9 @@ public final class PythonApi {
                     // 테스트 이미지(PythonBackendImage)에는 CMD 가 없다 — backend/Dockerfile 의 기본 CMD 와 같게 준다
                     .withCommand("uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000")
                     .waitingFor(Wait.forHttp("/health/ready").forStatusCode(200).withStartupTimeout(Duration.ofMinutes(2)));
+            // main.mount_web 은 기동할 때 폴더가 있어야 /web 을 연다 — 띄우기 전에 넣는다
+            WebBuildFixture.FILES.forEach((name, data) ->
+                    container.withCopyToContainer(Transferable.of(data), "/srv/web/" + name));
             long started = System.nanoTime();
             try {
                 container.start();

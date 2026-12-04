@@ -3,6 +3,7 @@ package com.dundunjigi.be.contract;
 import com.dundunjigi.be.contract.Exchange.Response;
 import com.dundunjigi.be.support.AlembicPostgres;
 import com.dundunjigi.be.support.PythonApi;
+import com.dundunjigi.be.support.WebBuildFixture;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URI;
@@ -52,6 +53,7 @@ public abstract class ContractTest {
         // 모든 계약 클래스가 같은 값을 줘야 Spring 컨텍스트 하나를 같이 쓴다 — 그래서 여기(공통 부모)에 둔다.
         registry.add("storage.type", () -> "local");
         registry.add("storage.local-dir", () -> MEDIA_DIR.toString());
+        registry.add("app.web-dir", () -> WEB_DIR.toString());
     }
 
     protected static final Path MEDIA_DIR = mediaDir();
@@ -59,6 +61,18 @@ public abstract class ContractTest {
     private static Path mediaDir() {
         try {
             return Files.createTempDirectory("contract-media");
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private static final Path WEB_DIR = webDir();
+
+    private static Path webDir() {
+        try {
+            Path directory = Files.createTempDirectory("contract-web");
+            WebBuildFixture.writeTo(directory);
+            return directory;
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

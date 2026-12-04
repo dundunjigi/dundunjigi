@@ -28,7 +28,8 @@ public class NoImplicitOptions implements WebMvcConfigurer {
     static final String IMPLICIT_HANDLER =
             "org.springframework.web.servlet.mvc.method.RequestMappingInfoHandlerMapping$HttpOptionsHandler";
 
-    private static final Set<String> STATIC_FILE_PATTERNS = Set.of("/media/**", "/web/**");
+    // "/web/" · "/web" 은 WebAssetsConfig 의 view controller — OPTIONS 에 200 을 낸다
+    private static final Set<String> STATIC_FILE_PATTERNS = Set.of("/media/**", "/web/**", "/web/", "/web");
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {

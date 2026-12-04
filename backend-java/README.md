@@ -4,7 +4,7 @@ Python `backend/` 를 Java + Spring Boot 로 옮기는 중이다. 설계와 전�
 전환이 끝날 때까지 두 BE 가 **같은 DB** 를 쓰고, 엔드포인트 묶음별로 Caddy 경로를 넘긴다.
 
 - 스택: Java 21 · Spring Boot · Spring Data JPA · PostgreSQL
-- M3c에서 식사 상세 조회 · 삭제 · 확정 · 평가 · 피드백 · 포만감 체크인을 옮겼다. M4a에서 홈 · 대시보드 조회를 옮겼다. M4b에서 장기 피드백 조회 · 새로고침과 `feedback.long` 작업을 옮겼다. M5a에서 채팅 API(대화 만들기 · 메시지 보내기 · 조회)를 옮겼다. M5b에서 답변을 만드는 `chat.reply` 작업을 옮겼다. 스테이징 Caddy 는 `infra/caddy/java-routes` 에 적힌 경로를 Java 로 보내고, 운영 트래픽은 Python 이 받는다. [스테이징 배포 구성](../infra/README.md#java-be-공존)
+- M3c에서 식사 상세 조회 · 삭제 · 확정 · 평가 · 피드백 · 포만감 체크인을 옮겼다. M4a에서 홈 · 대시보드 조회를 옮겼다. M4b에서 장기 피드백 조회 · 새로고침과 `feedback.long` 작업을 옮겼다. M5a에서 채팅 API(대화 만들기 · 메시지 보내기 · 조회)를 옮겼다. M5b에서 답변을 만드는 `chat.reply` 작업을 옮겼다. M6a에서 업로드 사진(`/media`)과 평가용 웹(`/web`) 서빙을 옮겼다. 스테이징 Caddy 는 `infra/caddy/java-routes` 에 적힌 경로를 Java 로 보내고, 운영 트래픽은 Python 이 받는다. [스테이징 배포 구성](../infra/README.md#java-be-공존)
 
 | 엔드포인트 | 비고 |
 |---|---|
@@ -63,10 +63,14 @@ SPRING_PROFILES_ACTIVE=worker JAVA_TASK_TYPES=meal.analyze ./gradlew bootRun
 
 ## 식사 사진 저장소
 
-- `STORAGE_TYPE=local` (기본값)이면 Java API 가 `LOCAL_STORAGE_DIR` (기본 `var/media`)에 사진을 쓴다. Compose 에서는 Python API 와 `media` 볼륨을 공유한다. 앱에는 `/media/meals/…` 경로를 주고, AI 에는 `LOCAL_STORAGE_BASE_URL` 에 키를 붙인 주소를 준다. Python API 가 파일을 내려준다.
+- `STORAGE_TYPE=local` (기본값)이면 Java API 가 `LOCAL_STORAGE_DIR` (기본 `var/media`)에 사진을 쓴다. Compose 에서는 Python API 와 `media` 볼륨을 공유한다. 앱에는 `/media/meals/…` 경로를 주고, AI 에는 `LOCAL_STORAGE_BASE_URL` 에 키를 붙인 주소를 준다. Java API 도 `/media` 를 내려준다(local 일 때만). 지금의 공존 Compose · Caddy 구성에서는 Python API 가 받는다.
 - `STORAGE_TYPE=s3` 이면 API 와 워커에 같은 `S3_BUCKET` 을 설정한다. API 가 사진을 업로드하고 API · 워커는 조회할 때 서명한 URL 을 발급한다.
 - `/media` 의 webp 는 Python 이미지(python:3.12-slim)의 `mimetypes` 에 맞춰 일부러 `application/octet-stream` 으로 낸다. M6b 에서 AI 담당과 다시 정한다.
 - 업로드는 JPEG · PNG · WebP, 사진 한 장당 10 MiB까지 받는다. 파일을 저장한 뒤 DB 트랜잭션을 시작하므로 DB 쓰기에 실패하면 저장소에 파일이 남을 수 있다.
+
+## 평가용 웹
+
+`app.web-dir`(기본 `web`, 이미지에서는 `/srv/web`) 폴더가 있을 때만 `/web/` 으로 내려준다. 모든 응답에 `Cache-Control: no-cache` 를 붙이고 ETag 로 재검증한다. 웹 빌드는 `Dockerfile` 의 `release` 단계에만 들어간다.
 
 ## 이 파트가 지켜야 하는 절대 규칙
 
@@ -152,6 +156,10 @@ Python(FastAPI · pydantic v2)이 받고 내는 JSON 과 같아야 한다. 그�
 | `/media/**` 의 업로드가 만들지 않는 확장자 `.heic` · `.heif` · `.txt` | `image/heic` · `image/heif` · `text/plain; charset=utf-8` | `application/octet-stream` · `application/octet-stream` · `text/plain` — 업로드는 jpg · png · webp 만 만든다 |
 | `/media/**` 의 없는 파일에 `HEAD` | 404 에 `content-length` 를 보낸다 | 404 에 `content-length` 가 없다 |
 | `/media/**` 의 `ETag` 값 | 수정 시각 · 크기의 해시 | 수정 시각 · 크기 — 값은 맞추지 않는다. 전환 직후 한 번 다시 받는다 |
+| `/web` 에 `GET` · `HEAD` 가 아닌 메서드 | 307 → `/web/` | 405 — 브라우저는 `GET` 만 보낸다. `/web/` 아래는 둘 다 405 (`WebContractTest`) |
+| `/web/<하위 폴더>` 에 `index.html` 이 있을 때 · 빌드에 `404.html` 이 있을 때 | 폴더의 `index.html`(끝 `/` 없으면 307) · 없는 파일에 `404.html` 본문 | 둘 다 404 — 폴더는 내주지 않는다. Flutter 웹 빌드에는 두 파일이 없다 |
+| `/web/**` 의 글꼴(`.otf` · `.ttf`) `Content-Type` | `application/octet-stream` | `font/otf` · `font/ttf` — 브라우저의 글꼴 로딩에는 영향이 없다 |
+| `/web/**` 의 `ETag` 값 | 수정 시각 · 크기의 해시 | 수정 시각 · 크기 — 값은 맞추지 않는다 |
 
 ## 계약 비교 테스트
 
