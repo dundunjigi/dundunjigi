@@ -2,7 +2,8 @@ package com.dundunjigi.be.service.meal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.dundunjigi.be.support.PythonScript;
+import com.dundunjigi.be.support.recording.RecordingExtension;
+import com.dundunjigi.be.support.recording.Recordings;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -14,14 +15,16 @@ import java.util.UUID;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import tools.jackson.core.json.JsonWriteFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * {@link MealCursor} 가 테스트 이미지의 실제 {@code backend/app/services/meal.py::encode_cursor · decode_cursor} 와
- * 같은지 본다 ({@code src/test/resources/python/meal_cursor_cases.py}). 받느냐 · 거절하느냐와 읽은 값까지 비교한다.
+ * {@link MealCursor} 가 {@code backend/app/services/meal.py::encode_cursor · decode_cursor} 와 같은지 녹화한 Python 의
+ * 출력과 비교한다 ({@link Recordings#recorded}). 받느냐 · 거절하느냐와 읽은 값까지 비교한다.
  */
+@ExtendWith(RecordingExtension.class)
 class MealCursorParityTest {
 
     private static final JsonMapper JSON = JsonMapper.builder().enable(JsonWriteFeature.ESCAPE_NON_ASCII).build();
@@ -114,11 +117,13 @@ class MealCursorParityTest {
     }
 
     @BeforeAll
-    static void runPython() {
+    static void readRecording() {
         Map<String, Object> in = new LinkedHashMap<>();
         in.put("decode", DECODE);
         in.put("encode", ENCODE);
-        python = JSON.readTree(PythonScript.run("python/meal_cursor_cases.py", JSON.writeValueAsString(in)));
+        String payload = JSON.writeValueAsString(in);
+        python = Recordings.recorded("python", Map.of("sha256",
+                Recordings.sha256(payload.getBytes(StandardCharsets.UTF_8))));
     }
 
     @Test

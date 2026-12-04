@@ -225,23 +225,19 @@ class ChatContractTest extends MealContractBase {
 
     /** 생성 중 답변의 나이를 {@code seconds} 초로 만든다. */
     private void age(Vars v, int seconds) {
-        for (var side : List.of(v.python, v.java)) {
-            jdbc.update("""
-                    update chat_messages set created_at = clock_timestamp() - make_interval(secs => ?)
-                    where conversation_id = ?::uuid and status = 'GENERATING'""", seconds, side.get("chat"));
-        }
+        jdbc.update("""
+                update chat_messages set created_at = clock_timestamp() - make_interval(secs => ?)
+                where conversation_id = ?::uuid and status = 'GENERATING'""", seconds, v.java.get("chat"));
     }
 
     private void fail(Vars v) {
-        for (var side : List.of(v.python, v.java)) {
-            jdbc.update("update chat_messages set status = 'FAILED' where conversation_id = ?::uuid"
-                    + " and status = 'GENERATING'", side.get("chat"));
-        }
+        jdbc.update("update chat_messages set status = 'FAILED' where conversation_id = ?::uuid"
+                + " and status = 'GENERATING'", v.java.get("chat"));
     }
 
     // ── 도구 ─────────────────────────────────────────
 
-    /** {@code name} 이 있으면 conversationId 를 담는다. body 의 {@code {meal}} 은 쪽마다 치환된다. */
+    /** {@code name} 이 있으면 conversationId 를 담는다. body 의 {@code {meal}} 은 치환된다. */
     private Exchange start(Vars v, String name, String body) {
         Exchange e = both("POST", CHATS, body == null ? as("user") : json("user"), body, v);
         if (name != null) {
@@ -256,33 +252,27 @@ class ChatContractTest extends MealContractBase {
     }
 
     private void seedFeedback(Vars v, String meal, String safety, String body, String suggestions) {
-        for (var side : List.of(v.python, v.java)) {
-            jdbc.update("""
-                    insert into meal_feedbacks (id, meal_id, user_id, body, reasoning, suggestions, safety_status)
-                    select gen_random_uuid(), id, user_id, ?, 'r', ?::jsonb, ?::safety_status
-                    from meals where id = ?::uuid""", body, suggestions, safety, side.get(meal));
-        }
+        jdbc.update("""
+                insert into meal_feedbacks (id, meal_id, user_id, body, reasoning, suggestions, safety_status)
+                select gen_random_uuid(), id, user_id, ?, 'r', ?::jsonb, ?::safety_status
+                from meals where id = ?::uuid""", body, suggestions, safety, v.java.get(meal));
     }
 
     private void message(Vars v, String role, String status, String text, String safety) {
-        for (var side : List.of(v.python, v.java)) {
-            UUID id = UUID.randomUUID();
-            jdbc.update("""
-                    insert into chat_messages (id, conversation_id, role, status, text, safety_status)
-                    values (?, ?::uuid, ?::chat_message_role, ?::chat_message_status, ?, ?::safety_status)""",
-                    id, side.get("chat"), role, status, text, safety);
-            side.put("message", id.toString());
-        }
+        UUID id = UUID.randomUUID();
+        jdbc.update("""
+                insert into chat_messages (id, conversation_id, role, status, text, safety_status)
+                values (?, ?::uuid, ?::chat_message_role, ?::chat_message_status, ?, ?::safety_status)""",
+                id, v.java.get("chat"), role, status, text, safety);
+        v.java.put("message", id.toString());
     }
 
     /** 마지막으로 넣은 메시지에 카드를 단다. */
     private void card(Vars v, int position, String name, String foodRefId) {
-        for (var side : List.of(v.python, v.java)) {
-            jdbc.update("""
-                    insert into chat_food_cards (id, message_id, position, food_name, advice, food_ref_id)
-                    values (gen_random_uuid(), ?::uuid, ?, ?, 'a', ?)""", side.get("message"), position, name,
-                    foodRefId);
-        }
+        jdbc.update("""
+                insert into chat_food_cards (id, message_id, position, food_name, advice, food_ref_id)
+                values (gen_random_uuid(), ?::uuid, ?, ?, 'a', ?)""", v.java.get("message"), position, name,
+                foodRefId);
     }
 
     private List<String> chatRows(String user) {
@@ -311,6 +301,6 @@ class ChatContractTest extends MealContractBase {
     }
 
     private void sameChatRows(Vars v) {
-        assertThat(chatRows(v.java.get("user"))).isEqualTo(chatRows(v.python.get("user")));
+        sameAsPython("chat rows", v, side -> chatRows(side.get("user")));
     }
 }

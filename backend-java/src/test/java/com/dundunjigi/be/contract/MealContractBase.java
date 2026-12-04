@@ -1,7 +1,5 @@
 package com.dundunjigi.be.contract;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -14,8 +12,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 /**
  * 식사 경로 계약 비교의 공통 도구 — 사용자 · 공공 DB 시드 · 끼니 만들기 · <b>DB 행 비교</b>.
  *
- * <p>쓰기는 쪽마다 다른 사용자다. 응답만 보지 않고 저장된 행(meals · medication_snapshots · satiety_logs · meal_items ·
- * user_corrections · task_queue)을 사용자별로 읽어 id · 시각 · image_key 의 uuid 를 지운 문자열로 비교한다 ({@link #sameRows}).
+ * <p>응답만 보지 않고 저장된 행(meals · medication_snapshots · satiety_logs · meal_items · user_corrections ·
+ * task_queue)을 사용자별로 읽어 id · 시각 · image_key 의 uuid 를 지운 문자열로 녹화한 Python 의 행과 비교한다
+ * ({@link #sameRows}).
  *
  * <p>공공 DB 시드는 {@code MCT_} 로 시작하고 클래스가 끝나면 지운다 — 이름 매칭은 테이블 전체를 훑으므로 다른 클래스의
  * 결과를 흔들지 않게 한다 ({@code NutritionContractTest} 와 같은 방식).
@@ -101,7 +100,7 @@ abstract class MealContractBase extends ContractTest {
         return foodsBody(EATEN_AT, items, extra);
     }
 
-    /** 목록은 eaten_at · id 내림차순이라 같은 시각 끼니 여럿은 양쪽 순서가 갈린다 — 시각을 달리 준다. */
+    /** 목록은 eaten_at · id 내림차순이라 같은 시각 끼니 여럿은 녹화와 순서가 갈린다 — 시각을 달리 준다. */
     static String foodsBody(String eatenAt, String items, String extra) {
         return "{\"mealType\":\"LUNCH\",\"eatenAt\":\"" + eatenAt + "\",\"items\":" + items + extra + "}";
     }
@@ -118,22 +117,18 @@ abstract class MealContractBase extends ContractTest {
         return v;
     }
 
-    /** 항목 id 를 표시 이름 · 양 순으로 {@code {meal}_i0..} 에 다시 담는다 (양쪽 순서가 같다). */
+    /** 항목 id 를 표시 이름 · 양 순으로 {@code {meal}_i0..} 에 다시 담는다 (녹화할 때와 같은 순서). */
     void itemIds(Vars v, String meal) {
-        for (Map<String, String> side : List.of(v.python, v.java)) {
-            List<String> ids = jdbc.queryForList("select id::text from meal_items where meal_id = ?::uuid"
-                    + " order by display_name, confirmed_amount, estimated_amount", String.class, side.get(meal));
-            for (int i = 0; i < ids.size(); i++) {
-                side.put(meal + "_i" + i, ids.get(i));
-            }
+        List<String> ids = jdbc.queryForList("select id::text from meal_items where meal_id = ?::uuid"
+                + " order by display_name, confirmed_amount, estimated_amount", String.class, v.java.get(meal));
+        for (int i = 0; i < ids.size(); i++) {
+            v.java.put(meal + "_i" + i, ids.get(i));
         }
     }
 
-    /** 양쪽 끼니에 같은 SQL 을 돌린다. {@code ?} 하나 = 끼니 id. */
+    /** 끼니에 SQL 을 돌린다. {@code ?} 하나 = 끼니 id. */
     void sql(Vars v, String meal, String update) {
-        for (Map<String, String> side : List.of(v.python, v.java)) {
-            jdbc.update(update, java.util.UUID.fromString(side.get(meal)));
-        }
+        jdbc.update(update, java.util.UUID.fromString(v.java.get(meal)));
     }
 
     // ── DB 행 비교 ─────────────────────────────────────────
@@ -187,9 +182,9 @@ abstract class MealContractBase extends ContractTest {
         return sb.toString();
     }
 
-    /** 저장된 행이 양쪽 같다 (id · 생성 시각 제외). */
+    /** 저장된 행이 녹화한 Python 의 행과 같다 (id · 생성 시각 제외). */
     void sameRows(Vars v) {
-        assertThat(rows(v.java.get("user"))).isEqualTo(rows(v.python.get("user")));
+        sameAsPython("rows", v, side -> rows(side.get("user")));
     }
 
     /** GET — skip 은 비교에서 뺄 JSON Pointer. */
@@ -197,7 +192,7 @@ abstract class MealContractBase extends ContractTest {
         return both("GET", path, as("user"), (byte[]) null, v, Set.of(skip));
     }
 
-    /** 바이트 본문(multipart)을 양쪽에. */
+    /** 바이트 본문(multipart)의 {@link #both}. */
     Exchange send(Vars v, Multipart m) {
         return both("POST", MEALS, multipart(m, "user"), m.body(), v, Set.of());
     }

@@ -3,8 +3,8 @@ package com.dundunjigi.be.contract;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.dundunjigi.be.contract.Exchange.Response;
+import com.dundunjigi.be.support.recording.Recordings;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -14,15 +14,18 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.databind.JsonNode;
 
 /**
- * 투약 API 4개 — Python {@code test_medications_api.py} · {@code test_medication_service.py} 사례와 경계값을 양쪽에 보내 비교한다.
+ * 투약 API 4개 — Python {@code test_medications_api.py} · {@code test_medication_service.py} 사례와 경계값의 응답을
+ * 녹화한 Python 의 답과 비교한다.
  *
- * <p>쓰기는 쪽마다 다른 사용자다. 과거 날짜 이력은 POST 로 만들 수 없어(같은 날 재등록 409) 두 사용자에게 같은 행을 SQL 로
- * 깐다 ({@link #seed}). PATCH 뒤에는 응답만이 아니라 <b>저장된 행</b>도 양쪽이 같은지 본다 ({@link #sameRows}) — 캐스케이드가
- * 쓴 단계 · 회차는 나중에 대시보드가 읽는다.
+ * <p>과거 날짜 이력은 POST 로 만들 수 없어(같은 날 재등록 409) SQL 로 깐다 ({@link #seed}). PATCH 뒤에는 응답만이 아니라
+ * <b>저장된 행</b>도 녹화한 Python 의 행과 같은지 본다 ({@link #sameRows}) — 캐스케이드가 쓴 단계 · 회차는 나중에 대시보드가
+ * 읽는다.
  *
- * <p>"오늘" 은 양쪽 다 실제 KST 날짜다. KST 자정을 끼고 돌면 두 요청 사이에 날짜가 바뀌어 흔들릴 수 있다 (무시한다).
+ * <p>"오늘" 은 녹화 시계의 KST 날짜다 ({@link Recordings#todayKst()}) — 재생에서는 녹화한 날이다. 갱신을 KST 자정을 끼고
+ * 하면 두 요청 사이에 날짜가 바뀌어 흔들릴 수 있다.
  */
 class MedicationsContractTest extends ContractTest {
 
@@ -37,7 +40,7 @@ class MedicationsContractTest extends ContractTest {
     }
 
     static LocalDate today() {
-        return LocalDate.now(ZoneId.of("Asia/Seoul"));
+        return Recordings.todayKst();
     }
 
     static String daysAgo(int days) {
@@ -91,25 +94,23 @@ class MedicationsContractTest extends ContractTest {
     }
 
     /**
-     * 양쪽 사용자에게 같은 구간들을 깐다 (Python {@code _history} 와 같다: injection_count = 순번, 앞 구간은 다음 시작 전날 닫힘).
+     * 사용자에게 구간들을 깐다 (Python {@code _history} 와 같다: injection_count = 순번, 앞 구간은 다음 시작 전날 닫힘).
      * 행 id 는 오래된 순으로 {@code {r0}} {@code {r1}} …
      */
     void seed(Vars v, Period... periods) {
-        for (Map<String, String> side : List.of(v.python, v.java)) {
-            String user = side.get("user");
-            for (int i = 0; i < periods.length; i++) {
-                Period p = periods[i];
-                String to = i + 1 < periods.length ? LocalDate.parse(periods[i + 1].from()).minusDays(1).toString() : null;
-                jdbc.update("insert into medication_records (id, user_id, drug_name, dose_mg, injection_count, stage,"
-                                + " effective_from, effective_to) values (gen_random_uuid(), ?::uuid, ?, ?::numeric, ?,"
-                                + " ?::medication_stage, ?::date, ?::date)",
-                        user, p.drug(), p.dose(), i + 1, p.stage(), p.from(), to);
-            }
-            List<String> ids = jdbc.queryForList("select id::text from medication_records where user_id = ?::uuid"
-                    + " order by effective_from, created_at", String.class, user);
-            for (int i = 0; i < ids.size(); i++) {
-                side.put("r" + i, ids.get(i));
-            }
+        String user = v.java.get("user");
+        for (int i = 0; i < periods.length; i++) {
+            Period p = periods[i];
+            String to = i + 1 < periods.length ? LocalDate.parse(periods[i + 1].from()).minusDays(1).toString() : null;
+            jdbc.update("insert into medication_records (id, user_id, drug_name, dose_mg, injection_count, stage,"
+                            + " effective_from, effective_to) values (gen_random_uuid(), ?::uuid, ?, ?::numeric, ?,"
+                            + " ?::medication_stage, ?::date, ?::date)",
+                    user, p.drug(), p.dose(), i + 1, p.stage(), p.from(), to);
+        }
+        List<String> ids = jdbc.queryForList("select id::text from medication_records where user_id = ?::uuid"
+                + " order by effective_from, created_at", String.class, user);
+        for (int i = 0; i < ids.size(); i++) {
+            v.java.put("r" + i, ids.get(i));
         }
     }
 
@@ -121,9 +122,9 @@ class MedicationsContractTest extends ContractTest {
                 user);
     }
 
-    /** 저장된 행이 양쪽 같다 (id · 시각 제외). */
+    /** 저장된 행이 녹화한 Python 의 행과 같다 (id · 시각 제외). */
     void sameRows(Vars v) {
-        assertThat(rows(v.java.get("user"))).isEqualTo(rows(v.python.get("user")));
+        sameAsPython("rows", v, side -> rows(side.get("user")));
     }
 
     // ── POST /medications ─────────────────────────────────────
@@ -559,7 +560,7 @@ class MedicationsContractTest extends ContractTest {
         Vars other = user();
         other.put("rec", v.python.get("rec"), v.java.get("rec"));
         // 남의 행 — 404 NOT_FOUND. 메시지에 쪽마다 다른 id 가 들어가 both 대신 따로 본다.
-        for (Response r : List.of(python("PATCH", PATH + "/{rec}", as("user"), "{\"doseMg\":0.5}", other),
+        for (Response r : List.of(python("PATCH", PATH + "/{rec}", as("user"), "{\"doseMg\":0.5}"),
                 java("PATCH", PATH + "/{rec}", as("user"), "{\"doseMg\":0.5}", other))) {
             assertThat(r.status()).isEqualTo(404);
             assertThat(r.body().at("/error/code").asString()).isEqualTo("NOT_FOUND");
@@ -632,13 +633,13 @@ class MedicationsContractTest extends ContractTest {
 
     /**
      * 의도된 차이: int 범위를 넘는 injectionCount. pydantic 은 받고 INTEGER 컬럼에 쓰다가 500 이 난다 — 처리되지 않은 오류를
-     * 따라 하지 않고 Java 는 422 로 막는다. Python 이 고쳐지면(422) both(...) 비교로 바꾼다.
+     * 따라 하지 않고 Java 는 422 로 막는다.
      */
     @Test void injection_count_beyond_int_python_500_java_422() {
         Vars v = registered();
         for (String n : new String[] {"2147483648", "99999999999999999999999"}) {
             String body = "{\"injectionCount\":" + n + "}";
-            Response py = python("PATCH", PATH + "/{rec}", as("user"), body, v);
+            Response py = python("PATCH", PATH + "/{rec}", as("user"), body);
             Response jv = java("PATCH", PATH + "/{rec}", as("user"), body, v);
             assertThat(py.status()).as(n).isEqualTo(500);
             assertThat(jv.status()).as(n).isEqualTo(422);
@@ -651,15 +652,18 @@ class MedicationsContractTest extends ContractTest {
 
     @Test void written_by_java_read_by_both() {
         Vars v = user();
-        String py = v.python.get("user");
-        v.put("user", py, py);
         Response first = java("POST", PATH, as("user"),
                 "{\"drugName\":\"위고비\",\"doseMg\":1.0,\"startedAt\":\"" + daysAgo(40) + "\"}", v);
         assertThat(first.status()).isEqualTo(200);
+        String written = first.body().at("/data/medicationId").asString();
+        // 녹화한 Python 의 답이 읽은 id 는 녹화할 때 Java 가 쓴 행의 id 였다 — 그 id 도 녹화에 있다.
+        // 아래 Python 쪽 단언은 녹화한 값끼리의 비교다
+        JsonNode writtenWhenRecorded = Recordings.answer("Java 가 쓴 투약 기록 id", Map.of(), () -> written);
         Exchange cur = current(v);
         assertThat(cur.python().body().at("/data/medicationId").asString())
-                .isEqualTo(cur.java().body().at("/data/medicationId").asString())
-                .isEqualTo(first.body().at("/data/medicationId").asString());
+                .isEqualTo(writtenWhenRecorded.asString());
+        assertThat(cur.java().body().at("/data/medicationId").asString())
+                .isEqualTo(written);
         events(v);
     }
 }

@@ -2,24 +2,29 @@ package com.dundunjigi.be.core.time;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.dundunjigi.be.support.PythonScript;
+import com.dundunjigi.be.support.recording.RecordingExtension;
+import com.dundunjigi.be.support.recording.Recordings;
+import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import tools.jackson.core.json.JsonWriteFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * {@link PythonIsoFormat#parse} 가 테스트 이미지 Python 3.12 의 {@code datetime.fromisoformat}(C 구현)과 같은 입력을 받고
- * 같은 값을 내는지 본다 ({@code src/test/resources/python/isoformat_cases.py}).
+ * {@link PythonIsoFormat#parse} 가 Python 3.12 의 {@code datetime.fromisoformat}(C 구현)과 같은 입력을 받고 같은 값을
+ * 내는지 녹화한 Python 의 출력과 비교한다 ({@link Recordings#recorded}).
  */
+@ExtendWith(RecordingExtension.class)
 class PythonIsoFormatParityTest {
 
     private static final JsonMapper JSON = JsonMapper.builder().enable(JsonWriteFeature.ESCAPE_NON_ASCII).build();
@@ -53,14 +58,16 @@ class PythonIsoFormatParityTest {
     static List<JsonNode> python;
 
     @BeforeAll
-    static void runPython() {
+    static void readRecording() {
         Random r = new Random(7);
         for (int i = 0; i < 500; i++) {
             CASES.add(randomCase(r));
         }
-        String out = PythonScript.run("python/isoformat_cases.py", JSON.writeValueAsString(CASES));
+        String payload = JSON.writeValueAsString(CASES);
+        JsonNode out = Recordings.recorded("python", Map.of("sha256",
+                Recordings.sha256(payload.getBytes(StandardCharsets.UTF_8))));
         python = new ArrayList<>();
-        JSON.readTree(out).forEach(python::add);
+        out.forEach(python::add);
     }
 
     @Test

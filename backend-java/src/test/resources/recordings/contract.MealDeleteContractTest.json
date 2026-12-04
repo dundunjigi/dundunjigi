@@ -1,0 +1,212 @@
+{
+  "(class)" : {
+    "at" : "2026-12-04T11:29:17.441676900Z",
+    "calls" : [ ]
+  },
+  "[method:deletesOwnedMealAndExcludesItFromList()]" : {
+    "at" : "2026-12-04T11:29:18.137286200Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"66075d85-1bee-423b-be62-05b82934f6fb\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:18.163549Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"33026947-09be-41a6-b8d9-8f115f34ccf7\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "DELETE /api/v1/meals/{meal}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"33026947-09be-41a6-b8d9-8f115f34ccf7\",\"deletedAt\":\"2026-12-04T20:29:18.387814+09:00\",\"affectedInsights\":[]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "stored deleted_at",
+        "input" : { },
+        "output" : "2026-12-04T11:29:18.387814Z"
+      },
+      {
+        "label" : "GET /api/v1/meals",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"items\":[],\"nextCursor\":null,\"hasMore\":false},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "DELETE /api/v1/meals/{meal}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal 33026947-09be-41a6-b8d9-8f115f34ccf7 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|REVIEW_REQUIRED|f|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|t|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      }
+    ]
+  },
+  "[method:rejectsInvalidIdAndHidesMissingAndForeignMeals()]" : {
+    "at" : "2026-12-04T11:29:17.447749100Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"c1e65359-1f5c-4127-bbec-c1cbe8aa920e\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:17.484385Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"2bc238e5-481f-437e-a51e-0d20d7675c3f\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:17.583576Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"ec0ddcac-6514-4650-adee-ac14e6d9830a\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "DELETE /api/v1/meals/{meal}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal ec0ddcac-6514-4650-adee-ac14e6d9830a 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "DELETE /api/v1/meals/{meal}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal 00000000-0000-4000-8000-000000000000 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "DELETE /api/v1/meals/invalid",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/invalid"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "DELETE /api/v1/meals/invalid",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/api/v1/meals/invalid"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"items\":[{\"mealId\":\"ec0ddcac-6514-4650-adee-ac14e6d9830a\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"stage\":\"PRE_DOSE\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false}],\"nextCursor\":null,\"hasMore\":false},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  }
+}

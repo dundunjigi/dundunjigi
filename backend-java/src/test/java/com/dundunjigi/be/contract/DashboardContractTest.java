@@ -2,22 +2,28 @@ package com.dundunjigi.be.contract;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.dundunjigi.be.core.time.PythonTime;
+import com.dundunjigi.be.support.recording.Recordings;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/** GET /dashboard — 같은 데이터를 양쪽 사용자에게 만들고 응답을 비교한다. KST 자정을 걸쳐 돌면 흔들릴 수 있다. */
+/**
+ * GET /dashboard — 데이터를 만들고 응답을 녹화한 Python 의 답과 비교한다. "오늘" 은 녹화 시계의 KST 날짜다 — 갱신을 KST
+ * 자정을 걸쳐 하면 흔들릴 수 있다.
+ */
 class DashboardContractTest extends MealContractBase {
     private static final String DASHBOARD = "/api/v1/dashboard";
     private static final String BANANA = "[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]";
 
-    private static final LocalDate TODAY = LocalDate.now(PythonTime.KST);
+    /** 재생이면 녹화한 날. 클래스를 읽을 때가 아니라 테스트 안에서 정한다. */
+    private static LocalDate today() {
+        return Recordings.todayKst();
+    }
 
     private static String at(int daysAgo, String time) {
-        return TODAY.minusDays(daysAgo) + "T" + time + "+09:00";
+        return today().minusDays(daysAgo) + "T" + time + "+09:00";
     }
 
     private void evaluated(Vars v, String name, String eatenAt, String quantity, String quality, String satiety) {
@@ -33,9 +39,7 @@ class DashboardContractTest extends MealContractBase {
     }
 
     private void userSql(Vars v, String sql) {
-        for (Map<String, String> side : List.of(v.python, v.java)) {
-            jdbc.update(sql, UUID.fromString(side.get("user")));
-        }
+        jdbc.update(sql, UUID.fromString(v.java.get("user")));
     }
 
     private void weight(Vars v, String kg, String recordedAt) {
@@ -44,10 +48,10 @@ class DashboardContractTest extends MealContractBase {
     }
 
     private void record(Vars v, String stage, int fromDaysAgo, Integer toDaysAgo) {
-        String to = toDaysAgo == null ? "null" : "'" + TODAY.minusDays(toDaysAgo) + "'";
+        String to = toDaysAgo == null ? "null" : "'" + today().minusDays(toDaysAgo) + "'";
         userSql(v, "insert into medication_records (id, user_id, drug_name, dose_mg, injection_count, stage,"
                 + " effective_from, effective_to) values (gen_random_uuid(), ?, '위고비', 0.25, 1, '" + stage + "', '"
-                + TODAY.minusDays(fromDaysAgo) + "', " + to + ")");
+                + today().minusDays(fromDaysAgo) + "', " + to + ")");
     }
 
     @Test

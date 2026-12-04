@@ -32,7 +32,7 @@ class MealEvaluationContractTest extends MealContractBase {
         assertThat(view.java().body().at("/data/feedbackStatus").isMissingNode()).isTrue();
         assertThat(view.java().body().at("/data/scores")).isEqualTo(confirmed.java().body().at("/data/scores"));
         sameRows(vars);
-        assertThat(storedScores(vars.java.get("meal"))).isEqualTo(storedScores(vars.python.get("meal")));
+        sameAsPython("stored scores", vars, side -> storedScores(side.get("meal")));
         assertThat(storedScores(vars.java.get("meal"))).contains("PRE_DOSE|25|72|55.00");
     }
 
@@ -91,7 +91,7 @@ class MealEvaluationContractTest extends MealContractBase {
 
         confirm(vars, 61);
         assertThat(feedbackState(vars.java.get("meal"))).isEqualTo("|REVIEW_REQUIRED");
-        assertThat(feedbackState(vars.java.get("meal"))).isEqualTo(feedbackState(vars.python.get("meal")));
+        sameAsPython("feedback state", vars, side -> feedbackState(side.get("meal")));
         assertThat(queuedFeedback(vars.java.get("meal"))).isEqualTo(2);
         sameRows(vars);
     }
@@ -109,15 +109,24 @@ class MealEvaluationContractTest extends MealContractBase {
         sql(vars, "meal", "update meal_items set confirmed_amount_g = 200000 where meal_id = ?");
 
         assertThat(confirm(vars, 60).java().status()).isEqualTo(500);
-        for (var side : List.of(vars.python, vars.java)) {
-            String mealId = side.get("meal");
-            assertThat(jdbc.queryForObject("select count(*) from qqs_evaluations where meal_id = ?::uuid",
-                    Integer.class, mealId)).isZero();
-            assertThat(jdbc.queryForObject("select count(*) from satiety_logs where meal_id = ?::uuid",
-                    Integer.class, mealId)).isZero();
-            assertThat(queuedFeedback(mealId)).isZero();
-            assertThat(jdbc.queryForObject("select status::text from meals where id = ?::uuid",
-                    String.class, mealId)).isEqualTo("REVIEW_REQUIRED");
+        // 쪽마다 같은 단언 — Python 쪽은 녹화한 값
+        for (Integer evaluations : eachSide("evaluations", vars, side -> jdbc.queryForObject(
+                "select count(*) from qqs_evaluations where meal_id = ?::uuid", Integer.class, side.get("meal")),
+                Integer.class)) {
+            assertThat(evaluations).isZero();
+        }
+        for (Integer satietyLogs : eachSide("satiety logs", vars, side -> jdbc.queryForObject(
+                "select count(*) from satiety_logs where meal_id = ?::uuid", Integer.class, side.get("meal")),
+                Integer.class)) {
+            assertThat(satietyLogs).isZero();
+        }
+        for (Integer queued : eachSide("queued feedback", vars, side -> queuedFeedback(side.get("meal")),
+                Integer.class)) {
+            assertThat(queued).isZero();
+        }
+        for (String status : eachSide("meal status", vars, side -> jdbc.queryForObject(
+                "select status::text from meals where id = ?::uuid", String.class, side.get("meal")), String.class)) {
+            assertThat(status).isEqualTo("REVIEW_REQUIRED");
         }
     }
 

@@ -47,4 +47,7 @@ tasks.named<Jar>("jar") {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+	// 녹화 재생(기본) · update. 지원 코드는 test/.../support/recording
+	systemProperty("recordings", providers.gradleProperty("recordings").getOrElse("replay"))
+	inputs.property("recordings", providers.gradleProperty("recordings").getOrElse("replay"))
 }

@@ -1,0 +1,3813 @@
+{
+  "(class)" : {
+    "at" : "2026-12-04T10:46:33.855446200Z",
+    "calls" : [ ]
+  },
+  "[method:javaMatchesPythonOnEveryCase(java.nio.file.Path)]" : {
+    "at" : "2026-12-04T10:47:26.409054600Z",
+    "calls" : [
+      {
+        "label" : "case 0 기본 성공",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 0,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "기본 성공"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 250, \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 1 항목 0개",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": []}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 1,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "항목 0개"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 0,
+              "mealId" : "<self>",
+              "status" : "FAILED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "FAILED"
+        }
+      },
+      {
+        "label" : "case 2 항목 3개 g · 개 · ml",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}, {\"originalFoodName\": \"삶은 계란\", \"estimatedAmount\": 2, \"unit\": \"개\", \"confidence\": 0.96, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}, {\"originalFoodName\": \"우유\", \"estimatedAmount\": 200, \"unit\": \"ml\", \"confidence\": 0.8, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 2,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "항목 3개 g · 개 · ml"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.960,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "삶은 계란",
+              "estimated_amount" : 2.00,
+              "estimated_amount_g" : null,
+              "estimated_unit" : "개",
+              "food_ref_id" : null,
+              "original_food_name" : "삶은 계란",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"개\", \"confidence\": 0.96, \"clarifyQuestion\": null, \"estimatedAmount\": 2, \"originalFoodName\": \"삶은 계란\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            },
+            {
+              "confidence" : 0.800,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "우유",
+              "estimated_amount" : 200.00,
+              "estimated_amount_g" : 200.00,
+              "estimated_unit" : "ml",
+              "food_ref_id" : null,
+              "original_food_name" : "우유",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"ml\", \"confidence\": 0.8, \"clarifyQuestion\": null, \"estimatedAmount\": 200, \"originalFoodName\": \"우유\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            },
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 250, \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 3,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 3 실재 candidate",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"아무이름\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": \"AMP3_REF\", \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [
+            {
+              "category" : "GENERAL",
+              "id" : "AMP3_REF",
+              "name" : "파리티실재후보김밥"
+            }
+          ],
+          "id" : 3,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "실재 candidate"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "파리티실재후보김밥",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : "AMP3_REF",
+              "original_food_name" : "아무이름",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 250, \"originalFoodName\": \"아무이름\", \"candidateFoodRefId\": \"AMP3_REF\"}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 4 비실재 candidate + 이름 매칭 성공",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"파리티된장국오번\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": \"AMP4_NOPE\", \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [
+            {
+              "category" : "GENERAL",
+              "id" : "AMP4_REF",
+              "name" : "파리티된장국오번"
+            }
+          ],
+          "id" : 4,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "비실재 candidate + 이름 매칭 성공"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "파리티된장국오번",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : "AMP4_REF",
+              "original_food_name" : "파리티된장국오번",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 250, \"originalFoodName\": \"파리티된장국오번\", \"candidateFoodRefId\": \"AMP4_NOPE\"}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 5 비실재 candidate + 이름 매칭 실패",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"qzxwv매칭불가\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": \"AMP5_NOPE\", \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 5,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "비실재 candidate + 이름 매칭 실패"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "qzxwv매칭불가",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "qzxwv매칭불가",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 250, \"originalFoodName\": \"qzxwv매칭불가\", \"candidateFoodRefId\": \"AMP5_NOPE\"}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 6 candidate null + 이름 매칭",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"파리티비빔밥칠번\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [
+            {
+              "category" : "GENERAL",
+              "id" : "AMP6_REF",
+              "name" : "파리티비빔밥칠번"
+            }
+          ],
+          "id" : 6,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "candidate null + 이름 매칭"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "파리티비빔밥칠번",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : "AMP6_REF",
+              "original_food_name" : "파리티비빔밥칠번",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 250, \"originalFoodName\": \"파리티비빔밥칠번\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 7 기존 MODEL 2 + USER 1",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"새 인식\", \"estimatedAmount\": 300, \"unit\": \"g\", \"confidence\": 0.7, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [
+            {
+              "amount" : "100.00",
+              "name" : "옛 인식 하나",
+              "source" : "MODEL",
+              "unit" : "g"
+            },
+            {
+              "amount" : "2.00",
+              "name" : "옛 인식 둘",
+              "source" : "MODEL",
+              "unit" : "개"
+            },
+            {
+              "amount" : "50.00",
+              "name" : "사용자 추가",
+              "source" : "USER",
+              "unit" : "g"
+            }
+          ],
+          "foodRefs" : [ ],
+          "id" : 7,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "기존 MODEL 2 + USER 1"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.700,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "새 인식",
+              "estimated_amount" : 300.00,
+              "estimated_amount_g" : 300.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "새 인식",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.7, \"clarifyQuestion\": null, \"estimatedAmount\": 300, \"originalFoodName\": \"새 인식\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            },
+            {
+              "confidence" : null,
+              "confirmed_amount" : 50.00,
+              "confirmed_amount_g" : 50.00,
+              "confirmed_unit" : "g",
+              "display_name" : "사용자 추가",
+              "estimated_amount" : null,
+              "estimated_amount_g" : null,
+              "estimated_unit" : null,
+              "food_ref_id" : null,
+              "original_food_name" : "사용자 추가",
+              "raw_ai_result" : "null",
+              "source" : "USER"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 8 지운 식사",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 8,
+          "meal" : {
+            "deleted" : true,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "지운 식사"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "result" : "<null>"
+          },
+          "request" : null,
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 9 상태 REVIEW_REQUIRED",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 9,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "REVIEW_REQUIRED"
+          },
+          "name" : "상태 REVIEW_REQUIRED"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "result" : "<null>"
+          },
+          "request" : null,
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 10 상태 EVALUATED",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 10,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "EVALUATED"
+          },
+          "name" : "상태 EVALUATED"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "result" : "<null>"
+          },
+          "request" : null,
+          "status" : "EVALUATED"
+        }
+      },
+      {
+        "label" : "case 11 상태 FAILED",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 11,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "FAILED"
+          },
+          "name" : "상태 FAILED"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "result" : "<null>"
+          },
+          "request" : null,
+          "status" : "FAILED"
+        }
+      },
+      {
+        "label" : "case 12 재계산 대기",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [
+            {
+              "amount" : "100.00",
+              "name" : "사용자가 고친 것",
+              "source" : "MODEL",
+              "unit" : "g"
+            }
+          ],
+          "foodRefs" : [ ],
+          "id" : 12,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : true,
+            "status" : "ANALYZING"
+          },
+          "name" : "재계산 대기"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "사용자가 고친 것",
+              "estimated_amount" : 100.00,
+              "estimated_amount_g" : 100.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "사용자가 고친 것",
+              "raw_ai_result" : "null",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : "<null>"
+          },
+          "request" : null,
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 13 이미지 키 있음",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 13,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : "meals/u/a b.jpg",
+            "rawText" : null,
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "이미지 키 있음"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 250, \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : "http://api:8000/media/meals/u/a b.jpg",
+            "mealType" : "LUNCH",
+            "rawText" : null,
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 14 이미지 키 빈 문자열",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 14,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : "",
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "이미지 키 빈 문자열"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 250, \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 15 rawText 만",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 15,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "닭가슴살 샐러드",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "rawText 만"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 250, \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "닭가슴살 샐러드",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 16 amount 0.005",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 0.005, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 16,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount 0.005"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 0.00,
+              "estimated_amount_g" : 0.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 0.005, \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 17 amount 0.015",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 0.015, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 17,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount 0.015"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 0.02,
+              "estimated_amount_g" : 0.02,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 0.015, \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 18 amount 2.675",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 2.675, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 18,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount 2.675"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 2.68,
+              "estimated_amount_g" : 2.68,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 2.675, \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 19 amount 999999.994",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 999999.994, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 19,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount 999999.994"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 999999.99,
+              "estimated_amount_g" : 999999.99,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 999999.994, \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 20 amount 999999.995",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 999999.995, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 20,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount 999999.995"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "ValueError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 21 amount 1E+999999",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 1E+999999, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 21,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount 1E+999999"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "InvalidOperation"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 22 amount 1e-400",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 1e-400, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 22,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount 1e-400"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 0.00,
+              "estimated_amount_g" : 0.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 0.0, \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 23 confidence 0.0005",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.0005, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 23,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "confidence 0.0005"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.000,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.0005, \"clarifyQuestion\": null, \"estimatedAmount\": 250, \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 24 confidence 0.9995",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.9995, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 24,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "confidence 0.9995"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 1.000,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.9995, \"clarifyQuestion\": null, \"estimatedAmount\": 250, \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 25 confidence 1.0005",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 1.0005, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 25,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "confidence 1.0005"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 1.000,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 1.0005, \"clarifyQuestion\": null, \"estimatedAmount\": 250, \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 26 confidence 1.0015",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 1.0015, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 26,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "confidence 1.0015"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "ValueError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 27 이름 앞뒤 공백",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"  참치김밥 \\t\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 27,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "이름 앞뒤 공백"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 250, \"originalFoodName\": \"  참치김밥 \\t\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 28 이름 앞뒤 NBSP",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \" 참치김밥 \", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 28,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "이름 앞뒤 NBSP"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 250, \"originalFoodName\": \" 참치김밥 \", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 29 이름 255 한글",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 29,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "이름 255 한글"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 250, \"originalFoodName\": \"가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 30 이름 256 한글",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 30,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "이름 256 한글"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "ValueError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 31 이름 이모지 255",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 31,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "이름 이모지 255"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 250, \"originalFoodName\": \"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 32 이름 이모지 256",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 32,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "이름 이모지 256"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "ValueError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 33 이름 NUL",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"김\\u0000밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 33,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "이름 NUL"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "ValueError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 34 이름 공백뿐",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"   \", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 34,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "이름 공백뿐"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "ValueError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 35 unit 32",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 35,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "unit 32"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : null,
+              "estimated_unit" : "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 250, \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 36 unit 33",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 36,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "unit 33"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "ValueError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 37 이름 숫자",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": 123, \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 37,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "이름 숫자"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "ValueError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 38 candidate 숫자",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": 123, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 38,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "candidate 숫자"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "ValueError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 39 clarifyQuestion NUL 첫 시도",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": \"속\\u0000재료\"}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 39,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "clarifyQuestion NUL 첫 시도"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "DataError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 40 clarifyQuestion NUL 마지막 시도",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": \"속\\u0000재료\"}]}"
+          },
+          "attempts" : 2,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 40,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "clarifyQuestion NUL 마지막 시도"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 0,
+              "mealId" : "<self>",
+              "status" : "FAILED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "FAILED"
+        }
+      },
+      {
+        "label" : "case 41 clarifyQuestion 0.1000000000000000000001",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": 0.1000000000000000000001}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 41,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "clarifyQuestion 0.1000000000000000000001"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": 0.1, \"estimatedAmount\": 250, \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 42 clarifyQuestion 1e-400",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": 1e-400}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 42,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "clarifyQuestion 1e-400"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": 0.0, \"estimatedAmount\": 250, \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 43 clarifyQuestion 1e999",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": 1e999}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 43,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "clarifyQuestion 1e999"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "DataError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 44 clarifyQuestion 12345678901234567890123",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": 12345678901234567890123}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 44,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "clarifyQuestion 12345678901234567890123"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": 12345678901234567890123, \"estimatedAmount\": 250, \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 45 clarifyQuestion 1e999 마지막 시도",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": 1e999}]}"
+          },
+          "attempts" : 2,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 45,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "clarifyQuestion 1e999 마지막 시도"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 0,
+              "mealId" : "<self>",
+              "status" : "FAILED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "FAILED"
+        }
+      },
+      {
+        "label" : "case 46 amount \"12\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"12\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 46,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"12\""
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 12.00,
+              "estimated_amount_g" : 12.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": \"12\", \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 47 amount \" 3 \"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \" 3 \", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 47,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \" 3 \""
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 3.00,
+              "estimated_amount_g" : 3.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": \" 3 \", \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 48 amount \"1_0\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"1_0\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 48,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"1_0\""
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 10.00,
+              "estimated_amount_g" : 10.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": \"1_0\", \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 49 amount \"abc\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"abc\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 49,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"abc\""
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "InvalidOperation"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 50 amount true",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": true, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 50,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount true"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "InvalidOperation"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 51 amount null",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": null, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 51,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount null"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "InvalidOperation"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 52 amount \"NaN\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"NaN\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 52,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"NaN\""
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "InvalidOperation"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 53 amount \"Infinity\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"Infinity\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 53,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"Infinity\""
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "InvalidOperation"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 54 amount \"1E+999999\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"1E+999999\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 54,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"1E+999999\""
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "InvalidOperation"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 55 amount \"1E-2147483649\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"1E-2147483649\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 55,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"1E-2147483649\""
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 0.00,
+              "estimated_amount_g" : 0.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": \"1E-2147483649\", \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 56 amount \"-1E-2147483649\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"-1E-2147483649\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 56,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"-1E-2147483649\""
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 0.00,
+              "estimated_amount_g" : 0.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": \"-1E-2147483649\", \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 57 amount \"1E+2147483648\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"1E+2147483648\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 57,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"1E+2147483648\""
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "InvalidOperation"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 58 amount \"0E+2147483648\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"0E+2147483648\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 58,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"0E+2147483648\""
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 0.00,
+              "estimated_amount_g" : 0.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": \"0E+2147483648\", \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 59 amount \"1E-99999999999999999999\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"1E-99999999999999999999\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 59,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"1E-99999999999999999999\""
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "InvalidOperation"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 60 amount \"0E+99999999999999999999\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"0E+99999999999999999999\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 60,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"0E+99999999999999999999\""
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "InvalidOperation"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 61 amount \"-0\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"-0\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 61,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"-0\""
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 0.00,
+              "estimated_amount_g" : 0.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": \"-0\", \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 62 amount -1",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": -1, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 62,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount -1"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "ValueError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 63 amount \"0E+999999999999999999\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"0E+999999999999999999\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 63,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"0E+999999999999999999\""
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 0.00,
+              "estimated_amount_g" : 0.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": \"0E+999999999999999999\", \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 64 amount \"0E+1000000000000000000\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"0E+1000000000000000000\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 64,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"0E+1000000000000000000\""
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "InvalidOperation"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 65 amount \"1E+999999999999999999\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"1E+999999999999999999\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 65,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"1E+999999999999999999\""
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "InvalidOperation"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 66 amount \"1E-1999999999999999997\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"1E-1999999999999999997\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 66,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"1E-1999999999999999997\""
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 0.00,
+              "estimated_amount_g" : 0.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": \"1E-1999999999999999997\", \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 67 amount \"1E-1999999999999999998\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"1E-1999999999999999998\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 67,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"1E-1999999999999999998\""
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "InvalidOperation"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 68 amount \"0E-1999999999999999997\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"0E-1999999999999999997\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 68,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"0E-1999999999999999997\""
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 0.00,
+              "estimated_amount_g" : 0.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": \"0E-1999999999999999997\", \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 69 amount \"0E-1999999999999999998\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"0E-1999999999999999998\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 69,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"0E-1999999999999999998\""
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "InvalidOperation"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 70 amount \"10E-1999999999999999998\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"10E-1999999999999999998\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 70,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"10E-1999999999999999998\""
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "InvalidOperation"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 71 amount \"0.1E-1999999999999999996\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"0.1E-1999999999999999996\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 71,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"0.1E-1999999999999999996\""
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 0.00,
+              "estimated_amount_g" : 0.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": \"0.1E-1999999999999999996\", \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 72 amount \"0.1E-1999999999999999997\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"0.1E-1999999999999999997\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 72,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"0.1E-1999999999999999997\""
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "InvalidOperation"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 73 amount \"-0.00E+1000000000000000001\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"-0.00E+1000000000000000001\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 73,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount \"-0.00E+1000000000000000001\""
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 0.00,
+              "estimated_amount_g" : 0.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": \"-0.00E+1000000000000000001\", \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 74 amount abc 마지막 시도",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": \"abc\", \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 2,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 74,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "amount abc 마지막 시도"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 0,
+              "mealId" : "<self>",
+              "status" : "FAILED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "FAILED"
+        }
+      },
+      {
+        "label" : "case 75 safetyStatus BLOCKED",
+        "input" : {
+          "ai" : {
+            "response" : "{\"mealId\": \"ignored\", \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"BLOCKED\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 75,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "safetyStatus BLOCKED"
+        },
+        "output" : {
+          "items" : [
+            {
+              "confidence" : 0.620,
+              "confirmed_amount" : null,
+              "confirmed_amount_g" : null,
+              "confirmed_unit" : null,
+              "display_name" : "참치김밥",
+              "estimated_amount" : 250.00,
+              "estimated_amount_g" : 250.00,
+              "estimated_unit" : "g",
+              "food_ref_id" : null,
+              "original_food_name" : "참치김밥",
+              "raw_ai_result" : "{\"item\": {\"unit\": \"g\", \"confidence\": 0.62, \"clarifyQuestion\": null, \"estimatedAmount\": 250, \"originalFoodName\": \"참치김밥\", \"candidateFoodRefId\": null}, \"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"BLOCKED\"}",
+              "source" : "MODEL"
+            }
+          ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 1,
+              "mealId" : "<self>",
+              "status" : "REVIEW_REQUIRED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "REVIEW_REQUIRED"
+        }
+      },
+      {
+        "label" : "case 76 modelVersion 누락",
+        "input" : {
+          "ai" : {
+            "response" : "{\"safetyStatus\": \"SAFE\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 76,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "modelVersion 누락"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "KeyError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 77 safetyStatus 누락",
+        "input" : {
+          "ai" : {
+            "response" : "{\"modelVersion\": \"m\", \"items\": [{\"originalFoodName\": \"참치김밥\", \"estimatedAmount\": 250, \"unit\": \"g\", \"confidence\": 0.62, \"candidateFoodRefId\": null, \"clarifyQuestion\": null}]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 77,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "safetyStatus 누락"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "KeyError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 78 retryable 첫 시도",
+        "input" : {
+          "ai" : {
+            "error" : "retryable"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 78,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "retryable 첫 시도"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "RuntimeError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 79 retryable 마지막 시도",
+        "input" : {
+          "ai" : {
+            "error" : "retryable"
+          },
+          "attempts" : 2,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 79,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "retryable 마지막 시도"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 0,
+              "mealId" : "<self>",
+              "status" : "FAILED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "FAILED"
+        }
+      },
+      {
+        "label" : "case 80 rejected 첫 시도",
+        "input" : {
+          "ai" : {
+            "error" : "rejected"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 80,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "rejected 첫 시도"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 0,
+              "mealId" : "<self>",
+              "status" : "FAILED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "FAILED"
+        }
+      },
+      {
+        "label" : "case 81 items \"abc\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": \"abc\"}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 81,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "items \"abc\""
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "TypeError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 82 items {}",
+        "input" : {
+          "ai" : {
+            "response" : "{\"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": {}}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 82,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "items {}"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 0,
+              "mealId" : "<self>",
+              "status" : "FAILED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "FAILED"
+        }
+      },
+      {
+        "label" : "case 83 items \"\"",
+        "input" : {
+          "ai" : {
+            "response" : "{\"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": \"\"}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 83,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "items \"\""
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 0,
+              "mealId" : "<self>",
+              "status" : "FAILED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "FAILED"
+        }
+      },
+      {
+        "label" : "case 84 items 5",
+        "input" : {
+          "ai" : {
+            "response" : "{\"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": 5}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 84,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "items 5"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "TypeError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 85 items null",
+        "input" : {
+          "ai" : {
+            "response" : "{\"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": null}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 85,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "items null"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "TypeError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 86 items {\"a\": 1}",
+        "input" : {
+          "ai" : {
+            "response" : "{\"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": {\"a\": 1}}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 86,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "items {\"a\": 1}"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "TypeError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      },
+      {
+        "label" : "case 87 items 문자열 마지막 시도",
+        "input" : {
+          "ai" : {
+            "response" : "{\"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": \"abc\"}"
+          },
+          "attempts" : 2,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 87,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "items 문자열 마지막 시도"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "result" : {
+              "itemCount" : 0,
+              "mealId" : "<self>",
+              "status" : "FAILED"
+            }
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "FAILED"
+        }
+      },
+      {
+        "label" : "case 88 항목이 객체가 아님",
+        "input" : {
+          "ai" : {
+            "response" : "{\"modelVersion\": \"stub-vision-0\", \"safetyStatus\": \"SAFE\", \"items\": [1]}"
+          },
+          "attempts" : 0,
+          "existingItems" : [ ],
+          "foodRefs" : [ ],
+          "id" : 88,
+          "meal" : {
+            "deleted" : false,
+            "imageKey" : null,
+            "rawText" : "김밥 한 줄",
+            "recalculation" : false,
+            "status" : "ANALYZING"
+          },
+          "name" : "항목이 객체가 아님"
+        },
+        "output" : {
+          "items" : [ ],
+          "outcome" : {
+            "raised" : "TypeError"
+          },
+          "request" : {
+            "imageUrl" : null,
+            "mealType" : "LUNCH",
+            "rawText" : "김밥 한 줄",
+            "stage" : "MAINTENANCE"
+          },
+          "status" : "ANALYZING"
+        }
+      }
+    ]
+  },
+  "[method:pythonAnsweredEveryCase()]" : {
+    "at" : "2026-12-04T10:47:36.792583300Z",
+    "calls" : [
+      {
+        "label" : "python answered",
+        "input" : {
+          "cases" : 89
+        },
+        "output" : 89
+      }
+    ]
+  }
+}

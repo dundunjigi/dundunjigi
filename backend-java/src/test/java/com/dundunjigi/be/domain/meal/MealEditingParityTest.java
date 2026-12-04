@@ -2,8 +2,10 @@ package com.dundunjigi.be.domain.meal;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.dundunjigi.be.support.PythonScript;
+import com.dundunjigi.be.support.recording.RecordingExtension;
+import com.dundunjigi.be.support.recording.Recordings;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -12,14 +14,24 @@ import java.util.Random;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import tools.jackson.core.json.JsonWriteFeature;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.SerializationFeature;
 import tools.jackson.databind.json.JsonMapper;
 
-/** {@link MealEditing} 이 backend 의 실제 {@code _amount_key} 등과 같은 값을 내는지 본다 ({@code python/meal_editing_cases.py}). */
+/**
+ * {@link MealEditing} 이 backend 의 {@code _amount_key} 등과 같은 값을 내는지 녹화한 Python 의 출력과 비교한다
+ * ({@link Recordings#recorded}).
+ */
+@ExtendWith(RecordingExtension.class)
 class MealEditingParityTest {
 
-    private static final JsonMapper JSON = JsonMapper.builder().enable(JsonWriteFeature.ESCAPE_NON_ASCII).build();
+    /** 키를 정렬해 쓴다 — {@code Map.of} 는 JVM 마다 순서가 달라 녹화의 입력 해시가 흔들린다. */
+    private static final JsonMapper JSON = JsonMapper.builder()
+            .enable(JsonWriteFeature.ESCAPE_NON_ASCII)
+            .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+            .build();
 
     private static final String[] UNITS = {"g", "G", "그램", "ml", "mL", "ML", "밀리리터", "개", " g", "g ", " g ", "",
         " g", "g　", "인분", "\tml\n"};
@@ -33,7 +45,7 @@ class MealEditingParityTest {
     static JsonNode python;
 
     @BeforeAll
-    static void runPython() {
+    static void readRecording() {
         for (String u : UNITS) {
             for (String a : AMOUNTS) {
                 AMOUNT_CASES.add(amountCase(null, a, u));
@@ -64,7 +76,9 @@ class MealEditingParityTest {
         input.put("amounts", AMOUNT_CASES);
         input.put("scale", SCALE_CASES);
         input.put("foods", FOOD_CASES);
-        python = JSON.readTree(PythonScript.run("python/meal_editing_cases.py", JSON.writeValueAsString(input)));
+        String payload = JSON.writeValueAsString(input);
+        python = Recordings.recorded("python", Map.of("sha256",
+                Recordings.sha256(payload.getBytes(StandardCharsets.UTF_8))));
     }
 
     private static Map<String, Object> amountCase(String g, String amount, String unit) {

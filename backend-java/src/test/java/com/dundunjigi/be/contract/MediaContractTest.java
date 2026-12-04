@@ -2,31 +2,23 @@ package com.dundunjigi.be.contract;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.dundunjigi.be.support.PythonApi;
 import java.io.IOException;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.boot.test.web.server.LocalServerPort;
 
-/** {@code /media} 정적 파일 — Python Starlette {@code StaticFiles} 와 비교한다. */
+/** {@code /media} 정적 파일 — Python Starlette {@code StaticFiles} 의 답(녹화)과 비교한다. 파일 이름은 실행마다 다르다. */
 class MediaContractTest extends ContractTest {
 
     private static final String NAME = UUID.randomUUID().toString();
     private static final byte[] DATA = "0123456789-media-bytes".getBytes(StandardCharsets.US_ASCII);
-
-    @LocalServerPort
-    int serverPort;
 
     @BeforeAll
     static void files() throws IOException {
@@ -35,7 +27,6 @@ class MediaContractTest extends ContractTest {
             Path file = MEDIA_DIR.resolve(key);
             Files.createDirectories(file.getParent());
             Files.write(file, DATA);
-            PythonApi.putMediaFile(key, DATA);
         }
     }
 
@@ -43,25 +34,25 @@ class MediaContractTest extends ContractTest {
     @ValueSource(strings = {"jpg", "png", "webp"})
     void sameBytesAndContentType(String extension) {
         String path = "/media/meals/" + NAME + "." + extension;
-        var py = send(PythonApi.baseUrl(), "GET", path, Map.of());
-        var jv = send(java(), "GET", path, Map.of());
+        var py = pythonRaw("GET", path, Map.of());
+        var jv = javaRaw("GET", path, Map.of());
 
-        assertThat(py.statusCode()).isEqualTo(200);
-        assertThat(jv.statusCode()).isEqualTo(200);
+        assertThat(py.status()).isEqualTo(200);
+        assertThat(jv.status()).isEqualTo(200);
         assertThat(jv.body()).isEqualTo(py.body()).isEqualTo(DATA);
-        assertThat(jv.headers().firstValue("content-type")).isEqualTo(py.headers().firstValue("content-type"));
+        assertThat(jv.header("content-type")).isEqualTo(py.header("content-type"));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"jpg", "webp"})
     void headSendsTheSameLengthAndNoBody(String extension) {
         String path = "/media/meals/" + NAME + "." + extension;
-        var py = send(PythonApi.baseUrl(), "HEAD", path, Map.of());
-        var jv = send(java(), "HEAD", path, Map.of());
+        var py = pythonRaw("HEAD", path, Map.of());
+        var jv = javaRaw("HEAD", path, Map.of());
 
-        assertThat(jv.statusCode()).isEqualTo(py.statusCode()).isEqualTo(200);
+        assertThat(jv.status()).isEqualTo(py.status()).isEqualTo(200);
         for (String header : new String[] {"content-type", "content-length"}) {
-            assertThat(jv.headers().firstValue(header)).as(header).isEqualTo(py.headers().firstValue(header));
+            assertThat(jv.header(header)).as(header).isEqualTo(py.header(header));
         }
         assertThat(jv.body()).isEmpty();
     }
@@ -69,11 +60,12 @@ class MediaContractTest extends ContractTest {
     @Test
     void unchangedFileIsNotSentAgain() {
         String path = "/media/meals/" + NAME + ".jpg";
-        for (String base : new String[] {PythonApi.baseUrl(), java()}) {
-            String etag = send(base, "GET", path, Map.of()).headers().firstValue("etag").orElseThrow();
-            var again = send(base, "GET", path, Map.of("If-None-Match", etag));
-            assertThat(again.statusCode()).as(base).isEqualTo(304);
-            assertThat(again.body()).as(base).isEmpty();
+        List<Map.Entry<String, RawSend>> sides = List.of(Map.entry("python", this::pythonRaw), Map.entry("java", this::javaRaw));
+        for (var side : sides) {
+            String etag = side.getValue().send("GET", path, Map.of()).header("etag").orElseThrow();
+            var again = side.getValue().send("GET", path, Map.of("If-None-Match", etag));
+            assertThat(again.status()).as(side.getKey()).isEqualTo(304);
+            assertThat(again.body()).as(side.getKey()).isEmpty();
         }
     }
 
@@ -120,31 +112,18 @@ class MediaContractTest extends ContractTest {
     @ValueSource(strings = {"jpg", "webp"})
     void partOfAFileMatches(String extension) {
         String path = "/media/meals/" + NAME + "." + extension;
-        var py = send(PythonApi.baseUrl(), "GET", path, Map.of("Range", "bytes=2-4"));
-        var jv = send(java(), "GET", path, Map.of("Range", "bytes=2-4"));
+        var py = pythonRaw("GET", path, Map.of("Range", "bytes=2-4"));
+        var jv = javaRaw("GET", path, Map.of("Range", "bytes=2-4"));
 
-        assertThat(jv.statusCode()).isEqualTo(py.statusCode()).isEqualTo(206);
+        assertThat(jv.status()).isEqualTo(py.status()).isEqualTo(206);
         assertThat(jv.body()).isEqualTo(py.body());
         for (String header : new String[] {"content-type", "content-range"}) {
-            assertThat(jv.headers().firstValue(header)).as(header).isEqualTo(py.headers().firstValue(header));
+            assertThat(jv.header(header)).as(header).isEqualTo(py.header(header));
         }
     }
 
-    private String java() {
-        return "http://localhost:" + serverPort;
-    }
-
-    private static HttpResponse<byte[]> send(String base, String method, String path, Map<String, String> headers) {
-        var request = HttpRequest.newBuilder(URI.create(base + path))
-                .method(method, HttpRequest.BodyPublishers.noBody());
-        headers.forEach(request::header);
-        try (HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).build()) {
-            return http.send(request.build(), HttpResponse.BodyHandlers.ofByteArray());
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException(e);
-        }
+    @FunctionalInterface
+    private interface RawSend {
+        Raw send(String method, String path, Map<String, String> headers);
     }
 }

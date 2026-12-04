@@ -5,8 +5,6 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Duration;
-import java.util.ArrayDeque;
-import java.util.Deque;
 import org.flywaydb.core.Flyway;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.testcontainers.containers.GenericContainer;
@@ -15,28 +13,30 @@ import org.testcontainers.containers.startupcheck.OneShotStartupCheckStrategy;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
- * 운영과 같은 스키마의 Postgres. 스키마는 Flyway 가 만든다. Alembic 은 비교 · 전환 테스트에서만 돈다.
+ * 운영과 같은 스키마의 Postgres. 스키마는 Flyway 가 만든다. Alembic({@link #runAlembic})은 {@link SchemaParityTest} 에서만 돈다.
  * JVM 하나당 한 번 띄우고 JVM 종료 훅으로 내린다.
  *
  * <p>Windows 에서는 TESTCONTAINERS_RYUK_DISABLED=true 로 돌려 Ryuk 이 정리하지 않는다. 훅이 없으면
- * 실행마다 Postgres · Python API 컨테이너와 네트워크가 남는다. Ryuk 이 있어도 stop 은 두 번 해도 된다.
- *
- * <p>Alembic 은 {@link PythonBackendImage} 에서 돈다.
+ * 실행마다 Postgres 컨테이너와 네트워크가 남는다. Ryuk 이 있어도 stop 은 두 번 해도 된다.
  */
-public final class AlembicPostgres {
+public final class TestPostgres {
 
+    /**
+     * {@link #createAlembicHeadDatabase} 가 적는 Alembic 버전. 실제 Alembic head 와 같은지는 {@link SchemaParityTest} 가,
+     * {@code FlywayConfig} 의 것과 같은지는 {@code FlywayConfigTest} 가 본다.
+     */
+    public static final String ALEMBIC_HEAD = "3a9c7e5b2d41";
+
+    /** {@link #runAlembic} 의 컨테이너가 DB 에 붙는 네트워크. 그 안에서 DB 는 {@code db:5432} 다. */
     private static final Network NETWORK = Network.newNetwork();
     private static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine")
             .withNetwork(NETWORK)
             .withNetworkAliases("db");
 
-    /** 이 DB 에 붙은 컨테이너. 네트워크를 지우기 전에 먼저 내려야 한다 (붙어 있으면 네트워크 삭제가 실패한다). */
-    private static final Deque<GenericContainer<?>> DEPENDENTS = new ArrayDeque<>();
-
     private static boolean started;
     private static boolean ready;
 
-    private AlembicPostgres() {}
+    private TestPostgres() {}
 
     public static void register(DynamicPropertyRegistry registry) {
         ensureStarted();
@@ -50,7 +50,7 @@ public final class AlembicPostgres {
             return;
         }
         POSTGRES.start();
-        Runtime.getRuntime().addShutdownHook(new Thread(AlembicPostgres::stopAll, "alembic-postgres-stop"));
+        Runtime.getRuntime().addShutdownHook(new Thread(TestPostgres::stopAll, "test-postgres-stop"));
         started = true;
     }
 
@@ -93,7 +93,24 @@ public final class AlembicPostgres {
                 .migrate();
     }
 
-    /** Python backend 의 {@code alembic upgrade head}. 스키마 비교 · 기존 DB 전환 테스트가 쓴다. */
+    /**
+     * Alembic 이 head 까지 만든 것과 같은 상태의 DB. Flyway 로 만들고 기록 테이블을 {@code alembic_version} 으로 바꾼다 —
+     * 두 도구의 스키마가 같음은 {@link SchemaParityTest} 가 지킨다.
+     */
+    public static synchronized void createAlembicHeadDatabase(String name) {
+        createDatabase(name);
+        migrateWithFlyway(name);
+        try (Connection c = DriverManager.getConnection(jdbcUrl(name), POSTGRES.getUsername(), POSTGRES.getPassword());
+                Statement s = c.createStatement()) {
+            s.execute("drop table public.flyway_schema_history");
+            s.execute("create table public.alembic_version (version_num varchar(32) not null primary key)");
+            s.execute("insert into public.alembic_version values ('" + ALEMBIC_HEAD + "')");
+        } catch (SQLException e) {
+            throw new IllegalStateException("Alembic 상태의 테스트 DB 생성 실패: " + name, e);
+        }
+    }
+
+    /** Python backend 의 {@code alembic upgrade head}. {@link SchemaParityTest} 만 쓴다 ({@link PythonBackendImage}). */
     public static synchronized void runAlembic(String database) {
         startPostgres();
         try (GenericContainer<?> alembic = new GenericContainer<>(PythonBackendImage.get())
@@ -107,16 +124,8 @@ public final class AlembicPostgres {
         }
     }
 
-    /** 종료 훅이 DB 보다 먼저 내릴 컨테이너를 맡긴다. 이미 띄운 뒤에 부른다. */
-    public static synchronized void stopOnExit(GenericContainer<?> container) {
-        DEPENDENTS.push(container);
-    }
-
     // 종료 중이라 하나가 실패해도 나머지는 계속 내린다
     private static synchronized void stopAll() {
-        while (!DEPENDENTS.isEmpty()) {
-            quietly(DEPENDENTS.pop()::stop);
-        }
         quietly(POSTGRES::stop);
         quietly(NETWORK::close);
     }
@@ -127,15 +136,6 @@ public final class AlembicPostgres {
         } catch (RuntimeException e) {
             System.err.println("테스트 컨테이너 정리 실패: " + e);
         }
-    }
-
-    /** 같은 DB 에 붙을 컨테이너(Python API 등)가 쓰는 네트워크. 그 안에서 DB 는 {@code db:5432} 다. */
-    public static Network network() {
-        return NETWORK;
-    }
-
-    public static String databaseName() {
-        return POSTGRES.getDatabaseName();
     }
 
     public static String username() {

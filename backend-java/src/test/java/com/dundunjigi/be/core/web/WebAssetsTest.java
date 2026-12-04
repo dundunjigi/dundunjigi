@@ -2,7 +2,7 @@ package com.dundunjigi.be.core.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.dundunjigi.be.support.AlembicPostgres;
+import com.dundunjigi.be.support.TestPostgres;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URI;
@@ -30,7 +30,7 @@ class WebAssetsTest {
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
-        AlembicPostgres.register(registry);
+        TestPostgres.register(registry);
         try {
             Files.createDirectories(WEB.resolve("assets"));
             Files.writeString(WEB.resolve("index.html"), "<html>web</html>");

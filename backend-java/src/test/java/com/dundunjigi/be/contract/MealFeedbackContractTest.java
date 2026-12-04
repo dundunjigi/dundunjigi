@@ -3,7 +3,6 @@ package com.dundunjigi.be.contract;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
@@ -30,11 +29,12 @@ class MealFeedbackContractTest extends MealContractBase {
         both("POST", FEEDBACK + "/retry", as("user"), null, v);
         both("POST", FEEDBACK + "/retry", as("user"), null, v);
         assertThat(get(v, FEEDBACK).java().body().at("/data/feedbackStatus").asString()).isEqualTo("PENDING");
-        for (var side : List.of(v.java, v.python)) {
-            assertThat(jdbc.queryForObject("""
-                    select count(*) from task_queue
-                    where type = 'feedback.meal' and payload ->> 'mealId' = ?
-                    """, Integer.class, side.get("meal"))).isEqualTo(2);
+        // 쪽마다 같은 단언 — Python 쪽은 녹화한 값
+        for (Integer queued : eachSide("queued feedback", v, side -> jdbc.queryForObject("""
+                select count(*) from task_queue
+                where type = 'feedback.meal' and payload ->> 'mealId' = ?
+                """, Integer.class, side.get("meal")), Integer.class)) {
+            assertThat(queued).isEqualTo(2);
         }
     }
 
@@ -46,7 +46,8 @@ class MealFeedbackContractTest extends MealContractBase {
         assertThat(initial.at("/data/suggestions/0/nutrients/0/amount").asDouble()).isEqualTo(75);
         assertThat(initial.at("/data/suggestions/1/nutrients").size()).isZero();
 
-        v.put("card", seedCard(v.python.get("meal")), seedCard(v.java.get("meal")));
+        // 카드는 Java 끼니에만 심는다. Python 쪽 {card} 는 쓰이지 않는다
+        v.put("card", "", seedCard(v.java.get("meal")));
         var replaced = both("PUT", FEEDBACK + "/suggestions", json("user"), """
                 {"food_card_id":"{card}"}
                 """, v).java().body();
@@ -86,11 +87,16 @@ class MealFeedbackContractTest extends MealContractBase {
                 """);
         assertThat(updated.java().body().at("/data/satietyPct").asInt()).isEqualTo(31);
         assertThat(updated.java().body().at("/data/hungerReturnMinutes").asInt()).isEqualTo(90);
-        for (var side : List.of(v.java, v.python)) {
-            assertThat(jdbc.queryForList("select satiety_pct from satiety_checkins where meal_id = ?::uuid",
-                    Integer.class, side.get("meal"))).containsExactly(31);
-            assertThat(jdbc.queryForObject("select user_comment from satiety_logs where meal_id = ?::uuid",
-                    String.class, side.get("meal"))).isEqualTo("still full");
+        // 쪽마다 같은 단언 — Python 쪽은 녹화한 값
+        for (Integer[] checkins : eachSide("checkins", v, side -> jdbc.queryForList(
+                "select satiety_pct from satiety_checkins where meal_id = ?::uuid", Integer.class, side.get("meal"))
+                .toArray(Integer[]::new), Integer[].class)) {
+            assertThat(checkins).containsExactly(31);
+        }
+        for (String comment : eachSide("checkin comment", v, side -> jdbc.queryForObject(
+                "select user_comment from satiety_logs where meal_id = ?::uuid", String.class, side.get("meal")),
+                String.class)) {
+            assertThat(comment).isEqualTo("still full");
         }
     }
 

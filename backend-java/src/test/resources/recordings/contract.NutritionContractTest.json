@@ -1,0 +1,2774 @@
+{
+  "(class)" : {
+    "at" : "2026-12-04T11:30:45.103507Z",
+    "calls" : [ ]
+  },
+  "[method:accepts_a_single_character_query()]" : {
+    "at" : "2026-12-04T11:30:53.838154600Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%B0%A5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%B0%A5"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_RICE_1\",\"name\":\"국밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_RICE_0\",\"name\":\"김밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_RICE_2\",\"name\":\"볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_4\",\"name\":\"김치볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:both_params_invalid()]" : {
+    "at" : "2026-12-04T11:30:49.255729100Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?limit=abc",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?limit=abc"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=&limit=0",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=&limit=0"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80&limit=21",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80&limit=21"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[method:empty_list_when_nothing_matches()]" : {
+    "at" : "2026-12-04T11:30:48.276237500Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EC%A1%B4%EC%9E%AC%ED%95%98%EC%A7%80%EC%95%8A%EB%8A%94%EC%9D%8C%EC%8B%9D",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EC%A1%B4%EC%9E%AC%ED%95%98%EC%A7%80%EC%95%8A%EB%8A%94%EC%9D%8C%EC%8B%9D"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:every_token_matches_before_fuzzy_fill()]" : {
+    "at" : "2026-12-04T11:30:45.104078Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%B0%A5+%EA%B5%AD",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%B0%A5+%EA%B5%AD"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_RICE_1\",\"name\":\"국밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_RICE_0\",\"name\":\"김밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_MIYEOK\",\"name\":\"미역국\",\"servingSizeG\":200.0,\"nutrition\":{\"kcal\":80.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_RICE_2\",\"name\":\"볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_4\",\"name\":\"김치볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:fuzzy_fills_after_exact_and_excludes_them()]" : {
+    "at" : "2026-12-04T11:30:48.353169800Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98+%EC%B0%8C%EA%B0%9C&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98+%EC%B0%8C%EA%B0%9C&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_KC_1\",\"name\":\"김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_2\",\"name\":\"돼지김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_3\",\"name\":\"김치찌개라면\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_N\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_6\",\"name\":\"치즈김치\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_G\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_5\",\"name\":\"참치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_4\",\"name\":\"김치볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_P\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98+%EC%B0%8C%EA%B0%9C&limit=3",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98+%EC%B0%8C%EA%B0%9C&limit=3"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_KC_1\",\"name\":\"김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_2\",\"name\":\"돼지김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_3\",\"name\":\"김치찌개라면\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:header_wins_over_invalid_params()]" : {
+    "at" : "2026-12-04T11:30:49.876178900Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=abc",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=abc"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/api/v1/nutrition/candidates"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=_",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/api/v1/nutrition/candidates?q=_"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=abc",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "not-a-uuid"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=abc"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 형식이 올바르지 않습니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=_",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "not-a-uuid"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=_"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 형식이 올바르지 않습니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "not-a-uuid"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 형식이 올바르지 않습니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : ""
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 형식이 올바르지 않습니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{<uuid>}"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:limit_20_over_many_matches()]" : {
+    "at" : "2026-12-04T11:30:48.931298900Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_16\",\"name\":\"두부요리08\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_14\",\"name\":\"두부요리10\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_13\",\"name\":\"두부요리11\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_11\",\"name\":\"두부요리13\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_10\",\"name\":\"두부요리14\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_08\",\"name\":\"두부요리16\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_07\",\"name\":\"두부요리17\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_05\",\"name\":\"두부요리19\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_04\",\"name\":\"두부요리20\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_02\",\"name\":\"두부요리22\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_01\",\"name\":\"두부요리23\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_24\",\"name\":\"두부요리00\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_21\",\"name\":\"두부요리03\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_18\",\"name\":\"두부요리06\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_15\",\"name\":\"두부요리09\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80%EC%9A%94%EB%A6%AC&limit=1",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80%EC%9A%94%EB%A6%AC&limit=1"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:limit_caps_and_defaults_to_5()]" : {
+    "at" : "2026-12-04T11:30:49.137644800Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B3%84%EB%9E%80&limit=2",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B3%84%EB%9E%80&limit=2"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_EGG_0\",\"name\":\"계란요리0\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_EGG_1\",\"name\":\"계란요리1\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B3%84%EB%9E%80",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B3%84%EB%9E%80"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_EGG_0\",\"name\":\"계란요리0\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_EGG_1\",\"name\":\"계란요리1\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_EGG_2\",\"name\":\"계란요리2\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_EGG_3\",\"name\":\"계란요리3\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_EGG_4\",\"name\":\"계란요리4\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:long_query_uses_first_8_fragments()]" : {
+    "at" : "2026-12-04T11:30:45.841274600Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B0%80%EB%82%98%EB%8B%A4%EB%9D%BC%EB%A7%88%EB%B0%94%EC%82%AC%EC%95%84%EC%9E%90%EC%B0%A8%EC%B9%B4%ED%83%80&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B0%80%EB%82%98%EB%8B%A4%EB%9D%BC%EB%A7%88%EB%B0%94%EC%82%AC%EC%95%84%EC%9E%90%EC%B0%A8%EC%B9%B4%ED%83%80&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_LONG_3\",\"name\":\"가나다라마\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B0%80%EB%82%98%EB%8B%A4%EB%9D%BC%EB%A7%88%EB%B0%94%EC%82%AC%EC%95%84%EC%9E%90%EC%B0%A8%EC%B9%B4&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B0%80%EB%82%98%EB%8B%A4%EB%9D%BC%EB%A7%88%EB%B0%94%EC%82%AC%EC%95%84%EC%9E%90%EC%B0%A8%EC%B9%B4&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_LONG_3\",\"name\":\"가나다라마\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EC%B9%B4%EC%B0%A8%EC%9E%90%EC%95%84%EC%82%AC%EB%B0%94%EB%A7%88%EB%9D%BC%EB%8B%A4%EB%82%98%EA%B0%80&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EC%B9%B4%EC%B0%A8%EC%9E%90%EC%95%84%EC%82%AC%EB%B0%94%EB%A7%88%EB%9D%BC%EB%8B%A4%EB%82%98%EA%B0%80&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:never_emits_nan()]" : {
+    "at" : "2026-12-04T11:30:48.212179300Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%A8%EC%A7%84%EB%8D%B0%EC%9D%B4%ED%84%B0",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%A8%EC%A7%84%EB%8D%B0%EC%9D%B4%ED%84%B0"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_NAN\",\"name\":\"깨진데이터\",\"servingSizeG\":null,\"nutrition\":{\"kcal\":null,\"proteinG\":1.0,\"fatG\":null,\"carbG\":null,\"fiberG\":null,\"sodiumMg\":null}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:nul_character()]" : {
+    "at" : "2026-12-04T11:30:48.047376700Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%00",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%00"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"서버 오류가 발생했습니다.\"}}",
+          "status" : 500
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=a%00b",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=a%00b"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"서버 오류가 발생했습니다.\"}}",
+          "status" : 500
+        }
+      }
+    ]
+  },
+  "[method:null_category_then_general_then_processed()]" : {
+    "at" : "2026-12-04T11:30:54.136154200Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%90%9C%EC%9E%A5%EC%B0%8C%EA%B0%9C",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%90%9C%EC%9E%A5%EC%B0%8C%EA%B0%9C"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_DJ_N\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_G\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_P\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:nutrition_is_per_serving_size_not_scaled()]" : {
+    "at" : "2026-12-04T11:30:49.414783900Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%AF%B8%EC%97%AD%EA%B5%AD",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%AF%B8%EC%97%AD%EA%B5%AD"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_MIYEOK\",\"name\":\"미역국\",\"servingSizeG\":200.0,\"nutrition\":{\"kcal\":80.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:other_methods()]" : {
+    "at" : "2026-12-04T11:30:45.237228200Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      },
+      {
+        "label" : "DELETE /api/v1/nutrition/candidates",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/api/v1/nutrition/candidates"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      }
+    ]
+  },
+  "[method:query_length_counts_code_points()]" : {
+    "at" : "2026-12-04T11:30:48.653948300Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80%EA%B0%80"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80%F0%9F%98%80"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=+++++++++++++++++++++++++++++++++++++++++++++++++++",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=+++++++++++++++++++++++++++++++++++++++++++++++++++"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[method:raw_query_string_forms()]" : {
+    "at" : "2026-12-04T11:30:45.412717Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%ED%95%A0%EC%9D%B8%25",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%ED%95%A0%EC%9D%B8%25"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_PCT\",\"name\":\"할인%과자\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_PCT_X\",\"name\":\"할인율과자\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98+%EC%B0%8C%EA%B0%9C",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98+%EC%B0%8C%EA%B0%9C"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_KC_1\",\"name\":\"김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_2\",\"name\":\"돼지김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_3\",\"name\":\"김치찌개라면\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_N\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_6\",\"name\":\"치즈김치\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%FF",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%FF"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=&q=%EB%B0%A5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=&q=%EB%B0%A5"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_RICE_1\",\"name\":\"국밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_RICE_0\",\"name\":\"김밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_RICE_2\",\"name\":\"볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_4\",\"name\":\"김치볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%B0%A5&q=",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%B0%A5&q="
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%B0%A5&limit=1&limit=3",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%B0%A5&limit=1&limit=3"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_RICE_1\",\"name\":\"국밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_RICE_0\",\"name\":\"김밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_RICE_2\",\"name\":\"볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%B0%A5&limit=3&limit=x",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%B0%A5&limit=3&limit=x"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?Q=%EB%B0%A5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?Q=%EB%B0%A5"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%B0%A5;limit=1",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%B0%A5;limit=1"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%B0%A5&&limit=1&",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%B0%A5&&limit=1&"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_RICE_1\",\"name\":\"국밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%B0%A5&extra=1",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%B0%A5&extra=1"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_RICE_1\",\"name\":\"국밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_RICE_0\",\"name\":\"김밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_RICE_2\",\"name\":\"볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_4\",\"name\":\"김치볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:rejects_a_limit_beyond_the_cap()]" : {
+    "at" : "2026-12-04T11:30:49.515157900Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%AF%B8%EC%97%AD%EA%B5%AD&limit=21",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%AF%B8%EC%97%AD%EA%B5%AD&limit=21"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[method:rejects_a_missing_query()]" : {
+    "at" : "2026-12-04T11:30:48.133876Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?limit=5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?limit=5"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[method:rejects_a_query_that_normalizes_to_nothing()]" : {
+    "at" : "2026-12-04T11:30:49.054987300Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=_+_",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=_+_"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"검색어를 입력해 주세요.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[method:rejects_absurdly_many_words()]" : {
+    "at" : "2026-12-04T11:30:54.026746900Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B0%80%EB%82%98+%EB%8B%A4%EB%9D%BC+%EB%A7%88%EB%B0%94+%EC%82%AC%EC%95%84+%EC%9E%90%EC%B0%A8+%EC%B9%B4%ED%83%80+%ED%8C%8C%ED%95%98+%EA%B1%B0%EB%84%88+%EB%8D%94%EB%9F%AC+%EB%A8%B8%EB%B2%84+%EC%84%9C%EC%96%B4+%EC%A0%80%EC%B2%98+%EC%BB%A4%ED%84%B0",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B0%80%EB%82%98+%EB%8B%A4%EB%9D%BC+%EB%A7%88%EB%B0%94+%EC%82%AC%EC%95%84+%EC%9E%90%EC%B0%A8+%EC%B9%B4%ED%83%80+%ED%8C%8C%ED%95%98+%EA%B1%B0%EB%84%88+%EB%8D%94%EB%9F%AC+%EB%A8%B8%EB%B2%84+%EC%84%9C%EC%96%B4+%EC%A0%80%EC%B2%98+%EC%BB%A4%ED%84%B0"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"검색어는 12 단어까지 가능합니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B0%80%EB%82%98+%EB%8B%A4%EB%9D%BC+%EB%A7%88%EB%B0%94+%EC%82%AC%EC%95%84+%EC%9E%90%EC%B0%A8+%EC%B9%B4%ED%83%80+%ED%8C%8C%ED%95%98+%EA%B1%B0%EB%84%88+%EB%8D%94%EB%9F%AC+%EB%A8%B8%EB%B2%84+%EC%84%9C%EC%96%B4+%EC%A0%80%EC%B2%98",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B0%80%EB%82%98+%EB%8B%A4%EB%9D%BC+%EB%A7%88%EB%B0%94+%EC%82%AC%EC%95%84+%EC%9E%90%EC%B0%A8+%EC%B9%B4%ED%83%80+%ED%8C%8C%ED%95%98+%EA%B1%B0%EB%84%88+%EB%8D%94%EB%9F%AC+%EB%A8%B8%EB%B2%84+%EC%84%9C%EC%96%B4+%EC%A0%80%EC%B2%98"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:repeated_fragments_are_deduplicated()]" : {
+    "at" : "2026-12-04T11:30:49.576184500Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98+%EA%B9%80%EC%B9%98+%EA%B9%80%EC%B9%98+%EC%B0%8C%EA%B0%9C&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98+%EA%B9%80%EC%B9%98+%EA%B9%80%EC%B9%98+%EC%B0%8C%EA%B0%9C&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_KC_1\",\"name\":\"김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_2\",\"name\":\"돼지김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_3\",\"name\":\"김치찌개라면\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_N\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_6\",\"name\":\"치즈김치\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_G\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_5\",\"name\":\"참치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_4\",\"name\":\"김치볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_P\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%EA%B9%80%EC%B9%98&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%EA%B9%80%EC%B9%98&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_KC_6\",\"name\":\"치즈김치\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_1\",\"name\":\"김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_4\",\"name\":\"김치볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_2\",\"name\":\"돼지김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_3\",\"name\":\"김치찌개라면\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98+%EA%B9%80%EC%B9%98+%EC%B9%98%EC%A6%88&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98+%EA%B9%80%EC%B9%98+%EC%B9%98%EC%A6%88&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_KC_6\",\"name\":\"치즈김치\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_1\",\"name\":\"김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_4\",\"name\":\"김치볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_2\",\"name\":\"돼지김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_3\",\"name\":\"김치찌개라면\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:requires_a_user_header()]" : {
+    "at" : "2026-12-04T11:30:48.507072900Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%AF%B8%EC%97%AD%EA%B5%AD",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%AF%B8%EC%97%AD%EA%B5%AD"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      }
+    ]
+  },
+  "[method:same_name_same_category_ordered_by_id()]" : {
+    "at" : "2026-12-04T11:30:48.581554500Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EC%9E%A1%EC%B1%84",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EC%9E%A1%EC%B1%84"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_JC_1\",\"name\":\"잡채\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_JC_2\",\"name\":\"잡채\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:shape_from_the_spec()]" : {
+    "at" : "2026-12-04T11:30:48.845732500Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%8B%AC%EA%B1%80&limit=5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%8B%AC%EA%B1%80&limit=5"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_EGG\",\"name\":\"달걀_삶은것\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":155.0,\"proteinG\":13.0,\"fatG\":11.0,\"carbG\":1.0,\"fiberG\":0.0,\"sodiumMg\":124.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:single_char_tokens_only()]" : {
+    "at" : "2026-12-04T11:30:45.300491500Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%B0%A5+%EA%B5%AD+%EB%96%A1&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%B0%A5+%EA%B5%AD+%EB%96%A1&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_RICE_1\",\"name\":\"국밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%96%A1&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%96%A1&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_US\",\"name\":\"밑_줄떡\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:typo_rescue()]" : {
+    "at" : "2026-12-04T11:30:49.754411100Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%EC%B0%8C%EA%B2%8C",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%EC%B0%8C%EA%B2%8C"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_KC_1\",\"name\":\"김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_2\",\"name\":\"돼지김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_3\",\"name\":\"김치찌개라면\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%EC%B0%8C%EA%B2%8C&limit=1",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%EC%B0%8C%EA%B2%8C&limit=1"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_KC_1\",\"name\":\"김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%EC%B0%8C%EA%B2%8C&limit=2",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%EC%B0%8C%EA%B2%8C&limit=2"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_KC_1\",\"name\":\"김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_2\",\"name\":\"돼지김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:word_count_with_mixed_whitespace()]" : {
+    "at" : "2026-12-04T11:30:53.909999900Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_LONG_1\",\"name\":\"가나다라\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_LONG_3\",\"name\":\"가나다라마\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%09%EB%82%98",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%09%EB%82%98"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"검색어는 12 단어까지 가능합니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80+_",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80%E3%80%80%EA%B0%80+_"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_LONG_1\",\"name\":\"가나다라\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_LONG_3\",\"name\":\"가나다라마\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#10]" : {
+    "at" : "2026-12-04T11:30:50.606150900Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=+5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=+5"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#11]" : {
+    "at" : "2026-12-04T11:30:50.663344700Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5+",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5+"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#12]" : {
+    "at" : "2026-12-04T11:30:50.714674400Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%2B5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%2B5"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#13]" : {
+    "at" : "2026-12-04T11:30:50.763621800Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=05",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=05"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#14]" : {
+    "at" : "2026-12-04T11:30:50.828365800Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit="
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#15]" : {
+    "at" : "2026-12-04T11:30:50.881250700Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=1e1",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=1e1"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#16]" : {
+    "at" : "2026-12-04T11:30:50.931920600Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=true",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=true"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#17]" : {
+    "at" : "2026-12-04T11:30:50.982275900Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=1_0",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=1_0"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_16\",\"name\":\"두부요리08\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_14\",\"name\":\"두부요리10\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_13\",\"name\":\"두부요리11\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_11\",\"name\":\"두부요리13\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_10\",\"name\":\"두부요리14\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#18]" : {
+    "at" : "2026-12-04T11:30:51.037102200Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%D9%A5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%D9%A5"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#19]" : {
+    "at" : "2026-12-04T11:30:51.083118100Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=0x5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=0x5"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:30:50.055313900Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=0",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=0"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#20]" : {
+    "at" : "2026-12-04T11:30:51.148856Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5.",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5."
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#21]" : {
+    "at" : "2026-12-04T11:30:51.201497500Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=.5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=.5"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#22]" : {
+    "at" : "2026-12-04T11:30:51.254042100Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=-0",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=-0"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#23]" : {
+    "at" : "2026-12-04T11:30:51.303282700Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=99999999999999999999",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=99999999999999999999"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#24]" : {
+    "at" : "2026-12-04T11:30:51.359436200Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%EF%BC%95",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%EF%BC%95"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#25]" : {
+    "at" : "2026-12-04T11:30:51.415750400Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=1__0",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=1__0"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#26]" : {
+    "at" : "2026-12-04T11:30:51.471843400Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%2B_5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%2B_5"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#27]" : {
+    "at" : "2026-12-04T11:30:51.528520800Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=_5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=_5"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#28]" : {
+    "at" : "2026-12-04T11:30:51.579005500Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5_",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5_"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#29]" : {
+    "at" : "2026-12-04T11:30:51.624987100Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5.0_0",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5.0_0"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:30:50.116619100Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=1",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=1"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#30]" : {
+    "at" : "2026-12-04T11:30:51.684240300Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=1_0.0",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=1_0.0"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_16\",\"name\":\"두부요리08\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_14\",\"name\":\"두부요리10\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_13\",\"name\":\"두부요리11\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_11\",\"name\":\"두부요리13\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_10\",\"name\":\"두부요리14\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#31]" : {
+    "at" : "2026-12-04T11:30:51.757635Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=-_5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=-_5"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#32]" : {
+    "at" : "2026-12-04T11:30:51.831560400Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5_.0",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5_.0"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#33]" : {
+    "at" : "2026-12-04T11:30:51.893450800Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%2B",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%2B"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#34]" : {
+    "at" : "2026-12-04T11:30:51.956215Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=-",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=-"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#35]" : {
+    "at" : "2026-12-04T11:30:52.014333800Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%2B-5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%2B-5"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#36]" : {
+    "at" : "2026-12-04T11:30:52.074221Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%095%0A",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%095%0A"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#37]" : {
+    "at" : "2026-12-04T11:30:52.159252100Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%E3%80%805",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%E3%80%805"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#38]" : {
+    "at" : "2026-12-04T11:30:52.259715100Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%C2%A05",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%C2%A05"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#39]" : {
+    "at" : "2026-12-04T11:30:52.342954500Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%1C5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%1C5"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#3]" : {
+    "at" : "2026-12-04T11:30:50.176870100Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_16\",\"name\":\"두부요리08\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_14\",\"name\":\"두부요리10\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_13\",\"name\":\"두부요리11\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_11\",\"name\":\"두부요리13\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_10\",\"name\":\"두부요리14\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_08\",\"name\":\"두부요리16\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_07\",\"name\":\"두부요리17\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_05\",\"name\":\"두부요리19\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_04\",\"name\":\"두부요리20\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_02\",\"name\":\"두부요리22\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_01\",\"name\":\"두부요리23\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_24\",\"name\":\"두부요리00\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_21\",\"name\":\"두부요리03\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_18\",\"name\":\"두부요리06\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_15\",\"name\":\"두부요리09\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#40]" : {
+    "at" : "2026-12-04T11:30:52.435809500Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%C2%855",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%C2%855"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#41]" : {
+    "at" : "2026-12-04T11:30:52.536352900Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=0000000000000000005",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=0000000000000000005"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#42]" : {
+    "at" : "2026-12-04T11:30:52.606830600Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=00000000000000000005.0",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=00000000000000000005.0"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#43]" : {
+    "at" : "2026-12-04T11:30:52.680682800Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5.0.0",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5.0.0"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#44]" : {
+    "at" : "2026-12-04T11:30:52.743894900Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5e0",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5e0"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#45]" : {
+    "at" : "2026-12-04T11:30:52.816719800Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=05.000",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=05.000"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#46]" : {
+    "at" : "2026-12-04T11:30:52.897442Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%EF%BC%920",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%EF%BC%920"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#47]" : {
+    "at" : "2026-12-04T11:30:52.987430800Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%E2%80%A85",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%E2%80%A85"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#48]" : {
+    "at" : "2026-12-04T11:30:53.079853Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%E1%9A%805",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%E1%9A%805"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#49]" : {
+    "at" : "2026-12-04T11:30:53.181305200Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%0B5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%0B5"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#4]" : {
+    "at" : "2026-12-04T11:30:50.248324600Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=21",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=21"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#50]" : {
+    "at" : "2026-12-04T11:30:53.264279Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%E1%A0%8E5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%E1%A0%8E5"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#51]" : {
+    "at" : "2026-12-04T11:30:53.333355800Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%E2%80%8B5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%E2%80%8B5"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#52]" : {
+    "at" : "2026-12-04T11:30:53.397204400Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5%E2%80%A9",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5%E2%80%A9"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#53]" : {
+    "at" : "2026-12-04T11:30:53.474379600Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%E2%81%9F5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%E2%81%9F5"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#54]" : {
+    "at" : "2026-12-04T11:30:53.565683100Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%1F5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=%1F5"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#55]" : {
+    "at" : "2026-12-04T11:30:53.637347200Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=1_0_0",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=1_0_0"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#56]" : {
+    "at" : "2026-12-04T11:30:53.707936Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=-1_0",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=-1_0"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#57]" : {
+    "at" : "2026-12-04T11:30:53.776510300Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=0_0_5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=0_0_5"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#5]" : {
+    "at" : "2026-12-04T11:30:50.301752800Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=-1",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=-1"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#6]" : {
+    "at" : "2026-12-04T11:30:50.369842900Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=abc",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=abc"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#7]" : {
+    "at" : "2026-12-04T11:30:50.425657500Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5.0",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5.0"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#8]" : {
+    "at" : "2026-12-04T11:30:50.485334400Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5.00",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5.00"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_TOFU_23\",\"name\":\"두부요리01\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_22\",\"name\":\"두부요리02\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_20\",\"name\":\"두부요리04\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_19\",\"name\":\"두부요리05\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_TOFU_17\",\"name\":\"두부요리07\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:limit_edges(java.lang.String)]/[test-template-invocation:#9]" : {
+    "at" : "2026-12-04T11:30:50.551305500Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5.5",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%91%90%EB%B6%80&limit=5.5"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#10]" : {
+    "at" : "2026-12-04T11:30:46.485210500Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=_%25&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=_%25&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_PCT\",\"name\":\"할인%과자\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#11]" : {
+    "at" : "2026-12-04T11:30:46.549096100Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%ED%95%A0%EC%9D%B8%25%EA%B3%BC%EC%9E%90&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%ED%95%A0%EC%9D%B8%25%EA%B3%BC%EC%9E%90&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_PCT\",\"name\":\"할인%과자\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_PCT_X\",\"name\":\"할인율과자\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#12]" : {
+    "at" : "2026-12-04T11:30:46.618214800Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%ED%95%A0%EC%9D%B8%25&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%ED%95%A0%EC%9D%B8%25&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_PCT\",\"name\":\"할인%과자\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_PCT_X\",\"name\":\"할인율과자\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#13]" : {
+    "at" : "2026-12-04T11:30:46.683654800Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EC%97%AD%EC%8A%AC%5C%EB%9E%98%EC%8B%9C&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EC%97%AD%EC%8A%AC%5C%EB%9E%98%EC%8B%9C&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_BS\",\"name\":\"역슬\\\\래시빵\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_BS_X\",\"name\":\"역슬래시빵\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#14]" : {
+    "at" : "2026-12-04T11:30:46.747012600Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%B0%91+%EC%A4%84%EB%96%A1&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%B0%91+%EC%A4%84%EB%96%A1&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_US\",\"name\":\"밑_줄떡\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#15]" : {
+    "at" : "2026-12-04T11:30:46.820738100Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%B0%91_%EC%A4%84%EB%96%A1&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%B0%91_%EC%A4%84%EB%96%A1&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_US\",\"name\":\"밑_줄떡\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#16]" : {
+    "at" : "2026-12-04T11:30:46.880921700Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%8B%AC%EA%B1%80+%EC%82%B6%EC%9D%80%EA%B2%83&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%8B%AC%EA%B1%80+%EC%82%B6%EC%9D%80%EA%B2%83&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_EGG\",\"name\":\"달걀_삶은것\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":155.0,\"proteinG\":13.0,\"fatG\":11.0,\"carbG\":1.0,\"fiberG\":0.0,\"sodiumMg\":124.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#17]" : {
+    "at" : "2026-12-04T11:30:46.956033600Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%8B%AC%EA%B1%80_%EC%82%B6%EC%9D%80%EA%B2%83&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%8B%AC%EA%B1%80_%EC%82%B6%EC%9D%80%EA%B2%83&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_EGG\",\"name\":\"달걀_삶은것\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":155.0,\"proteinG\":13.0,\"fatG\":11.0,\"carbG\":1.0,\"fiberG\":0.0,\"sodiumMg\":124.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#18]" : {
+    "at" : "2026-12-04T11:30:47.023527900Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EB%8B%AC%EA%B1%80%EC%82%B6%EC%9D%80%EA%B2%83&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EB%8B%AC%EA%B1%80%EC%82%B6%EC%9D%80%EA%B2%83&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_EGG\",\"name\":\"달걀_삶은것\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":155.0,\"proteinG\":13.0,\"fatG\":11.0,\"carbG\":1.0,\"fiberG\":0.0,\"sodiumMg\":124.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#19]" : {
+    "at" : "2026-12-04T11:30:47.080245Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%09%EC%B0%8C%EA%B0%9C&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%09%EC%B0%8C%EA%B0%9C&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_KC_1\",\"name\":\"김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_2\",\"name\":\"돼지김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_3\",\"name\":\"김치찌개라면\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_N\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_6\",\"name\":\"치즈김치\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_G\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_5\",\"name\":\"참치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_4\",\"name\":\"김치볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_P\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:30:45.974696200Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#20]" : {
+    "at" : "2026-12-04T11:30:47.142597100Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%E3%80%80%EC%B0%8C%EA%B0%9C&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%E3%80%80%EC%B0%8C%EA%B0%9C&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_KC_1\",\"name\":\"김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_2\",\"name\":\"돼지김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_3\",\"name\":\"김치찌개라면\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_N\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_6\",\"name\":\"치즈김치\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_G\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_5\",\"name\":\"참치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_4\",\"name\":\"김치볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_P\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#21]" : {
+    "at" : "2026-12-04T11:30:47.203522600Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%C2%A0%EC%B0%8C%EA%B0%9C&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%C2%A0%EC%B0%8C%EA%B0%9C&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_KC_1\",\"name\":\"김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_2\",\"name\":\"돼지김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_3\",\"name\":\"김치찌개라면\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_N\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_6\",\"name\":\"치즈김치\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_G\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_5\",\"name\":\"참치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_4\",\"name\":\"김치볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_P\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#22]" : {
+    "at" : "2026-12-04T11:30:47.263731300Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%E2%80%87%EC%B0%8C%EA%B0%9C&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%E2%80%87%EC%B0%8C%EA%B0%9C&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_KC_1\",\"name\":\"김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_2\",\"name\":\"돼지김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_3\",\"name\":\"김치찌개라면\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_N\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_6\",\"name\":\"치즈김치\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_G\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_5\",\"name\":\"참치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_4\",\"name\":\"김치볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_P\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#23]" : {
+    "at" : "2026-12-04T11:30:47.346175200Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%C2%85%EC%B0%8C%EA%B0%9C&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%C2%85%EC%B0%8C%EA%B0%9C&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_KC_1\",\"name\":\"김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_2\",\"name\":\"돼지김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_3\",\"name\":\"김치찌개라면\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_N\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_6\",\"name\":\"치즈김치\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_G\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_5\",\"name\":\"참치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_4\",\"name\":\"김치볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_P\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#24]" : {
+    "at" : "2026-12-04T11:30:47.436961500Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%1C%EC%B0%8C%EA%B0%9C&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%1C%EC%B0%8C%EA%B0%9C&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_KC_1\",\"name\":\"김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_2\",\"name\":\"돼지김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_3\",\"name\":\"김치찌개라면\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_N\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_6\",\"name\":\"치즈김치\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_G\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_5\",\"name\":\"참치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_4\",\"name\":\"김치볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_P\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#25]" : {
+    "at" : "2026-12-04T11:30:47.525804800Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%E2%80%8B%EC%B0%8C%EA%B0%9C&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%E2%80%8B%EC%B0%8C%EA%B0%9C&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_KC_1\",\"name\":\"김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_2\",\"name\":\"돼지김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_3\",\"name\":\"김치찌개라면\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#26]" : {
+    "at" : "2026-12-04T11:30:47.637410500Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%0A%EC%B0%8C%EA%B0%9C&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98%0A%EC%B0%8C%EA%B0%9C&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_KC_1\",\"name\":\"김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_2\",\"name\":\"돼지김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_3\",\"name\":\"김치찌개라면\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_N\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_6\",\"name\":\"치즈김치\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_G\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_5\",\"name\":\"참치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_4\",\"name\":\"김치볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_DJ_P\",\"name\":\"된장찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#27]" : {
+    "at" : "2026-12-04T11:30:47.701039500Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%F0%9F%98%80&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%F0%9F%98%80&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_EMOJI\",\"name\":\"😀😀스낵\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#28]" : {
+    "at" : "2026-12-04T11:30:47.747173200Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%F0%9F%98%80%EC%8A%A4&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%F0%9F%98%80%EC%8A%A4&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_EMOJI\",\"name\":\"😀😀스낵\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#29]" : {
+    "at" : "2026-12-04T11:30:47.804974Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%F0%9F%98%80%F0%9F%98%80&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%F0%9F%98%80%F0%9F%98%80&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_EMOJI\",\"name\":\"😀😀스낵\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:30:46.026712Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=+&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=+&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"검색어를 입력해 주세요.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#30]" : {
+    "at" : "2026-12-04T11:30:47.863845700Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=A&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=A&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#31]" : {
+    "at" : "2026-12-04T11:30:47.916881600Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=a+b&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=a+b&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#32]" : {
+    "at" : "2026-12-04T11:30:47.986323300Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98+_&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%EA%B9%80%EC%B9%98+_&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_KC_6\",\"name\":\"치즈김치\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_1\",\"name\":\"김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_4\",\"name\":\"김치볶음밥\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_2\",\"name\":\"돼지김치찌개\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}},{\"foodRefId\":\"NCT_KC_3\",\"name\":\"김치찌개라면\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#3]" : {
+    "at" : "2026-12-04T11:30:46.074494600Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=_&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=_&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"검색어를 입력해 주세요.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#4]" : {
+    "at" : "2026-12-04T11:30:46.112727600Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=__&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=__&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"검색어를 입력해 주세요.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#5]" : {
+    "at" : "2026-12-04T11:30:46.180542700Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=++_++&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=++_++&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"검색어를 입력해 주세요.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#6]" : {
+    "at" : "2026-12-04T11:30:46.241225200Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%25&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%25&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_PCT\",\"name\":\"할인%과자\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#7]" : {
+    "at" : "2026-12-04T11:30:46.300245100Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%25%25&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%25%25&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#8]" : {
+    "at" : "2026-12-04T11:30:46.363706100Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%5C&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%5C&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[{\"foodRefId\":\"NCT_BS\",\"name\":\"역슬\\\\래시빵\",\"servingSizeG\":100.0,\"nutrition\":{\"kcal\":50.0,\"proteinG\":3.0,\"fatG\":1.5,\"carbG\":4.0,\"fiberG\":0.5,\"sodiumMg\":600.0}}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:query_edges(java.lang.String)]/[test-template-invocation:#9]" : {
+    "at" : "2026-12-04T11:30:46.418635600Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/nutrition/candidates?q=%5C%5C&limit=20",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/nutrition/candidates?q=%5C%5C&limit=20"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"candidates\":[]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  }
+}

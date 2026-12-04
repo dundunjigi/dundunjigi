@@ -103,7 +103,7 @@ Flyway 를 켜 두는 것은 Java 혼자 쓰는 DB 다([Java 단독 확인](../i
 
 컨테이너로: `cd infra && docker compose -f docker-compose.yml -f docker-compose.be-java.yml up -d --build` (이 구성은 Flyway 를 끄므로 스키마가 먼저 있어야 한다)
 
-Testcontainers 가 Postgres 를 띄우고 Flyway 로 스키마를 만든다. Python 비교 테스트는 Python 이미지(`backend/requirements.txt` 로 인라인 빌드)도 만들어, 첫 실행은 수 분 걸린다.
+Testcontainers 가 Postgres 를 띄우고 Flyway 로 스키마를 만든다. `SchemaParityTest` 하나만 Python 이미지(`backend/requirements.txt` 로 인라인 빌드)를 만들어 Alembic 스키마와 비교한다 — 첫 실행은 수 분 걸린다.
 Windows 에서 Testcontainers 가 포트 매핑 오류로 죽으면 `$env:TESTCONTAINERS_RYUK_DISABLED = "true"` 를 준다.
 
 ### 마이그레이션
@@ -123,7 +123,7 @@ api 가 기동할 때 적용한다(worker 는 하지 않는다). `SPRING_FLYWAY_
 (규칙 문서 `docs/be-qqs-scoring-rule.md`). 평가 서비스와 워커가 같이 쓰므로 `service` 가 아니라 `domain` 에 둔다.
 
 - **수치는 Python `Decimal` 기본 컨텍스트와 같다** — 연산마다 `RuleEngine.MC`(28자리 · HALF_EVEN). `BigDecimal` 연산에 MathContext 를 빼먹으면 경계에서 1점이 갈린다.
-- `PythonParityTest` 가 테스트 이미지에서 **Python 정본을 직접 돌려** 수천 개 사례를 대조한다. 공존 기간에 규칙을 바꾸면 Python · Java 를 같은 PR 에서 바꾼다 — 한쪽만 바꾸면 이 테스트가 깨진다.
+- `PythonParityTest` 가 수천 개 사례를 **녹화한 Python 채점기의 결과**와 대조한다. 공존 기간에 규칙을 바꾸면 Python · Java 를 같은 PR 에서 바꾼다 — 녹화는 `backend/` 의 변경을 따라가지 않으므로 계산 표(`recordings/domain.scoring.PythonParityTest.json`)도 손으로 고친다 ([녹화 재생](#녹화-재생)).
 
 ## 엔티티 매핑 규칙
 
@@ -164,7 +164,7 @@ Python(FastAPI · pydantic v2)이 받고 내는 JSON 과 같아야 한다. 그�
 | 쿼리 문자열에 인코딩하지 않은 `{ } \| ^ " < > \` · 백틱 | uvicorn 이 그대로 넘겨 Python 이 처리한다 | Spring 에 닿기 전에 Tomcat 이 400(자체 HTML)으로 끊는다. 클라이언트(Flutter `Uri`)는 늘 인코딩해 보내므로 옮기지 않았다. 쿼리의 인코딩하지 않은 비 ASCII 바이트는 확인하지 않았다(JDK 클라이언트로 보낼 수 없다) |
 | 끝에 `/` 가 붙은 `/api/v1/medications/…/` | 307 리다이렉트 | 404 — `java-routes` 가 PATCH 의 id 때문에 `/api/v1/medications/*` 와일드카드라 Java 가 받는다. FE 는 끝 `/` 를 보내지 않는다 |
 | `injectionCount` 가 int 범위 밖 (`2147483648`) | 500 (INTEGER 컬럼 오류) | 422 — 처리되지 않은 오류를 따라 하지 않는다 (`MedicationsContractTest`) |
-| 투약 본문에서 한 필드를 두 이름으로 함께 (`{"doseMg":0.5,"dose_mg":1}`) | **pydantic 버전에 따라 다르다** — 테스트 이미지(requirements.txt 에 pydantic 미고정, 빌드 때 최신)는 422, 로컬 pydantic 2.13.5 는 별칭 값을 쓰고 200 | 422 — 계약 비교의 정본(테스트 이미지)에 맞췄다. 운영 Python 이미지가 다른 버전으로 빌드되면 갈릴 수 있다 |
+| 투약 본문에서 한 필드를 두 이름으로 함께 (`{"doseMg":0.5,"dose_mg":1}`) | **pydantic 버전에 따라 다르다** — 테스트 이미지(requirements.txt 에 pydantic 미고정, 빌드 때 최신)는 422, 로컬 pydantic 2.13.5 는 별칭 값을 쓰고 200 | 422 — 녹화한 Python(테스트 이미지)의 답에 맞췄다. 운영 Python 이미지가 다른 버전으로 빌드되면 갈릴 수 있다 |
 | AI 응답에 `NaN` · `Infinity` 리터럴 | `json` 이 받아 들인다 | Jackson 이 거부해 재시도 가능한 실패(`AiUnavailableException`)가 된다. 실제 AI(FastAPI, `allow_nan=False`)는 보내지 않는다 |
 | `POST /api/v1/chat/conversations` 에 형식이 깨진 `Content-Type` — `garbage` · `application` · `application/json; foo` 에 빈 본문, `application/json; foo` 에 `{}` | 201 | 422 — 맞추려면 공통 Content-Type 처리를 바꿔야 한다. 정상 클라이언트는 이런 헤더를 보내지 않는다 |
 | `chat.reply` 의 AI 호출 실패 때 `task_queue.result.reason` | `AI_ERROR:<Python 예외 이름>` | `AI_ERROR:<Java 예외 이름>` — 내부 기록만 다르고 답변 · 작업 상태는 같다 |
@@ -181,10 +181,10 @@ Python(FastAPI · pydantic v2)이 받고 내는 JSON 과 같아야 한다. 그�
 
 ## 계약 비교 테스트
 
-같은 요청을 Python API(정본)와 Java API 에 보내 status · 본문이 계약상 같은지 본다. 두 앱은 같은 Postgres 를 쓰므로 한쪽이 만든 행을 다른 쪽이 읽는 시나리오도 된다.
-위치: `src/test/java/com/dundunjigi/be/contract/`. Python 은 테스트 이미지(`support/PythonApi`)로 띄운다 — Docker 필요.
+같은 요청에 대한 Java API 의 답이 녹화해 둔 Python API 의 답과 status · 본문에서 계약상 같은지 본다.
+위치: `src/test/java/com/dundunjigi/be/contract/`. Python 은 필요 없고 Postgres 용 Docker 만 있으면 된다.
 
-**시나리오 쓰기** — `ContractTest` 를 상속하고 `both` 로 양쪽에 보낸다. 다르면 어느 쪽 값이 어떻게 다른지 담아 실패한다.
+**시나리오 쓰기** — `ContractTest` 를 상속하고 `both` 로 보내 비교한다. 다르면 어느 쪽 값이 어떻게 다른지 담아 실패한다.
 
 ```java
 class UsersContractTest extends ContractTest {
@@ -193,22 +193,34 @@ class UsersContractTest extends ContractTest {
     @Test
     void get_me() {
         Vars v = new Vars();
-        // 쪽마다 값이 다른 것(사용자 id)은 capture 로 꺼내 {user} 자리에 넣는다
+        // 실행마다 다른 값(사용자 id)은 capture 로 꺼내 {user} 자리에 넣는다
         both("POST", "/api/v1/users/profile", JSON_CT, PROFILE, v).capture(v, "user", "/data/userId");
         both("GET", "/api/v1/users/me", Map.of("X-User-Id", "{user}"), null, v);
     }
 }
 ```
 
-- `both(method, path, headers, body, vars)` — 경로 · 헤더 값 · 본문의 `{이름}` 을 `Vars` 에서 쪽마다 따로 치환한다. 한쪽에만 보낼 때는 `python(...)` · `java(...)`.
-- `Vars.put(name, pythonValue, javaValue)` 로 직접 넣을 수도 있다. 같은 사용자를 양쪽이 읽는 교차 시나리오에서는 값이 같다.
+- `both(method, path, headers, body, vars)` — 경로 · 헤더 값 · 본문의 `{이름}` 을 `Vars` 의 Java 값으로 치환해 보낸다. 녹화한 Python 의 답만 볼 때는 `python(...)`, Java 에만 보낼 때는 `java(...)`.
+- `Vars.put(name, pythonValue, javaValue)` 로 직접 넣을 수도 있다. Python 값은 녹화한 응답에 대한 단언에만 쓴다.
 - **`Content-Type` 은 직접 적는다.** 헤더는 준 그대로 보낸다 — 없는 경우 자체가 비교 대상이다.
 - **비교 규칙(`JsonShape`)**: 객체는 키 집합이 같아야 하고(null 값 키가 빠져도 차이), 숫자는 값으로(`70.0` == `70`), UUID · ISO 시각 문자열은 **형식만** 본다.
-  그래서 **같은 행을 읽는 교차 시나리오(`CrossBackendContractTest`)에서는 id · 시각이 정말 같은 값인지 따로 단언한다.** 형식 비교는 이걸 못 잡는다.
-- **Python 과 Java 가 다르면 Java 를 고친다.** 정본은 Python 이다. 의도해서 다르게 두는 것은 위 「알려진 의도된 차이」에 적고, 그 사례는 `both` 대신 양쪽을 따로 단언한다.
-- **요청마다 새 HTTP 연결을 쓴다.** Python 이 500 을 내면 uvicorn 이 그 연결을 닫는데, 풀에 둔 연결을 재사용하면 다음 POST 가 닫힌 소켓으로 나가 깨진다(JDK 는 POST 를 재시도하지 않는다).
+  그래서 id · 시각이 정말 그 값이어야 하는 곳은 따로 단언한다. 형식 비교는 이걸 못 잡는다.
+- **녹화한 Python 의 답과 다르면 Java 를 고친다.** 의도해서 다르게 두는 것은 위 「알려진 의도된 차이」에 적고, 그 사례는 `both` 대신 양쪽을 따로 단언한다.
+- **요청마다 새 HTTP 연결을 쓴다.** 서버가 오류 뒤에 닫은 연결을 풀에 두고 재사용하면 다음 POST 가 닫힌 소켓으로 나가 깨진다(JDK 는 POST 를 재시도하지 않는다).
   `ContractTest.send` 를 건드릴 때 이 동작을 유지한다.
-- 하네스 자체의 검증은 `HarnessContractTest` · `JsonShapeTest` 에 있다.
+- 비교 규칙 자체의 검증은 `JsonShapeTest` 에 있다.
+
+### 녹화 재생
+
+계약(`contract/`)과 `…ParityTest` 는 Python 이 냈던 답(`src/test/resources/recordings/`)과 비교한다. 녹화는 Python BE 를 지우기 전에 한 번 만들었고 다시 만들 수 없다.
+
+- 동작을 일부러 바꿨으면 `./gradlew test -Precordings=update --tests '<클래스>'` 로 API 응답 · DB 행 · 워커 결과를 Java 의 현재 값으로 바꾸고 `git diff` 로 검토한다. 계산 표(채점 · 문자열 · 날짜 · 커서 · 끼니 편집)는 바뀌지 않는다 — 파일을 손으로 고친다. 계산 표의 녹화 입력은 사례 묶음(payload)의 sha256 이라, 사례를 더하거나 바꾸면 답(`output`)과 함께 `input.sha256` 도 고친다 (현재 값은 실패 메시지의 `지금:` 줄에 나온다). `python(...)` 으로 읽는 의도된 차이의 답과 워커 비교의 사례 수(`python answered`)도 바뀌지 않는다.
+- 녹화에 없는 요청 · 달라진 입력은 실패한다.
+- 테스트 메서드나 클래스의 이름을 바꾸거나 옮기면 녹화의 키(`[method:…]` 등)나 파일 이름(`<com.dundunjigi.be. 를 뺀 패키지>.<클래스>.json`)을 손으로 바꾼다. **이때 update 를 쓰지 않는다** — Python 의 답이 Java 의 답으로 바뀌어 되돌릴 수 없고 옛 키는 남는다.
+- 새 계약 사례를 update 로 녹화한 것은 Java 의 스냅숏이지 Python 의 답이 아니다.
+- CI(`CI=true`)에서는 update 가 실패한다.
+- 재생 때 앱의 `Clock` 은 녹화 시각에 맞춰진다. 새 테스트 데이터의 "지금"은 `Recordings.todayKst()` · `sqlNow()` 를 쓴다.
+- `@BeforeAll` 에서 데이터를 심는 클래스는 테스트 하나만 골라 갱신하지 말고 클래스를 통째로 갱신한다.
 
 ## 테스트 · 개발 팁
 

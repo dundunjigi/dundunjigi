@@ -1,0 +1,1487 @@
+{
+  "(class)" : {
+    "at" : "2026-12-04T10:47:37.114001500Z",
+    "calls" : [ ]
+  },
+  "[method:javaMatchesPythonOnEveryCase(java.nio.file.Path)]" : {
+    "at" : "2026-12-04T10:47:42.784445800Z",
+    "calls" : [
+      {
+        "label" : "python answered",
+        "input" : {
+          "cases" : 33
+        },
+        "output" : 33
+      },
+      {
+        "label" : "case 0 컨텍스트 없음",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": []}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "컨텍스트 없음"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "cardCount" : 0,
+              "messageId" : "<reply>",
+              "safetyStatus" : "SAFE",
+              "status" : "READY"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|READY|답|SAFE"
+          ]
+        }
+      },
+      {
+        "label" : "case 1 history 규칙",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": []}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "history 규칙"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "cardCount" : 0,
+              "messageId" : "<reply>",
+              "safetyStatus" : "SAFE",
+              "status" : "READY"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [
+              {
+                "role" : "USER",
+                "text" : "첫 질문"
+              },
+              {
+                "role" : "ASSISTANT",
+                "text" : "첫 답"
+              },
+              {
+                "role" : "USER",
+                "text" : "실패한 질문"
+              },
+              {
+                "role" : "USER",
+                "text" : "앞 질문"
+              }
+            ],
+            "text" : "이번 질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|첫 질문|null",
+            "ASSISTANT|READY|첫 답|SAFE",
+            "USER|READY|막힌 질문|null",
+            "ASSISTANT|READY|null|BLOCKED",
+            "USER|READY|실패한 질문|null",
+            "ASSISTANT|FAILED|null|null",
+            "USER|READY||null",
+            "ASSISTANT|READY||SAFE",
+            "ASSISTANT|READY|검토|REVIEW_REQUIRED",
+            "USER|READY|앞 질문|null",
+            "USER|READY|이번 질문|null",
+            "ASSISTANT|READY|답|SAFE"
+          ]
+        }
+      },
+      {
+        "label" : "case 2 history 상한",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": []}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "history 상한"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "cardCount" : 0,
+              "messageId" : "<reply>",
+              "safetyStatus" : "SAFE",
+              "status" : "READY"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [
+              {
+                "role" : "USER",
+                "text" : "q2"
+              },
+              {
+                "role" : "ASSISTANT",
+                "text" : "a2"
+              },
+              {
+                "role" : "USER",
+                "text" : "q3"
+              },
+              {
+                "role" : "ASSISTANT",
+                "text" : "a3"
+              },
+              {
+                "role" : "USER",
+                "text" : "q4"
+              },
+              {
+                "role" : "ASSISTANT",
+                "text" : "a4"
+              },
+              {
+                "role" : "USER",
+                "text" : "q5"
+              },
+              {
+                "role" : "ASSISTANT",
+                "text" : "a5"
+              },
+              {
+                "role" : "USER",
+                "text" : "q6"
+              },
+              {
+                "role" : "ASSISTANT",
+                "text" : "a6"
+              },
+              {
+                "role" : "USER",
+                "text" : "q7"
+              },
+              {
+                "role" : "ASSISTANT",
+                "text" : "a7"
+              },
+              {
+                "role" : "USER",
+                "text" : "q8"
+              },
+              {
+                "role" : "ASSISTANT",
+                "text" : "a8"
+              },
+              {
+                "role" : "USER",
+                "text" : "q9"
+              },
+              {
+                "role" : "ASSISTANT",
+                "text" : "a9"
+              },
+              {
+                "role" : "USER",
+                "text" : "q10"
+              },
+              {
+                "role" : "ASSISTANT",
+                "text" : "a10"
+              },
+              {
+                "role" : "USER",
+                "text" : "q11"
+              },
+              {
+                "role" : "ASSISTANT",
+                "text" : "a11"
+              }
+            ],
+            "text" : "마지막",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|q0|null",
+            "ASSISTANT|READY|a0|SAFE",
+            "USER|READY|q1|null",
+            "ASSISTANT|READY|a1|SAFE",
+            "USER|READY|q2|null",
+            "ASSISTANT|READY|a2|SAFE",
+            "USER|READY|q3|null",
+            "ASSISTANT|READY|a3|SAFE",
+            "USER|READY|q4|null",
+            "ASSISTANT|READY|a4|SAFE",
+            "USER|READY|q5|null",
+            "ASSISTANT|READY|a5|SAFE",
+            "USER|READY|q6|null",
+            "ASSISTANT|READY|a6|SAFE",
+            "USER|READY|q7|null",
+            "ASSISTANT|READY|a7|SAFE",
+            "USER|READY|q8|null",
+            "ASSISTANT|READY|a8|SAFE",
+            "USER|READY|q9|null",
+            "ASSISTANT|READY|a9|SAFE",
+            "USER|READY|q10|null",
+            "ASSISTANT|READY|a10|SAFE",
+            "USER|READY|q11|null",
+            "ASSISTANT|READY|a11|SAFE",
+            "USER|READY|마지막|null",
+            "ASSISTANT|READY|답|SAFE"
+          ]
+        }
+      },
+      {
+        "label" : "case 3 투약 · 오늘 끼니 · 기준 끼니 · 장기 피드백",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": []}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "투약 · 오늘 끼니 · 기준 끼니 · 장기 피드백"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "cardCount" : 0,
+              "messageId" : "<reply>",
+              "safetyStatus" : "SAFE",
+              "status" : "READY"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : {
+                "mealId" : "<meal>",
+                "mealType" : "BREAKFAST",
+                "qqs" : {
+                  "quality" : 50.5,
+                  "quantity" : 72.0,
+                  "satiety" : null
+                },
+                "skipped" : false,
+                "suggestions" : [
+                  {
+                    "advice" : "평소만큼",
+                    "foodName" : "두부"
+                  },
+                  {
+                    "advice" : " ",
+                    "foodName" : " "
+                  }
+                ]
+              },
+              "longTerm" : {
+                "periodType" : "WEEKLY",
+                "recommendation" : "최근 갱신 제안",
+                "trendSummary" : "최근 갱신 추세"
+              },
+              "medication" : {
+                "doseMg" : 0.25,
+                "drugName" : "위고비"
+              },
+              "stage" : "TITRATION",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [
+                  {
+                    "foods" : [
+                      "자정"
+                    ],
+                    "mealType" : "DINNER",
+                    "qqs" : null,
+                    "skipped" : false
+                  },
+                  {
+                    "foods" : [
+                      "밥",
+                      "국, 건더기",
+                      "계란"
+                    ],
+                    "mealType" : "BREAKFAST",
+                    "qqs" : {
+                      "quality" : 50.5,
+                      "quantity" : 72.0,
+                      "satiety" : null
+                    },
+                    "skipped" : false
+                  },
+                  {
+                    "foods" : [ ],
+                    "mealType" : "LUNCH",
+                    "qqs" : null,
+                    "skipped" : true
+                  }
+                ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|READY|답|SAFE"
+          ]
+        }
+      },
+      {
+        "label" : "case 4 장기 피드백 제안 없음",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": []}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "장기 피드백 제안 없음"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "cardCount" : 0,
+              "messageId" : "<reply>",
+              "safetyStatus" : "SAFE",
+              "status" : "READY"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : {
+                "periodType" : "WEEKLY",
+                "recommendation" : null,
+                "trendSummary" : "추세"
+              },
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|READY|답|SAFE"
+          ]
+        }
+      },
+      {
+        "label" : "case 5 기준 끼니 추천 숨김 BLOCKED/본문",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": []}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "기준 끼니 추천 숨김 BLOCKED/본문"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "cardCount" : 0,
+              "messageId" : "<reply>",
+              "safetyStatus" : "SAFE",
+              "status" : "READY"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : {
+                "mealId" : "<meal>",
+                "mealType" : "LUNCH",
+                "qqs" : null,
+                "skipped" : false,
+                "suggestions" : [ ]
+              },
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|READY|답|SAFE"
+          ]
+        }
+      },
+      {
+        "label" : "case 6 기준 끼니 추천 숨김 REVIEW_REQUIRED/본문",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": []}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "기준 끼니 추천 숨김 REVIEW_REQUIRED/본문"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "cardCount" : 0,
+              "messageId" : "<reply>",
+              "safetyStatus" : "SAFE",
+              "status" : "READY"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : {
+                "mealId" : "<meal>",
+                "mealType" : "LUNCH",
+                "qqs" : null,
+                "skipped" : false,
+                "suggestions" : [ ]
+              },
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|READY|답|SAFE"
+          ]
+        }
+      },
+      {
+        "label" : "case 7 기준 끼니 추천 숨김 SAFE/  ",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": []}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "기준 끼니 추천 숨김 SAFE/  "
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "cardCount" : 0,
+              "messageId" : "<reply>",
+              "safetyStatus" : "SAFE",
+              "status" : "READY"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : {
+                "mealId" : "<meal>",
+                "mealType" : "LUNCH",
+                "qqs" : null,
+                "skipped" : false,
+                "suggestions" : [ ]
+              },
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|READY|답|SAFE"
+          ]
+        }
+      },
+      {
+        "label" : "case 8 기준 끼니 추천 숨김 SAFE/null",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": []}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "기준 끼니 추천 숨김 SAFE/null"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "cardCount" : 0,
+              "messageId" : "<reply>",
+              "safetyStatus" : "SAFE",
+              "status" : "READY"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : {
+                "mealId" : "<meal>",
+                "mealType" : "LUNCH",
+                "qqs" : null,
+                "skipped" : false,
+                "suggestions" : [ ]
+              },
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|READY|답|SAFE"
+          ]
+        }
+      },
+      {
+        "label" : "case 9 확정 전 · 식사 안 함 기준 끼니",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": []}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "확정 전 · 식사 안 함 기준 끼니"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "cardCount" : 0,
+              "messageId" : "<reply>",
+              "safetyStatus" : "SAFE",
+              "status" : "READY"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : {
+                "mealId" : "<meal>",
+                "mealType" : "LUNCH",
+                "qqs" : null,
+                "skipped" : true,
+                "suggestions" : [ ]
+              },
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|READY|답|SAFE"
+          ]
+        }
+      },
+      {
+        "label" : "case 10 삭제된 기준 끼니",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": []}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "삭제된 기준 끼니"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "cardCount" : 0,
+              "messageId" : "<reply>",
+              "safetyStatus" : "SAFE",
+              "status" : "READY"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|READY|답|SAFE"
+          ]
+        }
+      },
+      {
+        "label" : "case 11 카드 거르기",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"  답  \", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": [{\"foodName\": \"두부\", \"advice\": \"조언\", \"candidateFoodRefId\": \"CRP_FOOD\"},{\"foodName\": \"모름\", \"advice\": \"조언\", \"candidateFoodRefId\": \"NOPE\"},{\"foodName\": \"숫자 id\", \"advice\": \"조언\", \"candidateFoodRefId\": 5},{\"foodName\": \" \", \"advice\": \"조언\", \"candidateFoodRefId\": null},{\"foodName\": \" \", \"advice\": \"조언\", \"candidateFoodRefId\": null},{\"foodName\": \"이름\", \"advice\": \"  \", \"candidateFoodRefId\": null},{\"foodName\": 5, \"advice\": \"조언\", \"candidateFoodRefId\": null},{\"foodName\": \"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\", \"advice\": \"조언\", \"candidateFoodRefId\": null},{\"foodName\": \"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀a\", \"advice\": \"조언\", \"candidateFoodRefId\": null},null,\"x\"]}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "카드 거르기"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "cardCount" : 4,
+              "messageId" : "<reply>",
+              "safetyStatus" : "SAFE",
+              "status" : "READY"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|READY|  답  |SAFE",
+            "0|두부|조언|CRP_FOOD",
+            "1|모름|조언|null",
+            "2|숫자 id|조언|null",
+            "3|😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀|조언|null"
+          ]
+        }
+      },
+      {
+        "label" : "case 12 foodCards 가 배열이 아님",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": {\"a\":1}}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "foodCards 가 배열이 아님"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "cardCount" : 0,
+              "messageId" : "<reply>",
+              "safetyStatus" : "SAFE",
+              "status" : "READY"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|READY|답|SAFE"
+          ]
+        }
+      },
+      {
+        "label" : "case 13 foodCards 없음",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\":\"답\",\"safetyStatus\":\"SAFE\"}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "foodCards 없음"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "cardCount" : 0,
+              "messageId" : "<reply>",
+              "safetyStatus" : "SAFE",
+              "status" : "READY"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|READY|답|SAFE"
+          ]
+        }
+      },
+      {
+        "label" : "case 14 BLOCKED",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\":\"버릴 답\",\"safetyStatus\":\"BLOCKED\",\"foodCards\":[{\"foodName\": \"두부\", \"advice\": \"조언\", \"candidateFoodRefId\": null}]}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "BLOCKED"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "cardCount" : 0,
+              "messageId" : "<reply>",
+              "safetyStatus" : "BLOCKED",
+              "status" : "READY"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|READY|null|BLOCKED"
+          ]
+        }
+      },
+      {
+        "label" : "case 15 REVIEW_REQUIRED",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\":null,\"safetyStatus\":\"REVIEW_REQUIRED\"}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "REVIEW_REQUIRED"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "cardCount" : 0,
+              "messageId" : "<reply>",
+              "safetyStatus" : "BLOCKED",
+              "status" : "READY"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|READY|null|BLOCKED"
+          ]
+        }
+      },
+      {
+        "label" : "case 16 모르는 safetyStatus",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\":\"답\",\"safetyStatus\":\"safe\"}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "모르는 safetyStatus"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "messageId" : "<reply>",
+              "reason" : "BAD_RESPONSE",
+              "status" : "FAILED"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|FAILED|null|null"
+          ]
+        }
+      },
+      {
+        "label" : "case 17 safetyStatus 객체",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\":\"답\",\"safetyStatus\":{}}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "safetyStatus 객체"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "messageId" : "<reply>",
+              "reason" : "BAD_RESPONSE",
+              "status" : "FAILED"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|FAILED|null|null"
+          ]
+        }
+      },
+      {
+        "label" : "case 18 safetyStatus 없음",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\":\"답\"}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "safetyStatus 없음"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "messageId" : "<reply>",
+              "reason" : "BAD_RESPONSE",
+              "status" : "FAILED"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|FAILED|null|null"
+          ]
+        }
+      },
+      {
+        "label" : "case 19 응답 null",
+        "input" : {
+          "ai" : {
+            "response" : "null"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "응답 null"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "messageId" : "<reply>",
+              "reason" : "BAD_RESPONSE",
+              "status" : "FAILED"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|FAILED|null|null"
+          ]
+        }
+      },
+      {
+        "label" : "case 20 text 공백",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"  \\n\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": []}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "text 공백"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "messageId" : "<reply>",
+              "reason" : "EMPTY_TEXT",
+              "status" : "FAILED"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|FAILED|null|null"
+          ]
+        }
+      },
+      {
+        "label" : "case 21 text 숫자",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\":5,\"safetyStatus\":\"SAFE\"}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "text 숫자"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "messageId" : "<reply>",
+              "reason" : "EMPTY_TEXT",
+              "status" : "FAILED"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|FAILED|null|null"
+          ]
+        }
+      },
+      {
+        "label" : "case 22 text 없음",
+        "input" : {
+          "ai" : {
+            "response" : "{\"safetyStatus\":\"SAFE\"}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "text 없음"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "messageId" : "<reply>",
+              "reason" : "EMPTY_TEXT",
+              "status" : "FAILED"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|FAILED|null|null"
+          ]
+        }
+      },
+      {
+        "label" : "case 23 AI 실패",
+        "input" : {
+          "ai" : {
+            "error" : true
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "AI 실패"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "messageId" : "<reply>",
+              "reason" : "AI_ERROR",
+              "status" : "FAILED"
+            }
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|FAILED|null|null"
+          ]
+        }
+      },
+      {
+        "label" : "case 24 text 에 NUL",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\":\"a\\u0000b\",\"safetyStatus\":\"SAFE\"}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "text 에 NUL"
+        },
+        "output" : {
+          "outcome" : {
+            "raised" : "DataError"
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|GENERATING|null|null"
+          ]
+        }
+      },
+      {
+        "label" : "case 25 text 에 짝 없는 서로게이트",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\":\"a\\ud800b\",\"safetyStatus\":\"SAFE\"}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "text 에 짝 없는 서로게이트"
+        },
+        "output" : {
+          "outcome" : {
+            "raised" : "UnicodeEncodeError"
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|GENERATING|null|null"
+          ]
+        }
+      },
+      {
+        "label" : "case 26 카드 조언에 짝 없는 서로게이트",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": [{\"foodName\": \"두부\", \"advice\": \"a\\udc00\", \"candidateFoodRefId\": null}]}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "카드 조언에 짝 없는 서로게이트"
+        },
+        "output" : {
+          "outcome" : {
+            "raised" : "UnicodeEncodeError"
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|GENERATING|null|null"
+          ]
+        }
+      },
+      {
+        "label" : "case 27 카드 id 에 짝 없는 서로게이트",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": [{\"foodName\": \"두부\", \"advice\": \"조언\", \"candidateFoodRefId\": \"a\\udc00\"}]}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "카드 id 에 짝 없는 서로게이트"
+        },
+        "output" : {
+          "outcome" : {
+            "raised" : "UnicodeEncodeError"
+          },
+          "request" : {
+            "context" : {
+              "baseMeal" : null,
+              "longTerm" : null,
+              "medication" : null,
+              "stage" : "PRE_DOSE",
+              "today" : {
+                "date" : "2026-12-04",
+                "meals" : [ ]
+              }
+            },
+            "conversationId" : "<conversation>",
+            "history" : [ ],
+            "text" : "질문",
+            "userId" : "<user>"
+          },
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|GENERATING|null|null"
+          ]
+        }
+      },
+      {
+        "label" : "case 28 이미 끝난 답",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": []}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "이미 끝난 답"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "skipped" : "NOT_GENERATING"
+            }
+          },
+          "request" : null,
+          "rows" : [
+            "USER|READY|q|null",
+            "ASSISTANT|FAILED|null|null"
+          ]
+        }
+      },
+      {
+        "label" : "case 29 만료",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": []}"
+          },
+          "attempts" : 0,
+          "expired" : true,
+          "name" : "만료"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "messageId" : "<reply>",
+              "reason" : "EXPIRED",
+              "status" : "FAILED"
+            }
+          },
+          "request" : null,
+          "rows" : [
+            "USER|READY|q|null",
+            "ASSISTANT|FAILED|null|null"
+          ]
+        }
+      },
+      {
+        "label" : "case 30 재시도",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": []}"
+          },
+          "attempts" : 1,
+          "expired" : false,
+          "name" : "재시도"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "messageId" : "<reply>",
+              "reason" : "RETRIED",
+              "status" : "FAILED"
+            }
+          },
+          "request" : null,
+          "rows" : [
+            "USER|READY|질문|null",
+            "ASSISTANT|FAILED|null|null"
+          ]
+        }
+      },
+      {
+        "label" : "case 31 질문 없음",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": []}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "질문 없음"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "messageId" : "<reply>",
+              "reason" : "NO_QUESTION",
+              "status" : "FAILED"
+            }
+          },
+          "request" : null,
+          "rows" : [
+            "ASSISTANT|READY|a|SAFE",
+            "ASSISTANT|FAILED|null|null"
+          ]
+        }
+      },
+      {
+        "label" : "case 32 빈 질문",
+        "input" : {
+          "ai" : {
+            "response" : "{\"text\": \"답\", \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\", \"foodCards\": []}"
+          },
+          "attempts" : 0,
+          "expired" : false,
+          "name" : "빈 질문"
+        },
+        "output" : {
+          "outcome" : {
+            "result" : {
+              "messageId" : "<reply>",
+              "reason" : "NO_QUESTION",
+              "status" : "FAILED"
+            }
+          },
+          "request" : null,
+          "rows" : [
+            "USER|READY|q|null",
+            "USER|READY||null",
+            "ASSISTANT|FAILED|null|null"
+          ]
+        }
+      }
+    ]
+  }
+}

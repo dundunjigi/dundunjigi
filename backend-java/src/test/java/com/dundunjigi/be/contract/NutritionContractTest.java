@@ -19,7 +19,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.databind.JsonNode;
 
 /**
- * GET /api/v1/nutrition/candidates — Python {@code test_nutrition_candidates_api.py} 사례와 경계값을 양쪽에 보내 비교한다.
+ * GET /api/v1/nutrition/candidates — Python {@code test_nutrition_candidates_api.py} 사례와 경계값의 응답을
+ * 녹화한 Python 의 답과 비교한다.
  *
  * <p>검색은 테이블 전체를 훑으므로 픽스처는 클래스마다 한 번만 넣고(모든 시나리오가 같은 행 집합을 본다), id 는
  * {@code NCT_} 로 시작한다. 배열은 {@link JsonShape} 가 원소 순서대로 비교하므로 후보 순서도 함께 비교된다 —

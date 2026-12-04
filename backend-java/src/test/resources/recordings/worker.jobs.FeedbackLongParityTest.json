@@ -1,0 +1,1289 @@
+{
+  "(class)" : {
+    "at" : "2026-12-04T10:47:47.826575Z",
+    "calls" : [ ]
+  },
+  "[method:javaMatchesPythonOnEveryCase(java.nio.file.Path)]" : {
+    "at" : "2026-12-04T10:47:53.316632200Z",
+    "calls" : [
+      {
+        "label" : "python answered",
+        "input" : {
+          "cases" : 21
+        },
+        "output" : 21
+      },
+      {
+        "label" : "case 0 정상",
+        "input" : {
+          "ai" : {
+            "response" : "{\"trendSummary\": \"추세\", \"recommendation\": \"제안\", \"modelVersion\": \"stub-long-0\", \"safetyStatus\": \"SAFE\"}"
+          },
+          "name" : "정상",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [
+            "2026-08-01 <- 2026-08-01",
+            "2026-08-01 <- 2026-08-07"
+          ],
+          "outcome" : {
+            "result" : {
+              "dayCount" : 4,
+              "longTermFeedbackId" : "<id>",
+              "sourceCount" : 2
+            }
+          },
+          "request" : {
+            "dailySummaries" : [
+              "하루 2026-08-01",
+              "하루 2026-08-07"
+            ],
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "series" : [
+              {
+                "date" : "2026-08-01",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-03",
+                "quality" : 55,
+                "quantity" : 72,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-05",
+                "quality" : 50,
+                "quantity" : 82,
+                "satiety" : 62
+              },
+              {
+                "date" : "2026-08-07",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              }
+            ],
+            "stage" : "MAINTENANCE"
+          },
+          "rows" : [
+            [
+              "WEEKLY",
+              "2026-08-01",
+              "2026-08-07",
+              "추세",
+              "제안",
+              "{\"series\": [{\"date\": \"2026-08-01\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-03\", \"quality\": 55, \"satiety\": 60, \"quantity\": 72}, {\"date\": \"2026-08-05\", \"quality\": 50, \"satiety\": 62, \"quantity\": 82}, {\"date\": \"2026-08-07\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}]}",
+              "stub-long-0",
+              "SAFE",
+              "f",
+              "t",
+              "new"
+            ]
+          ]
+        }
+      },
+      {
+        "label" : "case 1 마지막 날 단계",
+        "input" : {
+          "ai" : {
+            "response" : "{\"trendSummary\": \"추세\", \"recommendation\": \"제안\", \"modelVersion\": \"stub-long-0\", \"safetyStatus\": \"SAFE\"}"
+          },
+          "name" : "마지막 날 단계",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [ ],
+          "outcome" : {
+            "result" : {
+              "dayCount" : 3,
+              "longTermFeedbackId" : "<id>",
+              "sourceCount" : 0
+            }
+          },
+          "request" : {
+            "dailySummaries" : [ ],
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "series" : [
+              {
+                "date" : "2026-08-01",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-02",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-03",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              }
+            ],
+            "stage" : "MAINTENANCE"
+          },
+          "rows" : [
+            [
+              "WEEKLY",
+              "2026-08-01",
+              "2026-08-07",
+              "추세",
+              "제안",
+              "{\"series\": [{\"date\": \"2026-08-01\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-02\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-03\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}]}",
+              "stub-long-0",
+              "SAFE",
+              "f",
+              "t",
+              "new"
+            ]
+          ]
+        }
+      },
+      {
+        "label" : "case 2 데이터 부족 + 같은 창 행",
+        "input" : {
+          "ai" : {
+            "response" : "{}"
+          },
+          "name" : "데이터 부족 + 같은 창 행",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [
+            "2026-07-25 <- 2026-08-02"
+          ],
+          "outcome" : {
+            "result" : null
+          },
+          "request" : null,
+          "rows" : [
+            [
+              "WEEKLY",
+              "2026-07-25",
+              "2026-08-07",
+              "옛 추세",
+              "옛 제안",
+              null,
+              "old",
+              "SAFE",
+              "t",
+              "f",
+              "kept"
+            ]
+          ]
+        }
+      },
+      {
+        "label" : "case 3 데이터 부족 + 행 없음",
+        "input" : {
+          "ai" : {
+            "response" : "{}"
+          },
+          "name" : "데이터 부족 + 행 없음",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-07-11",
+            "periodType" : "MONTHLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [ ],
+          "outcome" : {
+            "result" : null
+          },
+          "request" : null,
+          "rows" : [ ]
+        }
+      },
+      {
+        "label" : "case 4 세 축 빠진 날 때문에 부족",
+        "input" : {
+          "ai" : {
+            "response" : "{}"
+          },
+          "name" : "세 축 빠진 날 때문에 부족",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [ ],
+          "outcome" : {
+            "result" : null
+          },
+          "request" : null,
+          "rows" : [ ]
+        }
+      },
+      {
+        "label" : "case 5 재생성",
+        "input" : {
+          "ai" : {
+            "response" : "{\"trendSummary\": \"추세\", \"recommendation\": \"제안\", \"modelVersion\": \"stub-long-0\", \"safetyStatus\": \"SAFE\"}"
+          },
+          "name" : "재생성",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [
+            "2026-08-01 <- 2026-08-02"
+          ],
+          "outcome" : {
+            "result" : {
+              "dayCount" : 3,
+              "longTermFeedbackId" : "<id>",
+              "sourceCount" : 1
+            }
+          },
+          "request" : {
+            "dailySummaries" : [
+              "하루 2026-08-02"
+            ],
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "series" : [
+              {
+                "date" : "2026-08-01",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-02",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-03",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              }
+            ],
+            "stage" : "MAINTENANCE"
+          },
+          "rows" : [
+            [
+              "WEEKLY",
+              "2026-08-01",
+              "2026-08-07",
+              "추세",
+              "제안",
+              "{\"series\": [{\"date\": \"2026-08-01\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-02\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-03\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}]}",
+              "stub-long-0",
+              "SAFE",
+              "t",
+              "t",
+              "kept"
+            ]
+          ]
+        }
+      },
+      {
+        "label" : "case 6 근거 없음",
+        "input" : {
+          "ai" : {
+            "response" : "{\"trendSummary\": \"추세\", \"recommendation\": \"제안\", \"modelVersion\": \"stub-long-0\", \"safetyStatus\": \"SAFE\"}"
+          },
+          "name" : "근거 없음",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [ ],
+          "outcome" : {
+            "result" : {
+              "dayCount" : 3,
+              "longTermFeedbackId" : "<id>",
+              "sourceCount" : 0
+            }
+          },
+          "request" : {
+            "dailySummaries" : [ ],
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "series" : [
+              {
+                "date" : "2026-08-01",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-02",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-03",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              }
+            ],
+            "stage" : "MAINTENANCE"
+          },
+          "rows" : [
+            [
+              "WEEKLY",
+              "2026-08-01",
+              "2026-08-07",
+              "추세",
+              "제안",
+              "{\"series\": [{\"date\": \"2026-08-01\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-02\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-03\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}]}",
+              "stub-long-0",
+              "SAFE",
+              "t",
+              "t",
+              "kept"
+            ]
+          ]
+        }
+      },
+      {
+        "label" : "case 7 ALL",
+        "input" : {
+          "ai" : {
+            "response" : "{\"trendSummary\": \"추세\", \"recommendation\": \"제안\", \"modelVersion\": \"stub-long-0\", \"safetyStatus\": \"SAFE\"}"
+          },
+          "name" : "ALL",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "1970-01-01",
+            "periodType" : "ALL",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [
+            "1970-01-01 <- 2024-12-31",
+            "1970-01-01 <- 2025-01-15"
+          ],
+          "outcome" : {
+            "result" : {
+              "dayCount" : 3,
+              "longTermFeedbackId" : "<id>",
+              "sourceCount" : 2
+            }
+          },
+          "request" : {
+            "dailySummaries" : [
+              "하루 2024-12-31",
+              "하루 2025-01-15"
+            ],
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2025-01-15",
+            "periodType" : "ALL",
+            "series" : [
+              {
+                "date" : "2025-01-15",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-03-01",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-07",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              }
+            ],
+            "stage" : "MAINTENANCE"
+          },
+          "rows" : [
+            [
+              "ALL",
+              "1970-01-01",
+              "2026-08-07",
+              "추세",
+              "제안",
+              "{\"series\": [{\"date\": \"2025-01-15\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-03-01\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-07\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}]}",
+              "stub-long-0",
+              "SAFE",
+              "f",
+              "t",
+              "new"
+            ]
+          ]
+        }
+      },
+      {
+        "label" : "case 8 BLOCKED 응답",
+        "input" : {
+          "ai" : {
+            "response" : "{\"trendSummary\": \"추세\", \"recommendation\": \"제안\", \"modelVersion\": \"stub-long-0\", \"safetyStatus\": \"BLOCKED\"}"
+          },
+          "name" : "BLOCKED 응답",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [ ],
+          "outcome" : {
+            "result" : {
+              "dayCount" : 3,
+              "longTermFeedbackId" : "<id>",
+              "sourceCount" : 0
+            }
+          },
+          "request" : {
+            "dailySummaries" : [ ],
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "series" : [
+              {
+                "date" : "2026-08-01",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-02",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-03",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              }
+            ],
+            "stage" : "MAINTENANCE"
+          },
+          "rows" : [
+            [
+              "WEEKLY",
+              "2026-08-01",
+              "2026-08-07",
+              "추세",
+              "제안",
+              "{\"series\": [{\"date\": \"2026-08-01\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-02\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-03\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}]}",
+              "stub-long-0",
+              "BLOCKED",
+              "f",
+              "t",
+              "new"
+            ]
+          ]
+        }
+      },
+      {
+        "label" : "case 9 REVIEW_REQUIRED 응답",
+        "input" : {
+          "ai" : {
+            "response" : "{\"trendSummary\": \"추세\", \"recommendation\": \"제안\", \"modelVersion\": \"stub-long-0\", \"safetyStatus\": \"REVIEW_REQUIRED\"}"
+          },
+          "name" : "REVIEW_REQUIRED 응답",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [ ],
+          "outcome" : {
+            "result" : {
+              "dayCount" : 3,
+              "longTermFeedbackId" : "<id>",
+              "sourceCount" : 0
+            }
+          },
+          "request" : {
+            "dailySummaries" : [ ],
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "series" : [
+              {
+                "date" : "2026-08-01",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-02",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-03",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              }
+            ],
+            "stage" : "MAINTENANCE"
+          },
+          "rows" : [
+            [
+              "WEEKLY",
+              "2026-08-01",
+              "2026-08-07",
+              "추세",
+              "제안",
+              "{\"series\": [{\"date\": \"2026-08-01\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-02\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-03\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}]}",
+              "stub-long-0",
+              "REVIEW_REQUIRED",
+              "f",
+              "t",
+              "new"
+            ]
+          ]
+        }
+      },
+      {
+        "label" : "case 10 모르는 safetyStatus",
+        "input" : {
+          "ai" : {
+            "response" : "{\"trendSummary\": \"추세\", \"recommendation\": \"제안\", \"modelVersion\": \"stub-long-0\", \"safetyStatus\": \"safe\"}"
+          },
+          "name" : "모르는 safetyStatus",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [
+            "2026-08-01 <- 2026-08-02"
+          ],
+          "outcome" : {
+            "raised" : "ValueError"
+          },
+          "request" : {
+            "dailySummaries" : [
+              "하루 2026-08-02"
+            ],
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "series" : [
+              {
+                "date" : "2026-08-01",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-02",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-03",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              }
+            ],
+            "stage" : "MAINTENANCE"
+          },
+          "rows" : [
+            [
+              "WEEKLY",
+              "2026-08-01",
+              "2026-08-07",
+              "옛 추세",
+              "옛 제안",
+              null,
+              "old",
+              "SAFE",
+              "t",
+              "f",
+              "kept"
+            ]
+          ]
+        }
+      },
+      {
+        "label" : "case 11 trendSummary 없음",
+        "input" : {
+          "ai" : {
+            "response" : "{\"recommendation\": \"제안\", \"modelVersion\": \"stub-long-0\", \"safetyStatus\": \"SAFE\"}"
+          },
+          "name" : "trendSummary 없음",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [ ],
+          "outcome" : {
+            "raised" : "KeyError"
+          },
+          "request" : {
+            "dailySummaries" : [ ],
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "series" : [
+              {
+                "date" : "2026-08-01",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-02",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-03",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              }
+            ],
+            "stage" : "MAINTENANCE"
+          },
+          "rows" : [ ]
+        }
+      },
+      {
+        "label" : "case 12 trendSummary null",
+        "input" : {
+          "ai" : {
+            "response" : "{\"trendSummary\": null, \"recommendation\": \"제안\", \"modelVersion\": \"stub-long-0\", \"safetyStatus\": \"SAFE\"}"
+          },
+          "name" : "trendSummary null",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [ ],
+          "outcome" : {
+            "result" : {
+              "dayCount" : 3,
+              "longTermFeedbackId" : "<id>",
+              "sourceCount" : 0
+            }
+          },
+          "request" : {
+            "dailySummaries" : [ ],
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "series" : [
+              {
+                "date" : "2026-08-01",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-02",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-03",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              }
+            ],
+            "stage" : "MAINTENANCE"
+          },
+          "rows" : [
+            [
+              "WEEKLY",
+              "2026-08-01",
+              "2026-08-07",
+              null,
+              "제안",
+              "{\"series\": [{\"date\": \"2026-08-01\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-02\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-03\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}]}",
+              "stub-long-0",
+              "SAFE",
+              "f",
+              "t",
+              "new"
+            ]
+          ]
+        }
+      },
+      {
+        "label" : "case 13 trendSummary 숫자",
+        "input" : {
+          "ai" : {
+            "response" : "{\"trendSummary\": 5, \"recommendation\": \"제안\", \"modelVersion\": \"stub-long-0\", \"safetyStatus\": \"SAFE\"}"
+          },
+          "name" : "trendSummary 숫자",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [ ],
+          "outcome" : {
+            "result" : {
+              "dayCount" : 3,
+              "longTermFeedbackId" : "<id>",
+              "sourceCount" : 0
+            }
+          },
+          "request" : {
+            "dailySummaries" : [ ],
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "series" : [
+              {
+                "date" : "2026-08-01",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-02",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-03",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              }
+            ],
+            "stage" : "MAINTENANCE"
+          },
+          "rows" : [
+            [
+              "WEEKLY",
+              "2026-08-01",
+              "2026-08-07",
+              "5",
+              "제안",
+              "{\"series\": [{\"date\": \"2026-08-01\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-02\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-03\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}]}",
+              "stub-long-0",
+              "SAFE",
+              "f",
+              "t",
+              "new"
+            ]
+          ]
+        }
+      },
+      {
+        "label" : "case 14 trendSummary 불리언",
+        "input" : {
+          "ai" : {
+            "response" : "{\"trendSummary\": true, \"recommendation\": \"제안\", \"modelVersion\": \"stub-long-0\", \"safetyStatus\": \"SAFE\"}"
+          },
+          "name" : "trendSummary 불리언",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [ ],
+          "outcome" : {
+            "result" : {
+              "dayCount" : 3,
+              "longTermFeedbackId" : "<id>",
+              "sourceCount" : 0
+            }
+          },
+          "request" : {
+            "dailySummaries" : [ ],
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "series" : [
+              {
+                "date" : "2026-08-01",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-02",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-03",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              }
+            ],
+            "stage" : "MAINTENANCE"
+          },
+          "rows" : [
+            [
+              "WEEKLY",
+              "2026-08-01",
+              "2026-08-07",
+              "true",
+              "제안",
+              "{\"series\": [{\"date\": \"2026-08-01\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-02\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-03\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}]}",
+              "stub-long-0",
+              "SAFE",
+              "f",
+              "t",
+              "new"
+            ]
+          ]
+        }
+      },
+      {
+        "label" : "case 15 trendSummary 실수 · 끝자리 0",
+        "input" : {
+          "ai" : {
+            "response" : "{\"trendSummary\": 1.50, \"recommendation\": \"제안\", \"modelVersion\": \"stub-long-0\", \"safetyStatus\": \"SAFE\"}"
+          },
+          "name" : "trendSummary 실수 · 끝자리 0",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [ ],
+          "outcome" : {
+            "result" : {
+              "dayCount" : 3,
+              "longTermFeedbackId" : "<id>",
+              "sourceCount" : 0
+            }
+          },
+          "request" : {
+            "dailySummaries" : [ ],
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "series" : [
+              {
+                "date" : "2026-08-01",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-02",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-03",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              }
+            ],
+            "stage" : "MAINTENANCE"
+          },
+          "rows" : [
+            [
+              "WEEKLY",
+              "2026-08-01",
+              "2026-08-07",
+              "1.5",
+              "제안",
+              "{\"series\": [{\"date\": \"2026-08-01\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-02\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-03\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}]}",
+              "stub-long-0",
+              "SAFE",
+              "f",
+              "t",
+              "new"
+            ]
+          ]
+        }
+      },
+      {
+        "label" : "case 16 문장 · 모델 칸의 지수 실수",
+        "input" : {
+          "ai" : {
+            "response" : "{\"trendSummary\": 100.0, \"recommendation\": 1e20, \"modelVersion\": 1.5e-7, \"safetyStatus\": \"SAFE\"}"
+          },
+          "name" : "문장 · 모델 칸의 지수 실수",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [ ],
+          "outcome" : {
+            "result" : {
+              "dayCount" : 3,
+              "longTermFeedbackId" : "<id>",
+              "sourceCount" : 0
+            }
+          },
+          "request" : {
+            "dailySummaries" : [ ],
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "series" : [
+              {
+                "date" : "2026-08-01",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-02",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-03",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              }
+            ],
+            "stage" : "MAINTENANCE"
+          },
+          "rows" : [
+            [
+              "WEEKLY",
+              "2026-08-01",
+              "2026-08-07",
+              "100",
+              "1e+20",
+              "{\"series\": [{\"date\": \"2026-08-01\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-02\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-03\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}]}",
+              "1.5e-07",
+              "SAFE",
+              "f",
+              "t",
+              "new"
+            ]
+          ]
+        }
+      },
+      {
+        "label" : "case 17 문장 칸의 큰 실수 · 긴 실수",
+        "input" : {
+          "ai" : {
+            "response" : "{\"trendSummary\": 1e999, \"recommendation\": 0.1000000000000000000001, \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\"}"
+          },
+          "name" : "문장 칸의 큰 실수 · 긴 실수",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [ ],
+          "outcome" : {
+            "result" : {
+              "dayCount" : 3,
+              "longTermFeedbackId" : "<id>",
+              "sourceCount" : 0
+            }
+          },
+          "request" : {
+            "dailySummaries" : [ ],
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "series" : [
+              {
+                "date" : "2026-08-01",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-02",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-03",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              }
+            ],
+            "stage" : "MAINTENANCE"
+          },
+          "rows" : [
+            [
+              "WEEKLY",
+              "2026-08-01",
+              "2026-08-07",
+              "Infinity",
+              "0.1",
+              "{\"series\": [{\"date\": \"2026-08-01\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-02\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}, {\"date\": \"2026-08-03\", \"quality\": 70, \"satiety\": 60, \"quantity\": 80}]}",
+              "m",
+              "SAFE",
+              "f",
+              "t",
+              "new"
+            ]
+          ]
+        }
+      },
+      {
+        "label" : "case 18 recommendation 객체",
+        "input" : {
+          "ai" : {
+            "response" : "{\"trendSummary\": \"추세\", \"recommendation\": {\"a\":1}, \"modelVersion\": \"m\", \"safetyStatus\": \"SAFE\"}"
+          },
+          "name" : "recommendation 객체",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [ ],
+          "outcome" : {
+            "raised" : "ProgrammingError"
+          },
+          "request" : {
+            "dailySummaries" : [ ],
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "series" : [
+              {
+                "date" : "2026-08-01",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-02",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-03",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              }
+            ],
+            "stage" : "MAINTENANCE"
+          },
+          "rows" : [ ]
+        }
+      },
+      {
+        "label" : "case 19 modelVersion 65자",
+        "input" : {
+          "ai" : {
+            "response" : "{\"trendSummary\": \"추세\", \"recommendation\": \"제안\", \"modelVersion\": \"vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv\", \"safetyStatus\": \"SAFE\"}"
+          },
+          "name" : "modelVersion 65자",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [ ],
+          "outcome" : {
+            "raised" : "DataError"
+          },
+          "request" : {
+            "dailySummaries" : [ ],
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "series" : [
+              {
+                "date" : "2026-08-01",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-02",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-03",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              }
+            ],
+            "stage" : "MAINTENANCE"
+          },
+          "rows" : [ ]
+        }
+      },
+      {
+        "label" : "case 20 AI 실패",
+        "input" : {
+          "ai" : {
+            "error" : true
+          },
+          "name" : "AI 실패",
+          "payload" : {
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "userId" : "<uuid>"
+          }
+        },
+        "output" : {
+          "links" : [
+            "2026-08-01 <- 2026-08-02"
+          ],
+          "outcome" : {
+            "raised" : "RuntimeError"
+          },
+          "request" : {
+            "dailySummaries" : [
+              "하루 2026-08-02"
+            ],
+            "periodEnd" : "2026-08-07",
+            "periodStart" : "2026-08-01",
+            "periodType" : "WEEKLY",
+            "series" : [
+              {
+                "date" : "2026-08-01",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-02",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              },
+              {
+                "date" : "2026-08-03",
+                "quality" : 70,
+                "quantity" : 80,
+                "satiety" : 60
+              }
+            ],
+            "stage" : "MAINTENANCE"
+          },
+          "rows" : [
+            [
+              "WEEKLY",
+              "2026-08-01",
+              "2026-08-07",
+              "옛 추세",
+              "옛 제안",
+              null,
+              "old",
+              "SAFE",
+              "t",
+              "f",
+              "kept"
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "[method:pythonAnsweredEveryCase()]" : {
+    "at" : "2026-12-04T10:47:54.754612500Z",
+    "calls" : [
+      {
+        "label" : "python answered",
+        "input" : {
+          "cases" : 21
+        },
+        "output" : 21
+      }
+    ]
+  }
+}

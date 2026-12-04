@@ -2,7 +2,7 @@ package com.dundunjigi.be.core.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.dundunjigi.be.support.AlembicPostgres;
+import com.dundunjigi.be.support.TestPostgres;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -24,18 +24,17 @@ class FlywayStartupIntegrationTest {
 
     @DynamicPropertySource
     static void database(DynamicPropertyRegistry registry) {
-        AlembicPostgres.createDatabase(DATABASE);
-        AlembicPostgres.runAlembic(DATABASE);
-        String url = AlembicPostgres.jdbcUrl(DATABASE).substring("jdbc:postgresql://".length());
+        TestPostgres.createAlembicHeadDatabase(DATABASE);
+        String url = TestPostgres.jdbcUrl(DATABASE).substring("jdbc:postgresql://".length());
         registry.add("db.url", () -> url);
-        registry.add("db.user", AlembicPostgres::username);
-        registry.add("db.password", AlembicPostgres::password);
+        registry.add("db.user", TestPostgres::username);
+        registry.add("db.password", TestPostgres::password);
     }
 
     @Test
     void startingOnAnAlembicDatabaseBaselinesIt() throws SQLException {
         try (Connection c = DriverManager.getConnection(
-                        AlembicPostgres.jdbcUrl(DATABASE), AlembicPostgres.username(), AlembicPostgres.password());
+                        TestPostgres.jdbcUrl(DATABASE), TestPostgres.username(), TestPostgres.password());
                 Statement s = c.createStatement();
                 ResultSet r = s.executeQuery(
                         "select string_agg(version || ' ' || type, ',') from flyway_schema_history")) {

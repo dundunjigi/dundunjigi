@@ -9,15 +9,14 @@ import com.dundunjigi.be.infra.queue.Lease;
 import com.dundunjigi.be.infra.queue.QueueProperties;
 import com.dundunjigi.be.infra.queue.TaskQueue;
 import com.dundunjigi.be.service.insight.FeedbackLongWorkerService;
-import com.dundunjigi.be.support.AlembicPostgres;
 import com.dundunjigi.be.support.IntegrationTest;
-import com.dundunjigi.be.support.PythonBackendImage;
+import com.dundunjigi.be.support.recording.RecordingExtension;
+import com.dundunjigi.be.support.recording.Recordings;
+import com.dundunjigi.be.support.recording.ReplayClockConfig;
 import com.dundunjigi.be.worker.Heartbeat;
 import com.dundunjigi.be.worker.JobRegistry;
 import com.dundunjigi.be.worker.WorkerLoop;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -29,26 +28,25 @@ import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.output.OutputFrame;
-import org.testcontainers.containers.startupcheck.OneShotStartupCheckStrategy;
-import org.testcontainers.images.builder.Transferable;
-import org.testcontainers.utility.MountableFile;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Java {@code feedback.long} 이 Python 정본({@code backend/app/worker/jobs/feedback_long.py})과 <b>같은 입력에 같은 결과</b>를
- * 내는지 본다 — 작업 결과(raise 여부 · task result) · AI 에 보낸 요청 · {@code long_term_feedbacks} 행과 근거 링크.
+ * Java {@code feedback.long} 이 녹화한 Python 작업({@code backend/app/worker/jobs/feedback_long.py})과 <b>같은 입력에 같은
+ * 결과</b>를 내는지 본다 — 작업 결과(raise 여부 · task result) · AI 에 보낸 요청 · {@code long_term_feedbacks} 행과 근거 링크.
  *
- * <p>사례마다 Java 가 같은 데이터의 사용자 A · B 를 넣는다. Python 은 A 를 {@code run_inline} 으로 돌리고
- * ({@code src/test/resources/worker/python_long_feedback.py}), Java 는 B 를 큐로 돌린다(claim → {@link WorkerLoop#processOne}).
- * 사례마다 기대하는 모양(쓰기 · 삭제 · 예외, 행 수)도 확인한다 — 양쪽이 같이 실패해 비교가 비는 일이 없게 한다.
+ * <p>Java 는 사례마다 사용자를 넣어 큐로 돌린다(claim → {@link WorkerLoop#processOne}). Python 의 답은 녹화한 것을 읽는다
+ * ({@link Recordings#answer}). 사례마다 기대하는 모양(쓰기 · 삭제 · 예외, 행 수)도 확인한다 — 녹화와 Java 가 같이 실패해
+ * 비교가 비는 일이 없게 한다.
  */
+@ExtendWith(RecordingExtension.class)
+@Import(ReplayClockConfig.class)
 class FeedbackLongParityTest extends IntegrationTest {
 
     private static final String NICKNAME = "flp-parity";
@@ -60,7 +58,6 @@ class FeedbackLongParityTest extends IntegrationTest {
             .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS).build();
 
     private static final List<Case> CASES = new ArrayList<>();
-    private static final Map<Integer, Map<String, Object>> PYTHON = new HashMap<>();
 
     @Autowired TaskQueue queue;
     @Autowired JdbcTemplate jdbc;
@@ -69,39 +66,11 @@ class FeedbackLongParityTest extends IntegrationTest {
     private final QueueProperties props = new QueueProperties(0.05, 3, 30, 120, 1, "");
 
     @BeforeAll
-    static void runPython(@Autowired JdbcTemplate jdbc) {
-        AlembicPostgres.ensureStarted(); // 스키마가 생긴 뒤에 Python 이 붙는다
+    static void seed(@Autowired JdbcTemplate jdbc) {
         CASES.clear();
-        PYTHON.clear();
         buildCases();
-        List<Map<String, Object>> input = new ArrayList<>();
         for (Case c : CASES) {
-            c.userA = c.seed(jdbc);
-            c.userB = c.seed(jdbc);
-            input.add(Map.of("id", c.id, "payload", c.payload(c.userA), "ai", c.ai));
-        }
-        byte[] payload = JSON.writeValueAsString(input).getBytes(StandardCharsets.UTF_8);
-        try (GenericContainer<?> python = new GenericContainer<>(PythonBackendImage.get())
-                .withNetwork(AlembicPostgres.network())
-                .withCopyToContainer(Transferable.of(payload), "/work/cases.json")
-                .withCopyToContainer(MountableFile.forClasspathResource("worker/python_long_feedback.py"),
-                        "/work/python_long_feedback.py")
-                .withEnv("DB_URL", "db:5432/" + AlembicPostgres.databaseName())
-                .withEnv("DB_USER", AlembicPostgres.username())
-                .withEnv("DB_PASSWORD", AlembicPostgres.password())
-                .withEnv("STORAGE_TYPE", "local")
-                .withEnv("LOCAL_STORAGE_BASE_URL", "http://api:8000/media")
-                .withEnv("PYTHONPATH", "/srv")
-                .withCommand("python", "/work/python_long_feedback.py", "/work/cases.json")
-                .withStartupCheckStrategy(new OneShotStartupCheckStrategy().withTimeout(Duration.ofMinutes(5)))) {
-            python.start(); // 0 이 아닌 코드로 끝나면 여기서 예외
-            for (String line : python.getLogs(OutputFrame.OutputType.STDOUT).split("\n")) {
-                if (line.startsWith("PARITY ")) {
-                    @SuppressWarnings("unchecked")
-                    Map<String, Object> row = JSON.readValue(line.substring("PARITY ".length()).strip(), Map.class);
-                    PYTHON.put(((Number) row.get("id")).intValue(), row);
-                }
-            }
+            c.user = c.seed(jdbc);
         }
     }
 
@@ -114,32 +83,37 @@ class FeedbackLongParityTest extends IntegrationTest {
     @Test
     void pythonAnsweredEveryCase() {
         assertThat(CASES).isNotEmpty();
-        assertThat(PYTHON).hasSize(CASES.size());
+        assertPythonAnsweredEveryCase();
     }
 
     @Test
     void javaMatchesPythonOnEveryCase(@TempDir Path tmp) {
         assertThat(CASES).isNotEmpty();
-        assertThat(PYTHON).hasSize(CASES.size());
+        assertPythonAnsweredEveryCase();
         Heartbeat heartbeat = new Heartbeat(tmp.resolve("worker-heartbeat"));
         SoftAssertions soft = new SoftAssertions();
         for (Case c : CASES) {
-            compare(soft, c, PYTHON.get(c.id), heartbeat);
+            compare(soft, c, heartbeat);
         }
         soft.assertAll();
+    }
+
+    private static void assertPythonAnsweredEveryCase() {
+        JsonNode answered = Recordings.recorded("python answered", Map.of("cases", CASES.size()));
+        assertThat(answered.asInt()).isEqualTo(CASES.size());
     }
 
     // ─────────────────────────── 비교 ───────────────────────────
 
     @SuppressWarnings("unchecked")
-    private void compare(SoftAssertions soft, Case c, Map<String, Object> py, Heartbeat heartbeat) {
+    private void compare(SoftAssertions soft, Case c, Heartbeat heartbeat) {
         String label = "case " + c.id + " " + c.name;
         FakeAi ai = new FakeAi(c.ai);
 
-        // Java: 사용자 B 의 작업을 큐로 돌린다
+        // Java: 사용자의 작업을 큐로 돌린다
         jdbc.update("delete from task_queue");
         jdbc.update("insert into task_queue (id, type, payload) values (gen_random_uuid(), ?, ?::jsonb)",
-                LongFeedbackTask.TYPE, JSON.writeValueAsString(c.payload(c.userB)));
+                LongFeedbackTask.TYPE, JSON.writeValueAsString(c.payload(c.user)));
         Lease lease = queue.claim(Set.of(LongFeedbackTask.TYPE)).orElseThrow();
         Object javaResult = null;
         RuntimeException javaError = null;
@@ -153,6 +127,20 @@ class FeedbackLongParityTest extends IntegrationTest {
             javaError = e;
         }
 
+        // Python 의 값 — 녹화에서 읽는다. 갱신(UPDATE)이면 같은 모양을 Java 의 사용자에서 만들어 적는다
+        Map<String, Object> javaSide = new LinkedHashMap<>();
+        javaSide.put("outcome", javaError != null ? Map.of("raised", javaError.getClass().getSimpleName())
+                : result(maskId(javaResult)));
+        javaSide.put("request", withoutUserId(ai.call));
+        javaSide.put("rows", rows(c, c.user));
+        javaSide.put("links", links(c.user));
+        Map<String, Object> input = new LinkedHashMap<>();
+        input.put("name", c.name);
+        input.put("ai", c.ai);
+        input.put("payload", c.payload(c.user));
+        Map<String, Object> py = (Map<String, Object>) JSON.readValue(
+                Recordings.answer(label, input, () -> javaSide).toString(), Map.class);
+
         // outcome
         Map<String, Object> pyOutcome = (Map<String, Object>) py.get("outcome");
         boolean pyRaised = pyOutcome.containsKey("raised");
@@ -165,26 +153,32 @@ class FeedbackLongParityTest extends IntegrationTest {
                     .isEqualTo(c.expect == Expect.WRITES);
             if (javaError == null) {
                 soft.assertThat(tree(maskId(javaResult))).as("%s result", label)
-                        .isEqualTo(tree(maskId(pyOutcome.get("result"))));
+                        .isEqualTo(tree(pyOutcome.get("result")));
             }
         }
 
         // AI 요청 — userId 는 각자 값이다
         soft.assertThat(py.get("request") != null).as("%s python called AI", label).isEqualTo(c.callsAi);
-        soft.assertThat(tree(withoutUserId(ai.call))).as("%s request", label)
-                .isEqualTo(tree(withoutUserId((Map<String, Object>) py.get("request"))));
+        soft.assertThat(tree(withoutUserId(ai.call))).as("%s request", label).isEqualTo(tree(py.get("request")));
         if (ai.call != null) {
-            soft.assertThat(ai.call.get("userId")).as("%s request userId", label).isEqualTo(c.userB.toString());
+            soft.assertThat(ai.call.get("userId")).as("%s request userId", label).isEqualTo(c.user.toString());
         }
         if (c.expectedStage != null) {
             soft.assertThat(ai.call).as("%s stage", label).containsEntry("stage", c.expectedStage);
         }
 
         // 행 · 근거 링크
-        List<List<String>> pyRows = rows(c, c.userA);
+        List<List<String>> pyRows = (List<List<String>>) py.get("rows");
         soft.assertThat(pyRows).as("%s python row count", label).hasSize(c.expectedRows);
-        soft.assertThat(rows(c, c.userB)).as("%s rows", label).isEqualTo(pyRows);
-        soft.assertThat(links(c.userB)).as("%s source links", label).isEqualTo(links(c.userA));
+        soft.assertThat(rows(c, c.user)).as("%s rows", label).isEqualTo(pyRows);
+        soft.assertThat(links(c.user)).as("%s source links", label).isEqualTo(py.get("links"));
+    }
+
+    /** {@code {"result": …}}. 결과가 null(삭제)이어도 키를 남긴다. */
+    private static Map<String, Object> result(Object result) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("result", result);
+        return out;
     }
 
     private static JsonNode tree(Object value) {
@@ -284,8 +278,7 @@ class FeedbackLongParityTest extends IntegrationTest {
         boolean callsAi;
         int expectedRows;
         String expectedStage;
-        UUID userA;
-        UUID userB;
+        UUID user;
 
         Case(String name, String periodType, String periodStart) {
             this.name = name;

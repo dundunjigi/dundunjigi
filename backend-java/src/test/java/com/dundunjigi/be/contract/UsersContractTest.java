@@ -1,12 +1,25 @@
 package com.dundunjigi.be.contract;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.dundunjigi.be.support.recording.Recordings;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 
-/** users API 3개 — Python {@code backend/app/tests/test_users_api.py} 사례와 경계값을 양쪽에 보내 비교한다. */
+/**
+ * users API 3개 — Python {@code backend/app/tests/test_users_api.py} 사례와 경계값의 응답을 녹화한 Python 의 답과
+ * 비교한다.
+ */
 class UsersContractTest extends ContractTest {
+
+    @Autowired
+    JdbcTemplate jdbc;
 
     static final Map<String, String> JSON_CT = Map.of("Content-Type", "application/json");
 
@@ -248,6 +261,39 @@ class UsersContractTest extends ContractTest {
     void options_goes_through_the_same_rules() {
         both("OPTIONS", "/api/v1/users/me", Map.of(), null);
         both("OPTIONS", "/api/v1/users/profile", Map.of(), null);
+    }
+
+    // ---- 온보딩 상태 (지운 CrossBackendContractTest 에서 옮김) ----
+
+    /** 프로필 없이 users 행만 있는 사용자 (카카오 콜백 이후 모양) — 기록 없음 200 + null, PROFILE_REQUIRED. */
+    @Test
+    void user_row_without_states() {
+        Vars v = new Vars();
+        UUID id = jdbc.queryForObject("insert into users (id, nickname, baseline_meal_kcal)"
+                + " values (gen_random_uuid(), 'z', 600) returning id", UUID.class);
+        v.java.put("user", id.toString());
+        Exchange latest = both("GET", "/api/v1/user-states/latest", Map.of("X-User-Id", "{user}"), null, v);
+        Exchange me = both("GET", "/api/v1/users/me", Map.of("X-User-Id", "{user}"), null, v);
+        for (var response : List.of(latest.python(), latest.java())) {
+            assertThat(response.status()).isEqualTo(200);
+            assertThat(response.body().at("/data").isNull()).isTrue();
+        }
+        for (var response : List.of(me.python(), me.java())) {
+            assertThat(response.body().at("/data/onboardingStatus").asString()).isEqualTo("PROFILE_REQUIRED");
+        }
+    }
+
+    /** 현재 투약 행이 있으면 READY. 투약 행은 SQL 로 깐다 (시작일 = 녹화 시계의 오늘). */
+    @Test
+    void user_with_current_medication_is_ready() {
+        Vars v = created();
+        jdbc.update("insert into medication_records (id, user_id, drug_name, dose_mg, injection_count, stage,"
+                + " effective_from) values (gen_random_uuid(), ?::uuid, 'WEGOVY', 0.25, 1, 'INITIAL', ?::date)",
+                v.java.get("user"), Recordings.todayKst().toString());
+        Exchange me = both("GET", "/api/v1/users/me", Map.of("X-User-Id", "{user}"), null, v);
+        for (var response : List.of(me.python(), me.java())) {
+            assertThat(response.body().at("/data/onboardingStatus").asString()).isEqualTo("READY");
+        }
     }
 
     @Test
