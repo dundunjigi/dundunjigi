@@ -214,10 +214,13 @@ class UsersContractTest extends ContractTest {
 
 계약(`contract/`)과 `…ParityTest` 는 Python 이 냈던 답(`src/test/resources/recordings/`)과 비교한다. 녹화는 Python BE 를 지우기 전에 한 번 만들었고 다시 만들 수 없다.
 
-- 동작을 일부러 바꿨으면 `./gradlew test -Precordings=update --tests '<클래스>'` 로 API 응답 · DB 행 · 워커 결과를 Java 의 현재 값으로 바꾸고 `git diff` 로 검토한다. 계산 표(채점 · 문자열 · 날짜 · 커서 · 끼니 편집)는 바뀌지 않는다 — 파일을 손으로 고친다. `python(...)` 으로 읽는 의도된 차이의 답과 워커 비교의 사례 수(`python answered`)도 바뀌지 않는다.
+- 동작을 일부러 바꿨으면 `./gradlew test -Precordings=update --tests '<클래스>'` 로 API 응답 · DB 행 · 워커 결과를 Java 의 현재 값으로 바꾸고 `git diff` 로 검토한다. 계산 표(채점 · 문자열 · 날짜 · 커서 · 끼니 편집)는 바뀌지 않는다 — 파일을 손으로 고친다. 계산 표의 녹화 입력은 사례 묶음(payload)의 sha256 이라, 사례를 더하거나 바꾸면 답(`output`)과 함께 `input.sha256` 도 고친다 (현재 값은 실패 메시지의 `지금:` 줄에 나온다). `python(...)` 으로 읽는 의도된 차이의 답과 워커 비교의 사례 수(`python answered`)도 바뀌지 않는다.
 - 녹화에 없는 요청 · 달라진 입력은 실패한다.
+- 테스트 메서드나 클래스의 이름을 바꾸거나 옮기면 녹화의 키(`[method:…]` 등)나 파일 이름(`<com.dundunjigi.be. 를 뺀 패키지>.<클래스>.json`)을 손으로 바꾼다. **이때 update 를 쓰지 않는다** — Python 의 답이 Java 의 답으로 바뀌어 되돌릴 수 없고 옛 키는 남는다.
+- 새 계약 사례를 update 로 녹화한 것은 Java 의 스냅숏이지 Python 의 답이 아니다.
+- CI(`CI=true`)에서는 update 가 실패한다.
 - 재생 때 앱의 `Clock` 은 녹화 시각에 맞춰진다. 새 테스트 데이터의 "지금"은 `Recordings.todayKst()` · `sqlNow()` 를 쓴다.
-- `@BeforeAll` · `@BeforeEach` 에서 데이터를 심는 클래스는 테스트 하나만 골라 갱신하지 말고 클래스를 통째로 갱신한다.
+- `@BeforeAll` 에서 데이터를 심는 클래스는 테스트 하나만 골라 갱신하지 말고 클래스를 통째로 갱신한다.
 
 ## 테스트 · 개발 팁
 
