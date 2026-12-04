@@ -5,24 +5,19 @@ on:
     branches: [develop, main]
     paths:
       - 'backend-java/**'
-      # 스키마 정본이 바뀌면 Java 매핑(validate)이 깨질 수 있다
+      # SchemaParityTest 가 Alembic 스키마와 비교한다
       - 'backend/alembic/**'
-      - 'backend/app/models/**'
-      # 테스트용 Alembic 이미지는 requirements.txt 로 인라인 빌드한다(backend/Dockerfile 이 아니다)
+      # SchemaParityTest 가 Alembic 스키마와 비교한다 — 이미지를 requirements.txt 로 인라인 빌드한다(backend/Dockerfile 이 아니다)
       - 'backend/requirements.txt'
-      # PythonParityTest 가 Python 채점기를 직접 돌려 비교한다
-      - 'backend/app/services/evaluation/**'
       - '.github/workflows/be-java-tests.yml'
   push:
     branches: [develop, main]
     paths:
       - 'backend-java/**'
+      # SchemaParityTest 가 Alembic 스키마와 비교한다
       - 'backend/alembic/**'
-      - 'backend/app/models/**'
-      # 테스트용 Alembic 이미지는 requirements.txt 로 인라인 빌드한다(backend/Dockerfile 이 아니다)
+      # SchemaParityTest 가 Alembic 스키마와 비교한다 — 이미지를 requirements.txt 로 인라인 빌드한다(backend/Dockerfile 이 아니다)
       - 'backend/requirements.txt'
-      # PythonParityTest 가 Python 채점기를 직접 돌려 비교한다
-      - 'backend/app/services/evaluation/**'
       - '.github/workflows/be-java-tests.yml'
 
 permissions:
