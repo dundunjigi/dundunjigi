@@ -468,7 +468,7 @@ Python → Java 전환 기간(`backend-java/`)에는 두 BE 가 **같은 DB** �
 새로고침이 큐에 넣는 `feedback.long` 작업은 `JAVA_TASK_TYPES` 에 `feedback.long` 을 더한 환경에서만 Java 워커가 처리하고, 그 전에는 Java API 가 넣은 것도 Python worker 가 처리한다. 경로와 작업 타입은 서로 독립이라 따로 넘기고 따로 되돌린다.
 `feedback.long` 구현이 없는 옛 Java 이미지로 되돌릴 때(`bg-switch.sh` · 옛 태그 재배포)는 **먼저** `JAVA_TASK_TYPES` 에서 뺀다. 남아 있으면 Java 워커가 기동을 거부해, 같은 목록의 다른 타입까지 처리되지 않는다.
 
-채팅 API 네 개(`/api/v1/chat/conversations…`)도 Java 로 보낸다. 끝에 슬래시가 붙은 경로는 Python 이 받는다. 되돌릴 때는 `caddy/java-routes` 의 M5a 세 줄을 지우고 다시 배포한다. `chat.reply` 작업은 Java 가 넣은 것도 Python worker 가 처리하므로 `JAVA_TASK_TYPES` 에 넣지 않는다(넣으면 Java 워커가 기동을 거부한다).
+채팅 API 네 개(`/api/v1/chat/conversations…`)도 Java 로 보낸다. 끝에 슬래시가 붙은 경로는 Python 이 받는다. 되돌릴 때는 `caddy/java-routes` 의 M5a 세 줄을 지우고 다시 배포한다. `chat.reply` 작업은 `JAVA_TASK_TYPES` 에 `chat.reply` 를 더한 환경에서만 Java 워커가 처리하고, 그 전에는 Java API 가 넣은 것도 Python worker 가 처리한다. `chat.reply` 구현이 없는 옛 Java 이미지로 되돌릴 때는 **먼저** 값에서 뺀다. 남아 있으면 Java 워커가 기동을 거부한다.
 
 **경로 옮기기** — `caddy/java-routes` 에 한 줄을 더하고 develop 에 머지한 뒤 스테이징을 배포한다(`deploy-staging.sh`). 새 색이 healthy 가 된 다음에야 Caddy 가 바뀐다.
 
