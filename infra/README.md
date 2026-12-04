@@ -430,7 +430,7 @@ docker compose -p glp1-staging stop                  # 데모 당일 등 잠시 
 
 Python → Java 전환 기간(`backend-java/`)에는 두 BE 가 **같은 DB** 를 쓰고, 엔드포인트 묶음별로 Caddy 가 경로를 나눠 보낸다.
 
-`backend-java/Dockerfile` 은 `app`(BE 만) · `release`(app + 평가용 웹) 두 끝 단계를 가진다. 지금의 compose 는 모두 `target: app` 이다. Java 단독 환경에서 `release` 를 쓰면 `/media` · `/web` 까지 Java 가 내려준다.
+`backend-java/Dockerfile` 은 `app`(BE 만) · `release`(app + 평가용 웹) 두 끝 단계를 가진다. 지금의 compose 는 모두 `target: app` 이다. `/media`(저장소가 local 일 때)는 `app` 단계에서도 Java 가 내려주고, `/web` 은 웹 빌드가 든 `release` 단계에만 있다.
 
 - **Java 는 스테이징에만 있다.** `docker-compose.staging.yml` 의 `api-java-blue` · `api-java-green` 이 Java 쌍이고(작업 큐용 `worker-java` 는 아래 「작업 타입을 Java 워커로 넘기기」), 운영 compose 에는 없다(메모리 측정 뒤 올린다).
 - **Python 과 Java 는 같은 색으로 움직인다.** `bg-deploy.sh` 가 `api-<색>` 과 `api-java-<색>` 을 함께 빌드 · 기동 · 전환 · 정지하고, `bg-switch.sh` 도 함께 되돌린다.
