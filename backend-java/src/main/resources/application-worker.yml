@@ -4,5 +4,8 @@ spring:
     web-application-type: none
     # 종료 순서는 WorkerRunner 가 고정한다: 스레드가 끝난 뒤에 컨텍스트(DataSource)를 닫는다.
     register-shutdown-hook: false
+  # 마이그레이션은 api 가 한다. worker 는 api 가 뜬 뒤에 시작한다
+  flyway:
+    enabled: false
 worker:
   autostart: true

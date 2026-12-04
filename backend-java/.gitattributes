@@ -1,3 +1,5 @@
 /gradlew text eol=lf
 *.bat text eol=crlf
 *.jar binary
+# Flyway checksum 이 체크아웃마다 같아야 한다
+src/main/resources/db/migration/*.sql text eol=lf

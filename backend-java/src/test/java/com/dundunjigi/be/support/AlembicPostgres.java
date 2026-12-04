@@ -1,8 +1,13 @@
 package com.dundunjigi.be.support;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import org.flywaydb.core.Flyway;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.Network;
@@ -10,7 +15,7 @@ import org.testcontainers.containers.startupcheck.OneShotStartupCheckStrategy;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
- * 운영과 같은 스키마의 Postgres. 스키마는 Java 가 만들지 않고 Python backend 의 Alembic 이 만든다.
+ * 운영과 같은 스키마의 Postgres. 스키마는 Flyway 가 만든다. Alembic 은 비교 · 전환 테스트에서만 돈다.
  * JVM 하나당 한 번 띄우고 JVM 종료 훅으로 내린다.
  *
  * <p>Windows 에서는 TESTCONTAINERS_RYUK_DISABLED=true 로 돌려 Ryuk 이 정리하지 않는다. 훅이 없으면
@@ -28,6 +33,7 @@ public final class AlembicPostgres {
     /** 이 DB 에 붙은 컨테이너. 네트워크를 지우기 전에 먼저 내려야 한다 (붙어 있으면 네트워크 삭제가 실패한다). */
     private static final Deque<GenericContainer<?>> DEPENDENTS = new ArrayDeque<>();
 
+    private static boolean started;
     private static boolean ready;
 
     private AlembicPostgres() {}
@@ -39,23 +45,62 @@ public final class AlembicPostgres {
         registry.add("db.password", POSTGRES::getPassword);
     }
 
-    /** Postgres 를 띄우고 Alembic 으로 스키마까지 만든다. 이미 했으면 아무것도 하지 않는다. */
-    public static synchronized void ensureStarted() {
-        if (ready) {
+    private static synchronized void startPostgres() {
+        if (started) {
             return;
         }
         POSTGRES.start();
         Runtime.getRuntime().addShutdownHook(new Thread(AlembicPostgres::stopAll, "alembic-postgres-stop"));
+        started = true;
+    }
+
+    /** Postgres 를 띄우고 Flyway 로 스키마까지 만든다. 이미 했으면 아무것도 하지 않는다. */
+    public static synchronized void ensureStarted() {
+        if (ready) {
+            return;
+        }
+        startPostgres();
+        migrateWithFlyway(POSTGRES.getDatabaseName());
+        ready = true;
+    }
+
+    /** 같은 Postgres 에 빈 DB 를 새로 만든다 (있으면 지우고 만든다). */
+    public static synchronized void createDatabase(String name) {
+        startPostgres();
+        try (Connection c = DriverManager.getConnection(
+                        jdbcUrl(POSTGRES.getDatabaseName()), POSTGRES.getUsername(), POSTGRES.getPassword());
+                Statement s = c.createStatement()) {
+            s.execute("DROP DATABASE IF EXISTS " + name + " WITH (FORCE)");
+            s.execute("CREATE DATABASE " + name);
+        } catch (SQLException e) {
+            throw new IllegalStateException("테스트 DB 생성 실패: " + name, e);
+        }
+    }
+
+    public static synchronized String jdbcUrl(String database) {
+        startPostgres();
+        return "jdbc:postgresql://" + POSTGRES.getHost() + ":" + POSTGRES.getMappedPort(5432) + "/" + database;
+    }
+
+    public static synchronized void migrateWithFlyway(String database) {
+        Flyway.configure()
+                .dataSource(jdbcUrl(database), POSTGRES.getUsername(), POSTGRES.getPassword())
+                .load()
+                .migrate();
+    }
+
+    /** Python backend 의 {@code alembic upgrade head}. 스키마 비교 · 기존 DB 전환 테스트가 쓴다. */
+    public static synchronized void runAlembic(String database) {
+        startPostgres();
         try (GenericContainer<?> alembic = new GenericContainer<>(PythonBackendImage.get())
                 .withNetwork(NETWORK)
-                .withEnv("DB_URL", "db:5432/" + POSTGRES.getDatabaseName())
+                .withEnv("DB_URL", "db:5432/" + database)
                 .withEnv("DB_USER", POSTGRES.getUsername())
                 .withEnv("DB_PASSWORD", POSTGRES.getPassword())
                 .withCommand("alembic", "upgrade", "head")
                 .withStartupCheckStrategy(new OneShotStartupCheckStrategy().withTimeout(Duration.ofMinutes(5)))) {
-            alembic.start(); // 0 이 아닌 코드로 끝나면 여기서 예외 — 스키마 없이 테스트하지 않는다
+            alembic.start(); // 0 이 아닌 코드로 끝나면 여기서 예외
         }
-        ready = true;
     }
 
     /** 종료 훅이 DB 보다 먼저 내릴 컨테이너를 맡긴다. 이미 띄운 뒤에 부른다. */
