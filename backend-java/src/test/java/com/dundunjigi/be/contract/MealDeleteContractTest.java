@@ -3,7 +3,9 @@ package com.dundunjigi.be.contract;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.sql.Timestamp;
+import java.time.Instant;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -17,8 +19,10 @@ class MealDeleteContractTest extends MealContractBase {
 
         Exchange deleted = both("DELETE", PATH, as("user"), (byte[]) null, vars, Set.of("/data/deletedAt"));
         assertThat(deleted.java().status()).isEqualTo(200);
-        assertDeletion(deleted.python(), vars.python.get("meal"));
-        assertDeletion(deleted.java(), vars.java.get("meal"));
+        // 쪽마다 같은 단언 — Python 쪽에 저장된 deleted_at 은 녹화한 값
+        List<String> stored = eachSide("stored deleted_at", vars, side -> storedDeletedAt(side.get("meal")), String.class);
+        assertDeletion(deleted.python(), vars.python.get("meal"), stored.get(0));
+        assertDeletion(deleted.java(), vars.java.get("meal"), stored.get(1));
         assertThat(get(vars, MEALS).java().body().at("/data/items").size()).isZero();
         assertThat(both("DELETE", PATH, as("user"), null, vars).java().status()).isEqualTo(404);
         sameRows(vars);
@@ -38,14 +42,19 @@ class MealDeleteContractTest extends MealContractBase {
         assertThat(get(other, MEALS).java().body().at("/data/items").size()).isEqualTo(1);
     }
 
-    private void assertDeletion(Exchange.Response response, String mealId) {
+    /** 저장된 deleted_at (없으면 null). */
+    private String storedDeletedAt(String mealId) {
+        Timestamp stored = jdbc.queryForObject("select deleted_at from meals where id = ?::uuid",
+                Timestamp.class, mealId);
+        return stored == null ? null : stored.toInstant().toString();
+    }
+
+    private void assertDeletion(Exchange.Response response, String mealId, String stored) {
         assertThat(response.body().at("/data/mealId").asText()).isEqualTo(mealId);
         OffsetDateTime deletedAt = OffsetDateTime.parse(response.body().at("/data/deletedAt").asText());
         assertThat(deletedAt.getOffset().getId()).isEqualTo("+09:00");
-        Timestamp stored = jdbc.queryForObject("select deleted_at from meals where id = ?::uuid",
-                Timestamp.class, mealId);
         assertThat(stored).isNotNull();
-        assertThat(deletedAt.toInstant()).isEqualTo(stored.toInstant());
+        assertThat(deletedAt.toInstant()).isEqualTo(Instant.parse(stored));
         assertThat(response.body().at("/data/affectedInsights").isArray()).isTrue();
         assertThat(response.body().at("/data/affectedInsights").size()).isZero();
     }

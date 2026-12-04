@@ -1,0 +1,468 @@
+{
+  "(class)" : {
+    "at" : "2026-12-04T11:29:59.637635800Z",
+    "calls" : [ ]
+  },
+  "[method:mountRootWithoutSlash()]" : {
+    "at" : "2026-12-04T11:29:59.695023800Z",
+    "calls" : [
+      {
+        "label" : "GET /media",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/media"
+        },
+        "output" : {
+          "raw" : "",
+          "status" : 307
+        }
+      }
+    ]
+  },
+  "[method:unchangedFileIsNotSentAgain()]" : {
+    "at" : "2026-12-04T11:30:01.275419500Z",
+    "calls" : [
+      {
+        "label" : "GET /media/meals/<uuid>.jpg",
+        "input" : {
+          "headers" : { },
+          "path" : "/media/meals/<uuid>.jpg"
+        },
+        "output" : {
+          "body" : "MDEyMzQ1Njc4OS1tZWRpYS1ieXRlcw==",
+          "headers" : {
+            "content-length" : "22",
+            "content-type" : "image/jpeg",
+            "etag" : "\"25e164089e99e722f2ecc6a19685b9e7\""
+          },
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /media/meals/<uuid>.jpg",
+        "input" : {
+          "headers" : {
+            "If-None-Match" : "\"25e164089e99e722f2ecc6a19685b9e7\""
+          },
+          "path" : "/media/meals/<uuid>.jpg"
+        },
+        "output" : {
+          "body" : "",
+          "headers" : {
+            "etag" : "\"25e164089e99e722f2ecc6a19685b9e7\""
+          },
+          "status" : 304
+        }
+      }
+    ]
+  },
+  "[test-template:headSendsTheSameLengthAndNoBody(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:30:00.343696300Z",
+    "calls" : [
+      {
+        "label" : "HEAD /media/meals/<uuid>.jpg",
+        "input" : {
+          "headers" : { },
+          "path" : "/media/meals/<uuid>.jpg"
+        },
+        "output" : {
+          "body" : "",
+          "headers" : {
+            "content-length" : "22",
+            "content-type" : "image/jpeg",
+            "etag" : "\"25e164089e99e722f2ecc6a19685b9e7\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:headSendsTheSameLengthAndNoBody(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:30:00.403213100Z",
+    "calls" : [
+      {
+        "label" : "HEAD /media/meals/<uuid>.webp",
+        "input" : {
+          "headers" : { },
+          "path" : "/media/meals/<uuid>.webp"
+        },
+        "output" : {
+          "body" : "",
+          "headers" : {
+            "content-length" : "22",
+            "content-type" : "application/octet-stream",
+            "etag" : "\"46361f6370ddabcb810f92852f0d299e\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:missingFilesAndFoldersMatch(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:29:59.723875800Z",
+    "calls" : [
+      {
+        "label" : "GET /media/meals/missing.jpg",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/media/meals/missing.jpg"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Not Found\"}}",
+          "status" : 404
+        }
+      }
+    ]
+  },
+  "[test-template:missingFilesAndFoldersMatch(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:29:59.779626900Z",
+    "calls" : [
+      {
+        "label" : "GET /media/meals",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/media/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Not Found\"}}",
+          "status" : 404
+        }
+      }
+    ]
+  },
+  "[test-template:missingFilesAndFoldersMatch(java.lang.String)]/[test-template-invocation:#3]" : {
+    "at" : "2026-12-04T11:29:59.837639700Z",
+    "calls" : [
+      {
+        "label" : "GET /media/meals/",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/media/meals/"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Not Found\"}}",
+          "status" : 404
+        }
+      }
+    ]
+  },
+  "[test-template:missingFilesAndFoldersMatch(java.lang.String)]/[test-template-invocation:#4]" : {
+    "at" : "2026-12-04T11:29:59.892006300Z",
+    "calls" : [
+      {
+        "label" : "GET /media/",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/media/"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Not Found\"}}",
+          "status" : 404
+        }
+      }
+    ]
+  },
+  "[test-template:otherMethodsOnAFileMatch(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:30:00.467869500Z",
+    "calls" : [
+      {
+        "label" : "POST /media/meals/<uuid>.jpg",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/media/meals/<uuid>.jpg"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      }
+    ]
+  },
+  "[test-template:otherMethodsOnAFileMatch(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:30:00.534906400Z",
+    "calls" : [
+      {
+        "label" : "PUT /media/meals/<uuid>.jpg",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/media/meals/<uuid>.jpg"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      }
+    ]
+  },
+  "[test-template:otherMethodsOnAFileMatch(java.lang.String)]/[test-template-invocation:#3]" : {
+    "at" : "2026-12-04T11:30:00.599746100Z",
+    "calls" : [
+      {
+        "label" : "DELETE /media/meals/<uuid>.jpg",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/media/meals/<uuid>.jpg"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      }
+    ]
+  },
+  "[test-template:otherMethodsOnAFileMatch(java.lang.String)]/[test-template-invocation:#4]" : {
+    "at" : "2026-12-04T11:30:00.663239100Z",
+    "calls" : [
+      {
+        "label" : "OPTIONS /media/meals/<uuid>.jpg",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/media/meals/<uuid>.jpg"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      }
+    ]
+  },
+  "[test-template:otherMethodsOnAMissingFileMatch(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:30:00.899049Z",
+    "calls" : [
+      {
+        "label" : "POST /media/meals/missing.jpg",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/media/meals/missing.jpg"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      }
+    ]
+  },
+  "[test-template:otherMethodsOnAMissingFileMatch(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:30:00.984473600Z",
+    "calls" : [
+      {
+        "label" : "OPTIONS /media/meals/missing.jpg",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/media/meals/missing.jpg"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      }
+    ]
+  },
+  "[test-template:otherMethodsOnAMissingFileMatch(java.lang.String)]/[test-template-invocation:#3]" : {
+    "at" : "2026-12-04T11:30:01.120187Z",
+    "calls" : [
+      {
+        "label" : "DELETE /media/meals/missing.jpg",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/media/meals/missing.jpg"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      }
+    ]
+  },
+  "[test-template:otherMethodsOnAnUnknownPathStayNotFound(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:30:00.730782900Z",
+    "calls" : [
+      {
+        "label" : "POST /nope",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/nope"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Not Found\"}}",
+          "status" : 404
+        }
+      }
+    ]
+  },
+  "[test-template:otherMethodsOnAnUnknownPathStayNotFound(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:30:00.810586800Z",
+    "calls" : [
+      {
+        "label" : "OPTIONS /nope",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/nope"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Not Found\"}}",
+          "status" : 404
+        }
+      }
+    ]
+  },
+  "[test-template:otherMethodsUnderWebjarsStayNotFound(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:29:59.957564Z",
+    "calls" : [
+      {
+        "label" : "POST /webjars/nope.js",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/webjars/nope.js"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Not Found\"}}",
+          "status" : 404
+        }
+      }
+    ]
+  },
+  "[test-template:otherMethodsUnderWebjarsStayNotFound(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:30:00.023448800Z",
+    "calls" : [
+      {
+        "label" : "OPTIONS /webjars/nope.js",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/webjars/nope.js"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Not Found\"}}",
+          "status" : 404
+        }
+      }
+    ]
+  },
+  "[test-template:partOfAFileMatches(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:30:01.440718500Z",
+    "calls" : [
+      {
+        "label" : "GET /media/meals/<uuid>.jpg",
+        "input" : {
+          "headers" : {
+            "Range" : "bytes=2-4"
+          },
+          "path" : "/media/meals/<uuid>.jpg"
+        },
+        "output" : {
+          "body" : "MjM0",
+          "headers" : {
+            "content-length" : "3",
+            "content-range" : "bytes 2-4/22",
+            "content-type" : "image/jpeg",
+            "etag" : "\"25e164089e99e722f2ecc6a19685b9e7\""
+          },
+          "status" : 206
+        }
+      }
+    ]
+  },
+  "[test-template:partOfAFileMatches(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:30:01.544742400Z",
+    "calls" : [
+      {
+        "label" : "GET /media/meals/<uuid>.webp",
+        "input" : {
+          "headers" : {
+            "Range" : "bytes=2-4"
+          },
+          "path" : "/media/meals/<uuid>.webp"
+        },
+        "output" : {
+          "body" : "MjM0",
+          "headers" : {
+            "content-length" : "3",
+            "content-range" : "bytes 2-4/22",
+            "content-type" : "application/octet-stream",
+            "etag" : "\"46361f6370ddabcb810f92852f0d299e\""
+          },
+          "status" : 206
+        }
+      }
+    ]
+  },
+  "[test-template:sameBytesAndContentType(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:30:00.092211Z",
+    "calls" : [
+      {
+        "label" : "GET /media/meals/<uuid>.jpg",
+        "input" : {
+          "headers" : { },
+          "path" : "/media/meals/<uuid>.jpg"
+        },
+        "output" : {
+          "body" : "MDEyMzQ1Njc4OS1tZWRpYS1ieXRlcw==",
+          "headers" : {
+            "content-length" : "22",
+            "content-type" : "image/jpeg",
+            "etag" : "\"25e164089e99e722f2ecc6a19685b9e7\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:sameBytesAndContentType(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:30:00.167237100Z",
+    "calls" : [
+      {
+        "label" : "GET /media/meals/<uuid>.png",
+        "input" : {
+          "headers" : { },
+          "path" : "/media/meals/<uuid>.png"
+        },
+        "output" : {
+          "body" : "MDEyMzQ1Njc4OS1tZWRpYS1ieXRlcw==",
+          "headers" : {
+            "content-length" : "22",
+            "content-type" : "image/png",
+            "etag" : "\"7689c4504dc903495f8f80986c1eef5e\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:sameBytesAndContentType(java.lang.String)]/[test-template-invocation:#3]" : {
+    "at" : "2026-12-04T11:30:00.245195600Z",
+    "calls" : [
+      {
+        "label" : "GET /media/meals/<uuid>.webp",
+        "input" : {
+          "headers" : { },
+          "path" : "/media/meals/<uuid>.webp"
+        },
+        "output" : {
+          "body" : "MDEyMzQ1Njc4OS1tZWRpYS1ieXRlcw==",
+          "headers" : {
+            "content-length" : "22",
+            "content-type" : "application/octet-stream",
+            "etag" : "\"46361f6370ddabcb810f92852f0d299e\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  }
+}

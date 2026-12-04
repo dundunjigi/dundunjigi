@@ -3,9 +3,9 @@ package com.dundunjigi.be.contract;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.dundunjigi.be.core.time.PythonTime;
+import com.dundunjigi.be.support.recording.Recordings;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
-import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -14,14 +14,27 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
-/** 장기 피드백 조회 · 새로고침 — 같은 데이터를 양쪽 사용자에게 만들고 응답을 비교한다. KST 자정을 걸쳐 돌면 흔들릴 수 있다. */
+/**
+ * 장기 피드백 조회 · 새로고침 — 같은 데이터를 양쪽 사용자에게 만들고 응답을 비교한다. "오늘" 은 녹화 시계의 KST 날짜다 —
+ * 녹화를 KST 자정을 걸쳐 하면 흔들릴 수 있다.
+ */
 class InsightsContractTest extends MealContractBase {
     private static final String LONG_TERM = "/api/v1/insights/long-term";
     private static final String BANANA = "[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]";
-    private static final LocalDate TODAY = LocalDate.now(PythonTime.KST);
-    /** SINCE 는 행의 updated_at (stale 기준 · generatedAt). 계약 비교는 시각의 모양만 보므로 값은 따로 단언한다. */
-    private static final OffsetDateTime NOW = OffsetDateTime.now(PythonTime.KST).truncatedTo(ChronoUnit.MICROS);
-    private static final OffsetDateTime SINCE = NOW.minusHours(1);
+
+    /** 재생이면 녹화한 날. 클래스를 읽을 때가 아니라 테스트 안에서 정한다. */
+    private static LocalDate today() {
+        return Recordings.todayKst();
+    }
+
+    /**
+     * 행의 updated_at (stale 기준 · generatedAt). 계약 비교는 시각의 모양만 보므로 값은 따로 단언한다 — 녹화한 Python 의
+     * generatedAt 과 같아야 하므로 지금 시각이 아니라 오늘에서 정한다: 오늘 KST 0시의 1시간 전. 테스트가 만드는 식사 ·
+     * 투약 기록(created_at = DB 의 now())은 모두 이보다 뒤다.
+     */
+    private static OffsetDateTime since() {
+        return today().atStartOfDay(PythonTime.KST).toOffsetDateTime().minusHours(1);
+    }
 
     /** feedback.long 작업은 워커 테스트와 같은 큐에 남는다 — 지운다. */
     @AfterAll
@@ -30,7 +43,7 @@ class InsightsContractTest extends MealContractBase {
     }
 
     private static String day(int daysAgo) {
-        return TODAY.minusDays(daysAgo).toString();
+        return today().minusDays(daysAgo).toString();
     }
 
     private static String at(int daysAgo, String time) {
@@ -38,7 +51,7 @@ class InsightsContractTest extends MealContractBase {
     }
 
     private void userSql(Vars v, String sql) {
-        for (Map<String, String> side : List.of(v.python, v.java)) {
+        for (Map<String, String> side : sides(v)) {
             jdbc.update(sql, UUID.fromString(side.get("user")));
         }
     }
@@ -47,7 +60,7 @@ class InsightsContractTest extends MealContractBase {
         userSql(v, "insert into long_term_feedbacks (id, user_id, period_type, period_start, period_end,"
                 + " trend_summary, recommendation, safety_status, created_at, updated_at) values (gen_random_uuid(), ?, '"
                 + type + "', '" + start + "', '" + end + "', '추세 " + start + "', '제안', '" + safety + "', '"
-                + SINCE.minusHours(5) + "', '" + SINCE + "')");
+                + since().minusHours(5) + "', '" + since() + "')");
     }
 
     private void task(Vars v, String type, String status, String periodStart, int minutesAgo) {
@@ -60,7 +73,7 @@ class InsightsContractTest extends MealContractBase {
     /** since 보다 먼저 기록된 식사. */
     private void oldMeal(Vars v, String name, String eatenAt) {
         meal(v, name, foodsBody(eatenAt, BANANA, ""));
-        sql(v, name, "update meals set created_at = '" + SINCE.minusHours(2) + "' where id = ?");
+        sql(v, name, "update meals set created_at = '" + since().minusHours(2) + "' where id = ?");
     }
 
     private void evaluation(Vars v, String name, OffsetDateTime computedAt) {
@@ -114,7 +127,7 @@ class InsightsContractTest extends MealContractBase {
             Exchange latest = get(v, LONG_TERM);
             var body = latest.java().body();
             for (var side : List.of(latest.python().body(), body)) {
-                assertThat(side.at("/data/generatedAt").asString()).isEqualTo(PythonTime.kstIso(SINCE));
+                assertThat(side.at("/data/generatedAt").asString()).isEqualTo(PythonTime.kstIso(since()));
             }
             assertThat(body.at("/data/period/from").asString()).isEqualTo(day(8));
             assertThat(body.at("/data/trendSummary").isNull()).isEqualTo(!"SAFE".equals(safety));
@@ -145,7 +158,7 @@ class InsightsContractTest extends MealContractBase {
         assertThat(reason(v, "")).isNull();
 
         oldMeal(v, "quiet", at(1, "08:00:00")); // 평가된 적 없는 옛 식사
-        evaluation(v, "quiet", SINCE.minusMinutes(1));
+        evaluation(v, "quiet", since().minusMinutes(1));
         oldMeal(v, "unrated", at(1, "09:00:00"));
         meal(v, "before", foodsBody(at(7, "23:59:59"), BANANA, "")); // 창 밖
         meal(v, "later", foodsBody(at(0, "00:00:03"), BANANA, ""));
@@ -187,7 +200,7 @@ class InsightsContractTest extends MealContractBase {
         Vars v = user();
         row(v, "ALL", "1970-01-01", day(0), "SAFE");
         oldMeal(v, "old", "2025-01-02T08:00:00+09:00");
-        evaluation(v, "old", SINCE.plusMinutes(1));
+        evaluation(v, "old", since().plusMinutes(1));
         assertThat(reason(v, "?period=all")).isEqualTo("MEAL_EDITED");
     }
 
@@ -199,13 +212,13 @@ class InsightsContractTest extends MealContractBase {
         meal(v, "shortLived", foodsBody(at(1, "08:00:00"), BANANA, ""));
         sql(v, "shortLived", "update meals set deleted_at = now() where id = ?");
         oldMeal(v, "goneBefore", at(1, "09:00:00"));
-        sql(v, "goneBefore", "update meals set deleted_at = '" + SINCE.minusMinutes(1) + "' where id = ?");
+        sql(v, "goneBefore", "update meals set deleted_at = '" + since().minusMinutes(1) + "' where id = ?");
         userSql(v, "insert into medication_records (id, user_id, drug_name, dose_mg, injection_count, stage,"
                 + " effective_from, effective_to) values (gen_random_uuid(), ?, '위고비', 0.25, 1, 'INITIAL', '" + day(28)
                 + "', '" + day(2) + "')");
         userSql(v, "insert into medication_records (id, user_id, drug_name, dose_mg, injection_count, stage,"
                 + " effective_from, created_at) values (gen_random_uuid(), ?, '위고비', 0.5, 5, 'TITRATION', '" + day(1)
-                + "', '" + SINCE.minusMinutes(1) + "')");
+                + "', '" + since().minusMinutes(1) + "')");
         assertThat(reason(v, "?period=28d")).isNull();
     }
 
@@ -224,7 +237,7 @@ class InsightsContractTest extends MealContractBase {
     }
 
     private void sameTasks(Vars v) {
-        assertThat(tasks(v.java.get("user"))).isEqualTo(tasks(v.python.get("user")));
+        sameAsPython("tasks", v, side -> tasks(side.get("user")));
     }
 
     @Test

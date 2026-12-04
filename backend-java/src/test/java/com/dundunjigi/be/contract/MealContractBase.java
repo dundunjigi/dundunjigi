@@ -1,7 +1,5 @@
 package com.dundunjigi.be.contract;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -120,7 +118,7 @@ abstract class MealContractBase extends ContractTest {
 
     /** 항목 id 를 표시 이름 · 양 순으로 {@code {meal}_i0..} 에 다시 담는다 (양쪽 순서가 같다). */
     void itemIds(Vars v, String meal) {
-        for (Map<String, String> side : List.of(v.python, v.java)) {
+        for (Map<String, String> side : sides(v)) {
             List<String> ids = jdbc.queryForList("select id::text from meal_items where meal_id = ?::uuid"
                     + " order by display_name, confirmed_amount, estimated_amount", String.class, side.get(meal));
             for (int i = 0; i < ids.size(); i++) {
@@ -131,7 +129,7 @@ abstract class MealContractBase extends ContractTest {
 
     /** 양쪽 끼니에 같은 SQL 을 돌린다. {@code ?} 하나 = 끼니 id. */
     void sql(Vars v, String meal, String update) {
-        for (Map<String, String> side : List.of(v.python, v.java)) {
+        for (Map<String, String> side : sides(v)) {
             jdbc.update(update, java.util.UUID.fromString(side.get(meal)));
         }
     }
@@ -187,9 +185,9 @@ abstract class MealContractBase extends ContractTest {
         return sb.toString();
     }
 
-    /** 저장된 행이 양쪽 같다 (id · 생성 시각 제외). */
+    /** 저장된 행이 양쪽 같다 (id · 생성 시각 제외). Python 쪽은 녹화한 행이다. */
     void sameRows(Vars v) {
-        assertThat(rows(v.java.get("user"))).isEqualTo(rows(v.python.get("user")));
+        sameAsPython("rows", v, side -> rows(side.get("user")));
     }
 
     /** GET — skip 은 비교에서 뺄 JSON Pointer. */

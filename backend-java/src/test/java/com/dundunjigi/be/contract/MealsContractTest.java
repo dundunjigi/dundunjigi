@@ -191,7 +191,8 @@ class MealsContractTest extends MealContractBase {
         // 양쪽은 서로 다른 UUID 를 생성한다. 표시 순서는 각 끼니의 항목 UUID 순서로 검증한다.
         String pointer = "/data/items/2/displayName";
         Exchange listed = get(v, MEALS, pointer);
-        assertThat(listed.python().body().at(pointer).asText()).isEqualTo(displayName(v.python.get("selected")));
+        assertThat(listed.python().body().at(pointer).asText())
+                .isEqualTo(pythonSide("selected displayName", v, side -> displayName(side.get("selected"))).asString());
         assertThat(listed.java().body().at(pointer).asText()).isEqualTo(displayName(v.java.get("selected")));
         sameRows(v);
     }
@@ -387,11 +388,11 @@ class MealsContractTest extends MealContractBase {
         both("GET", MEALS + "?limit=25", as("user"), null, v);
         get(v, MEALS + "?limit=24", "/data/nextCursor");
 
-        // 교차: Python 커서를 Java 에, Java 커서를 Python 에 — 형식이 서로 읽히는지만 본다
-        String pyCursor = v.python.get("c1");
-        String jvCursor = v.java.get("c1");
-        assertThat(java("GET", MEALS + "?cursor=" + pyCursor, as("user"), null, v).status()).isEqualTo(200);
-        assertThat(python("GET", MEALS + "?cursor=" + jvCursor, as("user"), null, v).status()).isEqualTo(200);
+        // 교차: Python 커서를 Java 에, Java 커서를 Python 에 — 형식이 서로 읽히는지만 본다.
+        // 커서는 자리표시자로 넘긴다 (Java 커서에는 매번 다른 id 가 들어 있어 녹화 입력에 넣지 않는다)
+        v.put("crossed", v.java.get("c1"), v.python.get("c1"));
+        assertThat(java("GET", MEALS + "?cursor={crossed}", as("user"), null, v).status()).isEqualTo(200);
+        assertThat(python("GET", MEALS + "?cursor={crossed}", as("user"), null, v).status()).isEqualTo(200);
     }
 
     /** 커서를 풀면 {@code eatenAt.isoformat()|uuid} — uuid 만 다르다. */

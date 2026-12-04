@@ -2,23 +2,26 @@ package com.dundunjigi.be.contract;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.dundunjigi.be.core.time.PythonTime;
-import java.time.LocalDate;
+import com.dundunjigi.be.support.recording.Recordings;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 
-/** GET /home — 같은 데이터를 양쪽 사용자에게 만들고 응답을 비교한다. KST 자정을 걸쳐 돌면 흔들릴 수 있다. */
+/**
+ * GET /home — 같은 데이터를 양쪽 사용자에게 만들고 응답을 비교한다. "지금" 은 녹화 시계다 — 테스트 SQL 도 DB 의
+ * {@code now()} 대신 {@link Recordings#sqlNow()} 를 쓴다 (앱은 그 시계로 오늘 · 경과 분을 센다). 녹화를 KST 자정을 걸쳐
+ * 하면 흔들릴 수 있다.
+ */
 class HomeContractTest extends MealContractBase {
     private static final String HOME = "/api/v1/home";
     private static final String BANANA = "[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]";
 
     private static String today(String time) {
-        return LocalDate.now(PythonTime.KST) + "T" + time + "+09:00";
+        return Recordings.todayKst() + "T" + time + "+09:00";
     }
 
     private static String kstDayStart(int plusDays) {
-        return "(date_trunc('day', timezone('Asia/Seoul', now())) + interval '" + plusDays
+        return "(date_trunc('day', timezone('Asia/Seoul', " + Recordings.sqlNow() + ")) + interval '" + plusDays
                 + " day') at time zone 'Asia/Seoul'";
     }
 
@@ -27,12 +30,12 @@ class HomeContractTest extends MealContractBase {
     }
 
     private void eatenAgo(Vars v, String name, String interval) {
-        sql(v, name, "update meals set eaten_at = now() - interval '" + interval + "' where id = ?");
+        sql(v, name, "update meals set eaten_at = " + Recordings.sqlNow() + " - interval '" + interval + "' where id = ?");
     }
 
     private void satietyAfter(Vars v, String name, int pct) {
         sql(v, name, "insert into satiety_logs (id, meal_id, satiety_after, logged_at)"
-                + " values (gen_random_uuid(), ?, " + pct + ", now())");
+                + " values (gen_random_uuid(), ?, " + pct + ", " + Recordings.sqlNow() + ")");
     }
 
     private void checkin(Vars v, String name, int offset, int pct) {
@@ -151,7 +154,7 @@ class HomeContractTest extends MealContractBase {
     void futureSourceMealHasZeroMinutes() {
         Vars v = user();
         banana(v, "future", EATEN_AT);
-        sql(v, "future", "update meals set eaten_at = now() + interval '2 hours' where id = ?");
+        sql(v, "future", "update meals set eaten_at = " + Recordings.sqlNow() + " + interval '2 hours' where id = ?");
         satietyAfter(v, "future", 65);
         assertThat(get(v, HOME).java().body().at("/data/stomach/minutesSinceMeal").asInt()).isZero();
     }

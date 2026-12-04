@@ -2,8 +2,8 @@ package com.dundunjigi.be.contract;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.dundunjigi.be.support.recording.Recordings;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -164,12 +164,12 @@ class UserStatesContractTest extends ContractTest {
     }
 
     @Test void future_within_one_minute_is_accepted() {
-        String t = OffsetDateTime.now(ZoneOffset.UTC).plusSeconds(30).toString();
+        String t = OffsetDateTime.now(Recordings.clock()).plusSeconds(30).toString();
         post(user(), "{\"weightKg\":70,\"recordedAt\":\"" + t + "\"}");
     }
 
     @Test void future_beyond_tolerance_is_rejected() {
-        String t = OffsetDateTime.now(ZoneOffset.UTC).plusMinutes(5).toString();
+        String t = OffsetDateTime.now(Recordings.clock()).plusMinutes(5).toString();
         post(user(), "{\"weightKg\":70,\"recordedAt\":\"" + t + "\"}");
     }
 

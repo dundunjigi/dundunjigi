@@ -1,0 +1,470 @@
+{
+  "(class)" : {
+    "at" : "2026-12-04T11:29:19.340522300Z",
+    "calls" : [ ]
+  },
+  "[method:confirmsMealAndReadsStoredScoresWithoutFeedbackStatus()]" : {
+    "at" : "2026-12-04T11:29:19.344169100Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"0eb2c6a5-6b81-4c99-8432-048f53165d05\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:19.371244Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},\n {\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]\n,\"satietyBeforePct\":25}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"918f8194-c647-4b0c-b315-fe8614700be7\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/{meal}/evaluation",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/evaluation"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_CONFIRMED\",\"message\":\"meal 918f8194-c647-4b0c-b315-fe8614700be7 는 아직 확정되지 않았습니다.\"}}",
+          "status" : 409
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/confirm",
+        "input" : {
+          "body" : "{\"satiety_after_pct\":72}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/confirm"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"918f8194-c647-4b0c-b315-fe8614700be7\",\"status\":\"EVALUATED\",\"stage\":\"PRE_DOSE\",\"scores\":{\"quantity\":42,\"quality\":78,\"satiety\":72},\"stageEmphasis\":[\"QUANTITY\"],\"nutrients\":[{\"code\":\"PROTEIN\",\"label\":\"단백질\",\"current\":22.0,\"target\":24.3,\"unit\":\"g\",\"state\":\"SHORT\"},{\"code\":\"FIBER\",\"label\":\"식이섬유\",\"current\":1.1,\"target\":8.3,\"unit\":\"g\",\"state\":\"SHORT\"},{\"code\":\"SODIUM\",\"label\":\"나트륨\",\"current\":660.0,\"target\":766.7,\"unit\":\"mg\",\"state\":\"OK\"}],\"evidence\":{\"dbSource\":\"식품안전나라 식품영양성분DB\",\"stageRuleVersion\":\"v3\",\"weightProfileVersion\":\"v3\",\"nutritionSources\":[\"PUBLIC_DB\"]},\"feedbackStatus\":\"PENDING\"},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/{meal}/evaluation",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/evaluation"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"918f8194-c647-4b0c-b315-fe8614700be7\",\"status\":\"EVALUATED\",\"stage\":\"PRE_DOSE\",\"scores\":{\"quantity\":42,\"quality\":78,\"satiety\":72},\"stageEmphasis\":[\"QUANTITY\"],\"nutrients\":[{\"code\":\"PROTEIN\",\"label\":\"단백질\",\"current\":22.0,\"target\":24.3,\"unit\":\"g\",\"state\":\"SHORT\"},{\"code\":\"FIBER\",\"label\":\"식이섬유\",\"current\":1.1,\"target\":8.3,\"unit\":\"g\",\"state\":\"SHORT\"},{\"code\":\"SODIUM\",\"label\":\"나트륨\",\"current\":660.0,\"target\":766.7,\"unit\":\"mg\",\"state\":\"OK\"}],\"evidence\":{\"dbSource\":\"식품안전나라 식품영양성분DB\",\"stageRuleVersion\":\"v3\",\"weightProfileVersion\":\"v3\",\"nutritionSources\":[\"PUBLIC_DB\"]}},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|EVALUATED|f|f|계약계란말이 120g, 계약바나나 100g||330.000|22.000|17.600|11.000|1.100|660.000|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|25|1",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f",
+          "task feedback.meal|PENDING|{}||0"
+        ]
+      },
+      {
+        "label" : "stored scores",
+        "input" : { },
+        "output" : [
+          "PRE_DOSE|25|72|55.00"
+        ]
+      }
+    ]
+  },
+  "[method:keepsFeedbackOnIdenticalReconfirmationAndInvalidatesItWhenSatietyChanges()]" : {
+    "at" : "2026-12-04T11:29:20.650068Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"7e060de6-59ea-4dce-b32f-46c620266adb\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:20.680222Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"8fcd08d5-5f40-4ccf-aea2-245593507abf\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/confirm",
+        "input" : {
+          "body" : "{\"satietyAfterPct\":60}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/confirm"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"8fcd08d5-5f40-4ccf-aea2-245593507abf\",\"status\":\"EVALUATED\",\"stage\":\"PRE_DOSE\",\"scores\":{\"quantity\":42,\"quality\":78,\"satiety\":60},\"stageEmphasis\":[\"QUANTITY\"],\"nutrients\":[{\"code\":\"PROTEIN\",\"label\":\"단백질\",\"current\":22.0,\"target\":24.3,\"unit\":\"g\",\"state\":\"SHORT\"},{\"code\":\"FIBER\",\"label\":\"식이섬유\",\"current\":1.1,\"target\":8.3,\"unit\":\"g\",\"state\":\"SHORT\"},{\"code\":\"SODIUM\",\"label\":\"나트륨\",\"current\":660.0,\"target\":766.7,\"unit\":\"mg\",\"state\":\"OK\"}],\"evidence\":{\"dbSource\":\"식품안전나라 식품영양성분DB\",\"stageRuleVersion\":\"v3\",\"weightProfileVersion\":\"v3\",\"nutritionSources\":[\"PUBLIC_DB\"]},\"feedbackStatus\":\"PENDING\"},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/confirm",
+        "input" : {
+          "body" : "{\"satietyAfterPct\":60}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/confirm"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"8fcd08d5-5f40-4ccf-aea2-245593507abf\",\"status\":\"EVALUATED\",\"stage\":\"PRE_DOSE\",\"scores\":{\"quantity\":42,\"quality\":78,\"satiety\":60},\"stageEmphasis\":[\"QUANTITY\"],\"nutrients\":[{\"code\":\"PROTEIN\",\"label\":\"단백질\",\"current\":22.0,\"target\":24.3,\"unit\":\"g\",\"state\":\"SHORT\"},{\"code\":\"FIBER\",\"label\":\"식이섬유\",\"current\":1.1,\"target\":8.3,\"unit\":\"g\",\"state\":\"SHORT\"},{\"code\":\"SODIUM\",\"label\":\"나트륨\",\"current\":660.0,\"target\":766.7,\"unit\":\"mg\",\"state\":\"OK\"}],\"evidence\":{\"dbSource\":\"식품안전나라 식품영양성분DB\",\"stageRuleVersion\":\"v3\",\"weightProfileVersion\":\"v3\",\"nutritionSources\":[\"PUBLIC_DB\"]},\"feedbackStatus\":\"PENDING\"},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/confirm",
+        "input" : {
+          "body" : "{\"satietyAfterPct\":61}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/confirm"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"8fcd08d5-5f40-4ccf-aea2-245593507abf\",\"status\":\"EVALUATED\",\"stage\":\"PRE_DOSE\",\"scores\":{\"quantity\":42,\"quality\":78,\"satiety\":61},\"stageEmphasis\":[\"QUANTITY\"],\"nutrients\":[{\"code\":\"PROTEIN\",\"label\":\"단백질\",\"current\":22.0,\"target\":24.3,\"unit\":\"g\",\"state\":\"SHORT\"},{\"code\":\"FIBER\",\"label\":\"식이섬유\",\"current\":1.1,\"target\":8.3,\"unit\":\"g\",\"state\":\"SHORT\"},{\"code\":\"SODIUM\",\"label\":\"나트륨\",\"current\":660.0,\"target\":766.7,\"unit\":\"mg\",\"state\":\"OK\"}],\"evidence\":{\"dbSource\":\"식품안전나라 식품영양성분DB\",\"stageRuleVersion\":\"v3\",\"weightProfileVersion\":\"v3\",\"nutritionSources\":[\"PUBLIC_DB\"]},\"feedbackStatus\":\"PENDING\"},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "feedback state",
+        "input" : { },
+        "output" : "|REVIEW_REQUIRED"
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|EVALUATED|f|f|계약계란말이 120g, 계약바나나 100g||330.000|22.000|17.600|11.000|1.100|660.000|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|1",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f",
+          "task feedback.meal|PENDING|{}||0",
+          "task feedback.meal|PENDING|{}||0"
+        ]
+      }
+    ]
+  },
+  "[method:reportsBothExclusionReasonsAndUsesKnownNutrition()]" : {
+    "at" : "2026-12-04T11:29:22.054772300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"3de4ce07-968c-4642-86df-f23be6f63b2d\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:22.078554Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":100,\"unit\":\"g\"},\n {\"foodRefId\":\"MCT_NOSERV\",\"amount\":100,\"unit\":\"g\"},\n {\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]\n}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"8498a8a0-979f-4f17-842e-6963e9d49676\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/confirm",
+        "input" : {
+          "body" : "{\"satietyAfterPct\":60}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/confirm"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"8498a8a0-979f-4f17-842e-6963e9d49676\",\"status\":\"EVALUATED\",\"stage\":\"PRE_DOSE\",\"scores\":{\"quantity\":9,\"quality\":52,\"satiety\":60},\"stageEmphasis\":[\"QUANTITY\"],\"nutrients\":[{\"code\":\"PROTEIN\",\"label\":\"단백질\",\"current\":10.0,\"target\":24.3,\"unit\":\"g\",\"state\":\"SHORT\"},{\"code\":\"FIBER\",\"label\":\"식이섬유\",\"current\":0.5,\"target\":8.3,\"unit\":\"g\",\"state\":\"SHORT\"},{\"code\":\"SODIUM\",\"label\":\"나트륨\",\"current\":300.0,\"target\":766.7,\"unit\":\"mg\",\"state\":\"OK\"}],\"evidence\":{\"dbSource\":\"식품안전나라 식품영양성분DB\",\"stageRuleVersion\":\"v3\",\"weightProfileVersion\":\"v3\",\"nutritionSources\":[\"PUBLIC_DB\"]},\"feedbackStatus\":\"PENDING\"},\"error\":{\"code\":\"NUTRITION_NOT_MATCHED\",\"message\":\"영양정보를 찾지 못한 음식 1개, 양을 g 으로 환산하지 못한 음식 1개는 합계에서 빠졌어요.\"}}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/{meal}/evaluation",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/evaluation"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"8498a8a0-979f-4f17-842e-6963e9d49676\",\"status\":\"EVALUATED\",\"stage\":\"PRE_DOSE\",\"scores\":{\"quantity\":9,\"quality\":52,\"satiety\":60},\"stageEmphasis\":[\"QUANTITY\"],\"nutrients\":[{\"code\":\"PROTEIN\",\"label\":\"단백질\",\"current\":10.0,\"target\":24.3,\"unit\":\"g\",\"state\":\"SHORT\"},{\"code\":\"FIBER\",\"label\":\"식이섬유\",\"current\":0.5,\"target\":8.3,\"unit\":\"g\",\"state\":\"SHORT\"},{\"code\":\"SODIUM\",\"label\":\"나트륨\",\"current\":300.0,\"target\":766.7,\"unit\":\"mg\",\"state\":\"OK\"}],\"evidence\":{\"dbSource\":\"식품안전나라 식품영양성분DB\",\"stageRuleVersion\":\"v3\",\"weightProfileVersion\":\"v3\",\"nutritionSources\":[\"PUBLIC_DB\"]}},\"error\":{\"code\":\"NUTRITION_NOT_MATCHED\",\"message\":\"영양정보를 찾지 못한 음식 1개, 양을 g 으로 환산하지 못한 음식 1개는 합계에서 빠졌어요.\"}}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|EVALUATED|f|f|계약계란말이 100g, 계약무게없는떡 100g, 계약바나나 100g||150.000|10.000|8.000|5.000|0.500|300.000|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|1",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_NOSERV|계약무게없는떡|계약무게없는떡|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|100.00|2.00|개|null|null|USER|null|null|null|null|null|null|f",
+          "task feedback.meal|PENDING|{}||0"
+        ]
+      }
+    ]
+  },
+  "[method:rollsBackEvaluationSatietyAndQueuedFeedbackWhenMealTotalsCannotBeStored()]" : {
+    "at" : "2026-12-04T11:29:20.120714Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"505e3861-40e5-4aa6-bf06-fc9bb733922b\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:20.153153Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BIG_FAT\",\"amount\":100,\"unit\":\"g\"}]\n}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"c5f5c258-ee9b-4b02-a46b-c57a3ebb7e8d\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/confirm",
+        "input" : {
+          "body" : "{\"satietyAfterPct\":60}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/confirm"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"서버 오류가 발생했습니다.\"}}",
+          "status" : 500
+        }
+      },
+      {
+        "label" : "evaluations",
+        "input" : { },
+        "output" : 0
+      },
+      {
+        "label" : "satiety logs",
+        "input" : { },
+        "output" : 0
+      },
+      {
+        "label" : "queued feedback",
+        "input" : { },
+        "output" : 0
+      },
+      {
+        "label" : "meal status",
+        "input" : { },
+        "output" : "REVIEW_REQUIRED"
+      }
+    ]
+  },
+  "[method:validatesBodyAndRejectsInitialAnalysis()]" : {
+    "at" : "2026-12-04T11:29:21.520713500Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"625cb16c-edad-4da4-a7a8-0c2a0e071d55\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:21.547059Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"88f64c62-b426-42a4-bc80-f47778ee50b9\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/confirm",
+        "input" : {
+          "body" : "{}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/confirm"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/confirm",
+        "input" : {
+          "body" : "{\"satietyAfterPct\":101}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/confirm"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/confirm",
+        "input" : {
+          "body" : "{\"satietyAfterPct\":null}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/confirm"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/confirm",
+        "input" : {
+          "body" : "{\"satietyAfterPct\":70,\"typo\":true}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/confirm"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/bad/confirm",
+        "input" : {
+          "body" : "{}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/meals/bad/confirm"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/confirm",
+        "input" : {
+          "body" : "{\"satietyAfterPct\":60}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/confirm"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"CONFLICT\",\"message\":\"ANALYZING 상태의 식사는 확정할 수 없습니다.\"}}",
+          "status" : 409
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|f|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      }
+    ]
+  }
+}

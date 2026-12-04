@@ -3,8 +3,8 @@ package com.dundunjigi.be.contract;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.dundunjigi.be.contract.Exchange.Response;
+import com.dundunjigi.be.support.recording.Recordings;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -14,6 +14,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 투약 API 4개 — Python {@code test_medications_api.py} · {@code test_medication_service.py} 사례와 경계값을 양쪽에 보내 비교한다.
@@ -22,7 +23,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * 깐다 ({@link #seed}). PATCH 뒤에는 응답만이 아니라 <b>저장된 행</b>도 양쪽이 같은지 본다 ({@link #sameRows}) — 캐스케이드가
  * 쓴 단계 · 회차는 나중에 대시보드가 읽는다.
  *
- * <p>"오늘" 은 양쪽 다 실제 KST 날짜다. KST 자정을 끼고 돌면 두 요청 사이에 날짜가 바뀌어 흔들릴 수 있다 (무시한다).
+ * <p>"오늘" 은 녹화 시계의 KST 날짜다 ({@link Recordings#todayKst()}) — 재생에서는 녹화한 날이다. 녹화를 KST 자정을 끼고
+ * 하면 두 요청 사이에 날짜가 바뀌어 흔들릴 수 있다.
  */
 class MedicationsContractTest extends ContractTest {
 
@@ -37,7 +39,7 @@ class MedicationsContractTest extends ContractTest {
     }
 
     static LocalDate today() {
-        return LocalDate.now(ZoneId.of("Asia/Seoul"));
+        return Recordings.todayKst();
     }
 
     static String daysAgo(int days) {
@@ -95,7 +97,7 @@ class MedicationsContractTest extends ContractTest {
      * 행 id 는 오래된 순으로 {@code {r0}} {@code {r1}} …
      */
     void seed(Vars v, Period... periods) {
-        for (Map<String, String> side : List.of(v.python, v.java)) {
+        for (Map<String, String> side : sides(v)) {
             String user = side.get("user");
             for (int i = 0; i < periods.length; i++) {
                 Period p = periods[i];
@@ -121,9 +123,9 @@ class MedicationsContractTest extends ContractTest {
                 user);
     }
 
-    /** 저장된 행이 양쪽 같다 (id · 시각 제외). */
+    /** 저장된 행이 양쪽 같다 (id · 시각 제외). Python 쪽은 녹화한 행이다. */
     void sameRows(Vars v) {
-        assertThat(rows(v.java.get("user"))).isEqualTo(rows(v.python.get("user")));
+        sameAsPython("rows", v, side -> rows(side.get("user")));
     }
 
     // ── POST /medications ─────────────────────────────────────
@@ -651,15 +653,20 @@ class MedicationsContractTest extends ContractTest {
 
     @Test void written_by_java_read_by_both() {
         Vars v = user();
-        String py = v.python.get("user");
-        v.put("user", py, py);
+        // 녹화할 때는 Python 사용자에게 Java 가 쓰고 양쪽이 읽는다. 재생에는 Python 사용자의 행이 없어 Java 사용자에게 쓴다
+        String writer = sides(v).get(0).get("user");
+        v.put("user", writer, writer);
         Response first = java("POST", PATH, as("user"),
                 "{\"drugName\":\"위고비\",\"doseMg\":1.0,\"startedAt\":\"" + daysAgo(40) + "\"}", v);
         assertThat(first.status()).isEqualTo(200);
+        String written = first.body().at("/data/medicationId").asString();
+        // Python 이 읽은 id 가 Java 가 쓴 행의 id 였다 — 녹화할 때의 그 id 를 함께 적어 둔다
+        JsonNode writtenWhenRecorded = Recordings.answer("Java 가 쓴 투약 기록 id", Map.of(), () -> written, () -> written);
         Exchange cur = current(v);
         assertThat(cur.python().body().at("/data/medicationId").asString())
-                .isEqualTo(cur.java().body().at("/data/medicationId").asString())
-                .isEqualTo(first.body().at("/data/medicationId").asString());
+                .isEqualTo(writtenWhenRecorded.asString());
+        assertThat(cur.java().body().at("/data/medicationId").asString())
+                .isEqualTo(written);
         events(v);
     }
 }

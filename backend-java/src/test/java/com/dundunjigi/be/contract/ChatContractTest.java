@@ -225,7 +225,7 @@ class ChatContractTest extends MealContractBase {
 
     /** 생성 중 답변의 나이를 {@code seconds} 초로 만든다. */
     private void age(Vars v, int seconds) {
-        for (var side : List.of(v.python, v.java)) {
+        for (var side : sides(v)) {
             jdbc.update("""
                     update chat_messages set created_at = clock_timestamp() - make_interval(secs => ?)
                     where conversation_id = ?::uuid and status = 'GENERATING'""", seconds, side.get("chat"));
@@ -233,7 +233,7 @@ class ChatContractTest extends MealContractBase {
     }
 
     private void fail(Vars v) {
-        for (var side : List.of(v.python, v.java)) {
+        for (var side : sides(v)) {
             jdbc.update("update chat_messages set status = 'FAILED' where conversation_id = ?::uuid"
                     + " and status = 'GENERATING'", side.get("chat"));
         }
@@ -256,7 +256,7 @@ class ChatContractTest extends MealContractBase {
     }
 
     private void seedFeedback(Vars v, String meal, String safety, String body, String suggestions) {
-        for (var side : List.of(v.python, v.java)) {
+        for (var side : sides(v)) {
             jdbc.update("""
                     insert into meal_feedbacks (id, meal_id, user_id, body, reasoning, suggestions, safety_status)
                     select gen_random_uuid(), id, user_id, ?, 'r', ?::jsonb, ?::safety_status
@@ -265,7 +265,7 @@ class ChatContractTest extends MealContractBase {
     }
 
     private void message(Vars v, String role, String status, String text, String safety) {
-        for (var side : List.of(v.python, v.java)) {
+        for (var side : sides(v)) {
             UUID id = UUID.randomUUID();
             jdbc.update("""
                     insert into chat_messages (id, conversation_id, role, status, text, safety_status)
@@ -277,7 +277,7 @@ class ChatContractTest extends MealContractBase {
 
     /** 마지막으로 넣은 메시지에 카드를 단다. */
     private void card(Vars v, int position, String name, String foodRefId) {
-        for (var side : List.of(v.python, v.java)) {
+        for (var side : sides(v)) {
             jdbc.update("""
                     insert into chat_food_cards (id, message_id, position, food_name, advice, food_ref_id)
                     values (gen_random_uuid(), ?::uuid, ?, ?, 'a', ?)""", side.get("message"), position, name,
@@ -311,6 +311,6 @@ class ChatContractTest extends MealContractBase {
     }
 
     private void sameChatRows(Vars v) {
-        assertThat(chatRows(v.java.get("user"))).isEqualTo(chatRows(v.python.get("user")));
+        sameAsPython("chat rows", v, side -> chatRows(side.get("user")));
     }
 }

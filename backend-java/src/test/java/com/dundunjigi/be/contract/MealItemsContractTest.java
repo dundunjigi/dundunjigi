@@ -96,7 +96,7 @@ class MealItemsContractTest extends MealContractBase {
                             estimated_unit,estimated_amount_g,source,confidence,food_ref_id)
                         values(gen_random_uuid(),?,'계약미역국','계약미역국',2,'ml',2,'MODEL',0.850,%s)
                         """.formatted(linked ? "'MCT_SOUP'" : "null"));
-                for (var side : List.of(v.python, v.java)) {
+                for (var side : sides(v)) {
                     side.put("model", jdbc.queryForObject("select id::text from meal_items"
                             + " where meal_id=?::uuid and source='MODEL'", String.class, side.get("meal")));
                 }

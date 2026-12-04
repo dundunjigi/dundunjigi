@@ -1,0 +1,247 @@
+{
+  "(class)" : {
+    "at" : "2026-12-04T11:29:16.141857800Z",
+    "calls" : [ ]
+  },
+  "[method:decemberUsesKstBoundariesLatestDailyStageSkippedTypesAndRoundedScores()]" : {
+    "at" : "2026-12-04T11:29:16.141857800Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"92a187fe-aded-4ed9-9ac6-009d51366ca0\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:16.182362Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-11-30T14:59:59Z\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":1,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"97db4a90-4ade-484d-8b26-6b634d7439ea\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-11-30T15:00:00Z\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":1,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"33ffcc9b-5d82-43e0-a916-613e729c0d4e\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"eatenAt\":\"2026-12-01T12:30:00+09:00\",\"mealType\":\"DINNER\",\"skipped\":true}\n",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"a79b4292-9317-4071-882d-fc6e533c4583\",\"status\":\"EVALUATED\",\"steps\":[],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-31T14:59:59Z\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":1,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"771c16ef-11f9-41b7-a9ad-1866c0a27ed1\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-31T15:00:00Z\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":1,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"78fdc49f-cffe-4f24-8bf0-9b4e74ba92f2\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/calendar?month=2026-12",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/calendar?month=2026-12"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"month\":\"2026-12\",\"days\":[{\"date\":\"2026-12-01\",\"count\":2,\"recordedMealTypes\":[\"LUNCH\",\"DINNER\"],\"skippedMealTypes\":[\"DINNER\"],\"stage\":\"TITRATION\"},{\"date\":\"2026-12-31\",\"count\":1,\"recordedMealTypes\":[\"LUNCH\"],\"skippedMealTypes\":[],\"stage\":\"PRE_DOSE\"}],\"summary\":{\"totalMeals\":3,\"avgScores\":{\"quantity\":72,\"quality\":74,\"satiety\":null}}},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|REVIEW_REQUIRED|f|f|계약바나나 1g||null|null|null|null|null|null|2026-11-30 14:59:59.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "meal LUNCH|REVIEW_REQUIRED|f|f|계약바나나 1g||null|null|null|null|null|null|2026-11-30 15:00:00.000000|f|PRE_DOSE|null|null|null|f|null|1",
+          "meal DINNER|EVALUATED|f|t|null||null|null|null|null|null|null|2026-12-01 03:30:00.000000|f|TITRATION|null|null|null|f|null|0",
+          "meal LUNCH|REVIEW_REQUIRED|f|f|계약바나나 1g||null|null|null|null|null|null|2026-12-31 14:59:59.000000|f|PRE_DOSE|null|null|null|f|null|1",
+          "meal LUNCH|REVIEW_REQUIRED|f|f|계약바나나 1g||null|null|null|null|null|null|2026-12-31 15:00:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|1.00|g|1.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|1.00|g|1.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|1.00|g|1.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|1.00|g|1.00|null|USER|null|null|null|null|null|null|f",
+          "task feedback.meal|PENDING|{}||0"
+        ]
+      }
+    ]
+  },
+  "[method:validatesMonthSyntaxAndPythonYearRange()]" : {
+    "at" : "2026-12-04T11:29:16.846151200Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"9b06e13b-0bb9-4d82-974e-e551f0dc7a68\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:16.871514Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/calendar",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/calendar"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/calendar?month=2026-1",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/calendar?month=2026-1"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/calendar?month=2026-13",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/calendar?month=2026-13"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/calendar?month=2026-01%0A",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/calendar?month=2026-01%0A"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/calendar?month=%D9%A2%D9%A0%D9%A2%D9%A6-01",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/calendar?month=%D9%A2%D9%A0%D9%A2%D9%A6-01"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"month\":\"٢٠٢٦-01\",\"days\":[],\"summary\":{\"totalMeals\":0,\"avgScores\":{\"quantity\":null,\"quality\":null,\"satiety\":null}}},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/calendar?month=0000-01",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/calendar?month=0000-01"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"year 0 is out of range\"}}",
+          "status" : 400
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/calendar?month=9999-12",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/calendar?month=9999-12"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"year 10000 is out of range\"}}",
+          "status" : 400
+        }
+      }
+    ]
+  }
+}
