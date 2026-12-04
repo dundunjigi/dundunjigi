@@ -109,6 +109,27 @@ docker logs -f glp1-worker
 
 ---
 
+## Java 단독 확인
+
+Python API · 워커 없이 DB · Java API · Java 워커(작업 4종) · AI 스텁만으로 전체 흐름을 돌린다.
+프로젝트 이름(`glp1-java-only`)과 볼륨이 따로라 위의 로컬 컨테이너 · DB 는 건드리지 않는다.
+호스트 8000 을 쓰므로 Python api 가 떠 있으면 먼저 내리거나 `JAVA_ONLY_PORT` 를 바꾼다.
+
+```bash
+cd infra
+docker compose -f docker-compose.java-only.yml up -d --build
+# 처음 한 번: 공공 영양DB 시드 (Git Bash — PowerShell 은 < 를 지원하지 않는다)
+docker compose -f docker-compose.java-only.yml exec -T db pg_restore -U glp1 -d glp1_dev --data-only --no-owner < seed/food_refs_20260828.dump
+python smoke-java-only.py      # API 전체 흐름 · 사진 · 웹 · 큐 · 로그 확인. 어긋나면 종료 코드 1
+```
+
+- 평가용 웹: http://127.0.0.1:8000/web/ (`release` 이미지라 처음 빌드는 Flutter 때문에 오래 걸린다)
+- AI 는 스텁이라 문장은 고정값이다. 실제 AI 는 확인 범위가 아니다.
+- 스키마는 `migrate` 컨테이너(Alembic)가 한 번 만든다.
+- 내리기: `docker compose -f docker-compose.java-only.yml down` (데이터까지 지우려면 `down -v`)
+
+---
+
 ## 큐 상태 보기
 
 ```powershell
