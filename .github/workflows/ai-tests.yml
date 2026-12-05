@@ -5,11 +5,15 @@ on:
     branches: [develop, main]
     paths:
       - 'ai/**'
+      # BE 가 소유한 기준값 — AI 사본과 비교하는 테스트가 있다
+      - 'backend-java/contract/**'
       - '.github/workflows/ai-tests.yml'
   push:
     branches: [develop, main]
     paths:
       - 'ai/**'
+      # BE 가 소유한 기준값 — AI 사본과 비교하는 테스트가 있다
+      - 'backend-java/contract/**'
       - '.github/workflows/ai-tests.yml'
 
 permissions:

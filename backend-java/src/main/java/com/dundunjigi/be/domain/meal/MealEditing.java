@@ -26,8 +26,8 @@ public final class MealEditing {
     public static final int POLL_INTERVAL_MS = 1500;
     public static final int TIMEOUT_MS = 30000;
 
-    private static final Set<String> GRAM_UNITS = Set.of("g", "G", "그램");
-    private static final Set<String> MILLILITRE_UNITS = Set.of("ml", "mL", "ML", "밀리리터");
+    public static final Set<String> GRAM_UNITS = Set.of("g", "G", "그램");
+    public static final Set<String> MILLILITRE_UNITS = Set.of("ml", "mL", "ML", "밀리리터");
 
     private MealEditing() {}
 

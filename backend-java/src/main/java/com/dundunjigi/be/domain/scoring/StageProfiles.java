@@ -22,7 +22,7 @@ public final class StageProfiles {
     public static final String WEIGHT_PROFILE_VERSION = "v3";
 
     /** KDRI 2025 만성질환위험감소섭취량. 단계 무관. */
-    private static final BigDecimal SODIUM_MG_PER_DAY = new BigDecimal("2300");
+    public static final BigDecimal SODIUM_MG_PER_DAY = new BigDecimal("2300");
     /** KDRI 2025 충분섭취량의 근거값. 성별 · 나이 컬럼이 없어 공통값. */
     private static final BigDecimal FIBER_G_PER_DAY = new BigDecimal("25");
     /** 공동 권고(Mozaffarian 2025) 감량 중 1.2–1.6 g/kg/일의 하한. */

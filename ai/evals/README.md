@@ -307,6 +307,8 @@ MEAL로 옮길 규칙과 삭제 시점은 별도 변경에서 다루며, 이 REA
 
 ## 음식명 → DB 매칭 P0/P1 비교
 
+> `replay_food_db.py` 는 Python BE 가 필요하다 — [Python BE 를 꺼내 쓰는 방법](#실제-사진-업로드부터-저장까지-로컬-통합-검증).
+
 P0 라벨은 `fixtures/food_name_matching/manifest.json`에 모델 호출 전에 고정한다.
 사진의 음식 종류와 허용 DB ID를 정하며, 실제 레시피·섭취량·영양성분의 정답을 뜻하지 않는다.
 새 공개 사진의 출처·작성자·라이선스는 같은 폴더의 `sources.json`에 있다.
@@ -391,6 +393,15 @@ python -m evals.food_name_normalization_eval compare --prepared-dir manual_feedb
 매칭과 영양 결측이 악화하지 않는지 같은 방식으로 확인한다.
 
 ## 실제 사진 업로드부터 저장까지 로컬 통합 검증
+
+> **Python BE 가 필요한 도구다.** `replay_food_db.py` · `inspect_live_food_db.py` · `docker-compose.live.yml` 은
+> Java BE 를 평가하지 않는다. `backend/` 가 저장소에서 지워진 뒤에는 삭제 직전 상태를 태그에서 꺼내 쓴다.
+>
+> ```bash
+> git worktree add ../python-backend python-backend-final   # 태그는 backend/ 를 지울 때 만든다
+> # 스크립트: --backend-root ../python-backend/backend
+> # Compose: LIVE_BACKEND_ROOT=<../python-backend/backend 의 절대 경로>
+> ```
 
 `docker-compose.live.yml`은 별도 PostgreSQL·BE API·워커·AI를 연결한다. 운영 데이터와
 분리된 Compose 프로젝트·볼륨을 사용하며, 호스트 포트는 loopback의 API 18000,

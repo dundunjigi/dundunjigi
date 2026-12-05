@@ -47,7 +47,7 @@ public class ChatReplyWorkerService {
     /** AI 에 싣는 지난 대화 상한. 오래된 것부터 버린다. */
     private static final int HISTORY_LIMIT = 20;
     /** {@code chat_food_cards.food_name} 컬럼 길이(코드 포인트). 넘는 이름의 카드는 자르지 않고 버린다. */
-    private static final int FOOD_NAME_MAX = 255;
+    public static final int FOOD_NAME_MAX = 255;
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final Logger log = LoggerFactory.getLogger(ChatReplyWorkerService.class);
 

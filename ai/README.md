@@ -169,7 +169,7 @@ curl http://127.0.0.1:8002/health
 | BE·AI 모두 호스트 | BE 환경변수 `AI_SERVICE_BASE_URL=http://localhost:8002` |
 | BE·AI 모두 저장소 Compose | `BE_AI_SERVICE_BASE_URL=http://ai:8000`으로 BE Compose 실행 |
 
-BE의 DB·마이그레이션 등은 [backend/README.md](../backend/README.md)에 따라 준비한다.
+BE의 DB·마이그레이션 등은 [backend-java/README.md](../backend-java/README.md)에 따라 준비한다.
 준비된 BE Compose를 실제 AI에 연결하는 명령은 다음과 같다(macOS · Linux).
 
 ```bash

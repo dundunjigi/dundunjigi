@@ -24,10 +24,11 @@ from app.schemas import AnalyzeMealResponse
 from evals.harness import Check, FactoryCheck, Verdict
 
 GRAM_UNITS: frozenset[str] = frozenset({"g", "G", "그램", "ml", "mL", "ML", "밀리리터"})
-"""BE `to_grams` 가 환산하는 단위 — `backend/app/services/meal.py` 의 `_GRAM_UNITS | _MILLILITRE_UNITS` 사본.
+"""BE 가 g 으로 환산하는 단위 — BE `MealEditing` 의 `GRAM_UNITS` · `MILLILITRE_UNITS` 사본.
 
 BE 를 import 하지 않으려고 원소를 복사해 둔다. 일치 검사는
-`ai/tests/test_eval_analyze_meal_checks.py` 의 `test_r33_gram_units_match_be_to_grams_units`(AST 판독)가 한다.
+`ai/tests/test_eval_analyze_meal_checks.py` 의 `test_r33_gram_units_match_be_to_grams_units` 가
+`backend-java/contract/be-rules.json` 과 비교해 한다.
 BE 는 strip 말고는 정규화하지 않으므로 판정도 `unit.strip()` 이 이 원소 그대로인지만 본다.
 """
 
