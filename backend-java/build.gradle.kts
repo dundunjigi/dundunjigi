@@ -50,4 +50,6 @@ tasks.withType<Test> {
 	// 녹화 재생(기본) · update. 지원 코드는 test/.../support/recording
 	systemProperty("recordings", providers.gradleProperty("recordings").getOrElse("replay"))
 	inputs.property("recordings", providers.gradleProperty("recordings").getOrElse("replay"))
+	// BeRulesFileTest 가 읽는다 — 파일만 바꿔도 다시 돈다
+	inputs.file("contract/be-rules.json").withPathSensitivity(PathSensitivity.RELATIVE)
 }

@@ -222,6 +222,13 @@ class UsersContractTest extends ContractTest {
 - 재생 때 앱의 `Clock` 은 녹화 시각에 맞춰진다. 새 테스트 데이터의 "지금"은 `Recordings.todayKst()` · `sqlNow()` 를 쓴다.
 - `@BeforeAll` 에서 데이터를 심는 클래스는 테스트 하나만 골라 갱신하지 말고 클래스를 통째로 갱신한다.
 
+## BE ↔ AI 기준값
+
+`contract/be-rules.json` 은 AI 가 사본으로 들고 있는 BE 기준(채점 규칙 버전 · 단계별 기준 · 환산 단위 · 카드 이름 길이 · 평가용 투약 정보)이다.
+`BeRulesFileTest` 가 파일과 Java 코드를, `ai/` 의 테스트가 파일과 AI 사본을 비교한다.
+
+바꾸는 순서: ① Java 코드 → ② 이 파일 → ③ AI 사본(`ai/` — AI 담당과 맞춘다). 소수는 문자열로 적는다.
+
 ## 테스트 · 개발 팁
 
 - `com.dundunjigi.be` 아래의 **테스트 픽스처도 컴포넌트 스캔 대상**이다. 테스트용 Spring Data 리포지터리를 두면 진짜 빈으로 등록되므로 `@NoRepositoryBean` 을 붙인다
