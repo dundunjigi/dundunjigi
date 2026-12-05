@@ -8,8 +8,8 @@
 name: ktc-food-live
 
 x-be-build: &be-build
-  # Python BE 를 빌드한다. backend/ 를 지운 뒤에는 태그에서 꺼낸 경로를 LIVE_BACKEND_ROOT 로 준다 (README)
-  context: ${LIVE_BACKEND_ROOT:-../../backend}
+  # Python BE 를 빌드한다. 저장소에는 없으므로 태그에서 꺼낸 경로를 LIVE_BACKEND_ROOT 로 준다 (README)
+  context: ${LIVE_BACKEND_ROOT:?Set LIVE_BACKEND_ROOT to backend/ of the python-backend-final worktree}
   target: app
   args:
     GIT_SHA: ${LIVE_GIT_SHA:-}

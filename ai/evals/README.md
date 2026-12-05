@@ -341,8 +341,8 @@ DB 재생 전에 같은 공공DB snapshot을 준비하고 `FOOD_MATCH_EVAL_DSN`�
 
 ```bash
 # 저장소 루트; 두 arm에 같은 DB·BE 코드를 사용한다
-python ai/evals/replay_food_db.py --baseline ai/manual_feedback/food_name_ab_run/baseline_replay.json --backend-root backend --output ai/manual_feedback/food_name_ab_run/baseline_db.json
-python ai/evals/replay_food_db.py --baseline ai/manual_feedback/food_name_ab_run/candidate_replay.json --backend-root backend --output ai/manual_feedback/food_name_ab_run/candidate_db.json
+python ai/evals/replay_food_db.py --baseline ai/manual_feedback/food_name_ab_run/baseline_replay.json --backend-root ../python-backend/backend --output ai/manual_feedback/food_name_ab_run/baseline_db.json
+python ai/evals/replay_food_db.py --baseline ai/manual_feedback/food_name_ab_run/candidate_replay.json --backend-root ../python-backend/backend --output ai/manual_feedback/food_name_ab_run/candidate_db.json
 cd ai
 python -m evals.score_food_name_ab --manifest evals/fixtures/food_name_matching/manifest.json --raw-responses manual_feedback/food_name_ab_run/raw_responses.json --baseline-db-replay manual_feedback/food_name_ab_run/baseline_db.json --candidate-db-replay manual_feedback/food_name_ab_run/candidate_db.json --output manual_feedback/food_name_ab_run/score.json
 ```
@@ -375,8 +375,8 @@ cd ai
 python -m evals.food_name_normalization_eval prepare --source evals/baselines/analyze_meal_baseline.json --output-dir manual_feedback/food_name_p2_run/historical
 cd ..
 # 같은 로컬 DB snapshot과 FOOD_MATCH_EVAL_DSN을 사용한다
-python ai/evals/replay_food_db.py --baseline ai/manual_feedback/food_name_p2_run/historical/source.json --backend-root backend --output ai/manual_feedback/food_name_p2_run/historical/before_db.json
-python ai/evals/replay_food_db.py --baseline ai/manual_feedback/food_name_p2_run/historical/candidate.json --backend-root backend --output ai/manual_feedback/food_name_p2_run/historical/after_db.json
+python ai/evals/replay_food_db.py --baseline ai/manual_feedback/food_name_p2_run/historical/source.json --backend-root ../python-backend/backend --output ai/manual_feedback/food_name_p2_run/historical/before_db.json
+python ai/evals/replay_food_db.py --baseline ai/manual_feedback/food_name_p2_run/historical/candidate.json --backend-root ../python-backend/backend --output ai/manual_feedback/food_name_p2_run/historical/after_db.json
 cd ai
 python -m evals.food_name_normalization_eval compare --prepared-dir manual_feedback/food_name_p2_run/historical --before-db manual_feedback/food_name_p2_run/historical/before_db.json --after-db manual_feedback/food_name_p2_run/historical/after_db.json --output manual_feedback/food_name_p2_run/historical/comparison.json
 ```
@@ -395,10 +395,10 @@ python -m evals.food_name_normalization_eval compare --prepared-dir manual_feedb
 ## 실제 사진 업로드부터 저장까지 로컬 통합 검증
 
 > **Python BE 가 필요한 도구다.** `replay_food_db.py` · `inspect_live_food_db.py` · `docker-compose.live.yml` 은
-> Java BE 를 평가하지 않는다. `backend/` 가 저장소에서 지워진 뒤에는 삭제 직전 상태를 태그에서 꺼내 쓴다.
+> Java BE 를 평가하지 않는다. `backend/` 는 저장소에서 지웠으므로 삭제 직전 상태를 태그에서 꺼내 쓴다.
 >
 > ```bash
-> git worktree add ../python-backend python-backend-final   # 태그는 backend/ 를 지울 때 만든다
+> git worktree add ../python-backend python-backend-final   # 저장소 루트에서
 > # 스크립트: --backend-root ../python-backend/backend
 > # Compose: LIVE_BACKEND_ROOT=<../python-backend/backend 의 절대 경로>
 > ```
@@ -417,6 +417,7 @@ AI는 기존 `.env`의 실제 모델을 사용하고 `live_vision_app`이 실험
 ```dotenv
 AI_LIVE_ENV_FILE=/absolute/path/to/ai/.env
 AI_LIVE_CAPTURE_HOST_DIR=/private/tmp/food-live/capture
+LIVE_BACKEND_ROOT=/absolute/path/to/python-backend/backend
 LIVE_GIT_SHA=<BE-source-commit>
 ```
 
@@ -450,7 +451,7 @@ Runner는 첫 HTTP 전에 manifest·라벨·사진 해시와 실행 범위를 �
 
 ```bash
 # 저장소 루트. FOOD_MATCH_EVAL_DSN은 현재 셸 환경에 미리 설정한다.
-python ai/evals/inspect_live_food_db.py --run-dir ai/manual_feedback/live_e2e_run1 --backend-root backend --output ai/manual_feedback/live_e2e_run1/db_inspection.json
+python ai/evals/inspect_live_food_db.py --run-dir ai/manual_feedback/live_e2e_run1 --backend-root ../python-backend/backend --output ai/manual_feedback/live_e2e_run1/db_inspection.json
 ```
 
 검사는 `REPEATABLE READ READ ONLY` 트랜잭션에서 수행하며 모델 호출과 DB 변경은 없다.
