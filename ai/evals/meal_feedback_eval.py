@@ -123,7 +123,7 @@ def _request(
 ) -> dict:
     """MEAL 요청 JSON. `mealId` 는 `_case` 가 케이스 id 로 채운다.
 
-    키워드 인자는 실제 BE 요청(`backend/app/worker/jobs/feedback_meal.py`)에만 있는 필드다. 준 것만 싣는다 —
+    키워드 인자는 실제 BE 요청(`backend-java/src/main/java/com/dundunjigi/be/service/meal/FeedbackMealWorkerService.java`)에만 있는 필드다. 준 것만 싣는다 —
     앞의 8개 케이스는 이 필드 없이 짠 입력이라 그대로 둔다.
     """
     quantity, quality, satiety_score = qqs

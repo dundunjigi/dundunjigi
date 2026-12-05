@@ -1,0 +1,16 @@
+{
+  "stageRuleVersion": "v3",
+  "mealsPerDay": 3,
+  "sodiumMgPerDay": "2300",
+  "stages": {
+    "PRE_DOSE": { "fiberG": "25", "sodiumMg": "2300" },
+    "INITIAL": { "fiberG": "16.66666666666666666666666667", "sodiumMg": "2300" },
+    "TITRATION": { "fiberG": "25", "sodiumMg": "2300" },
+    "MAINTENANCE": { "fiberG": "25", "sodiumMg": "2300" },
+    "REDUCED": { "fiberG": "25", "sodiumMg": "2300" }
+  },
+  "gramUnits": ["g", "G", "그램"],
+  "millilitreUnits": ["ml", "mL", "ML", "밀리리터"],
+  "chatFoodNameMax": 255,
+  "syntheticMedication": { "drugName": "위고비", "doseMg": "2.4", "expectedStage": "MAINTENANCE" }
+}

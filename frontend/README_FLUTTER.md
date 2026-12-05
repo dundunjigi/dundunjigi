@@ -60,8 +60,8 @@ flutter pub get
 |---|---|---|---|
 | **local**(기본) | 없음 | `http://localhost:4010` — [mock 서버](#mock-서버-local) | BE 없이 화면만 볼 때. **정해진 응답만** 온다(저장해도 다음 조회 값이 그대로) |
 | **dev** | `--dart-define=APP_PHASE=dev` | `http://127.0.0.1:8000` — Docker 로 띄운 실제 BE | 회원가입 → 투약 → 식사처럼 흐름을 이어서 볼 때. 웹은 [웹 → B](#b-실제-be-로-확인하기-dev--docker-be), 폰은 [실기기 테스트](#실기기-테스트-실서버) |
-| **staging** | `--dart-define=APP_PHASE=staging --dart-define=DEMO_KEY=<스테이징 키>` | `https://glp1-staging.duckdns.org` — develop 코드, 운영과 DB·사진 분리 | 머지된 변경 확인·시험 데이터. 키는 `frontend/.env` 의 `STAGING_DEMO_KEY` |
-| **prod** | `--dart-define=APP_PHASE=prod --dart-define=DEMO_KEY=<운영 키>` | `https://glp1-demo.duckdns.org` — 운영(데모) 서버(main 코드) | 시연용 APK. 키는 팀 비밀 채널에서 받는다. 키가 없거나 틀리면 "서버 접속 키가 맞지 않아요"(403) |
+| **staging** | `--dart-define=APP_PHASE=staging --dart-define=DEMO_KEY=<스테이징 키>` | `https://glp1-staging.duckdns.org` — 지금은 서버가 없다(새 배포 환경을 구성하면 주소를 바꾼다) | — |
+| **prod** | `--dart-define=APP_PHASE=prod --dart-define=DEMO_KEY=<운영 키>` | `https://glp1-demo.duckdns.org` — 지금은 서버가 없다(새 배포 환경을 구성하면 주소를 바꾼다) | — |
 
 `API_BASE_URL` 을 주면 phase 주소 대신 쓴다(에뮬레이터는 `http://10.0.2.2:<포트>/api/v1`).
 
@@ -83,9 +83,8 @@ npm start                    # http://localhost:4010 — 끄려면 Ctrl+C
 - 위젯 테스트도 같은 `examples.json` 을 기본 응답으로 쓴다(`test/support/fake_api.dart`).
 - 요청 형식은 검사한다. `X-User-Id` 없이 부르거나 body 가 스키마와 다르면 4xx 가 온다.
 - CORS 가 열려 있어 **웹에서도** 붙는다.
-- **BE API 가 바뀌면** dev BE 를 띄운 상태에서 `npm run update-spec` 으로 `openapi.json` 을 새로 받고,
-  응답 모양이 바뀐 곳은 `examples.json` 도 고친다. **떠 있는 BE 의 스키마를 받으므로**, develop 을 받은 뒤
-  BE 이미지를 먼저 다시 빌드한다(`docker compose ... up -d --build`, [2. BE 띄우기](#2-be-띄우기-docker)). 안 그러면 옛 스키마가 온다.
+- **BE API 가 바뀌면** `openapi.json` 과 `examples.json` 을 손으로 고친다. Java BE 는 OpenAPI 문서를 내지 않아
+  `npm run update-spec` 은 더 쓸 수 없다.
 
 ### 웹
 
@@ -110,37 +109,28 @@ flutter run -d chrome --web-port=5555     # 또는 -d edge. 포트를 고정하�
 
 #### B. 실제 BE 로 확인하기 (dev — Docker BE)
 
-**1. BE 띄우기** — Docker Desktop 을 먼저 실행한다. 이미 떠 있으면 4번만 확인한다.
+**1. BE 띄우기** — Docker Desktop 을 먼저 실행한다. 이미 떠 있으면 3번만 확인한다.
+스키마는 api 가 뜰 때 만든다. 처음 빌드는 평가용 웹까지 만들어 오래 걸린다.
 
 ```powershell
 cd infra
-docker compose -f docker-compose.yml -f docker-compose.ai-stub.yml -f docker-compose.be.yml up -d --build
+docker compose -f docker-compose.java-only.yml up -d --build
 ```
 
-**2. DB 마이그레이션** — 처음 한 번, 그리고 BE 에 마이그레이션이 추가될 때마다.
-
-```powershell
-# infra 폴더에서 실행
-$backend = (Resolve-Path ..\backend).Path
-docker run --rm --network infra_default -v "${backend}:/src" -w /src `
-  -e DB_URL=db:5432/glp1_dev -e DB_USER=glp1 -e DB_PASSWORD=glp1_local_dev `
-  glp1-be alembic upgrade head
-```
-
-**3. 음식 DB 넣기** — 처음 한 번. 안 넣으면 영양 정보 검색이 늘 빈 목록이고 양·질 점수가 나오지 않는다.
+**2. 음식 DB 넣기** — 처음 한 번. 안 넣으면 영양 정보 검색이 늘 빈 목록이고 양·질 점수가 나오지 않는다.
 
 ```powershell
 # infra 폴더에서 실행 (33만 건, 1~2분). PowerShell 은 `<` 를 못 써서 cmd 로 넘긴다.
-cmd /c "docker exec -i glp1-db pg_restore -U glp1 -d glp1_dev --data-only --no-owner < seed\food_refs_20260828.dump"
+cmd /c "docker compose -f docker-compose.java-only.yml exec -T db pg_restore -U glp1 -d glp1_dev --data-only --no-owner < seedood_refs_20260828.dump"
 ```
 
-**4. 확인**
+**3. 확인**
 
 ```powershell
-curl http://127.0.0.1:8000/health     # {"status":"ok"}
+curl http://127.0.0.1:8000/health/ready
 ```
 
-**5. 앱 실행** — 브라우저 보안 검사를 끈 테스트용 크롬으로 띄운다. BE 에 CORS 설정이 없어 그냥 띄우면
+**4. 앱 실행** — 브라우저 보안 검사를 끈 테스트용 크롬으로 띄운다. BE 에 CORS 설정이 없어 그냥 띄우면
 브라우저가 요청을 막는다(`NETWORK_ERROR`). Flutter 가 띄우는 크롬에만 적용되고 평소 쓰는 크롬과는
 별개다 — **이 창에서 다른 사이트는 열지 않는다.**
 
@@ -156,9 +146,9 @@ dev 주소가 `localhost` 가 아니라 `127.0.0.1` 인 이유: 윈도우 크롬
 
 | 증상 | 해결 |
 |---|---|
-| "서버에 연결하지 못했어요" | BE 가 꺼져 있다. PC 절전 뒤 DB 컨테이너가 꺼지면 `docker start glp1-db` 후 `docker restart glp1-api glp1-worker` |
+| "서버에 연결하지 못했어요" | BE 가 꺼져 있다. `infra` 폴더에서 `docker compose -f docker-compose.java-only.yml up -d` |
 | 포트가 이미 쓰이고 있다는 오류 | 다른 `flutter run` 이 그 포트를 쓰는 중이다. 그 터미널에서 `q` 로 끄거나 `--web-port` 를 바꾼다 |
-| 영양 정보 검색이 늘 비어 있음 | B-3 음식 DB 를 안 넣었다 |
+| 영양 정보 검색이 늘 비어 있음 | B-2 음식 DB 를 안 넣었다 |
 | `ios/Flutter/ephemeral` 경로 오류 | 그 폴더를 지우고 다시 실행한다 |
 | 회원가입부터 다시 보고 싶음 | 개발자도구(F12) → Application → Local Storage 를 지우고 새로고침. `flutter run` 이 띄운 크롬은 매번 새 프로필이라 새로 띄워도 된다 |
 
@@ -204,44 +194,32 @@ flutter devices        # 예: SM S928N (mobile) • R3CX804GY4F • android-arm6
 
 #### 2. BE 띄우기 (Docker)
 
-Python 을 따로 깔지 않고 전부 Docker 로 띄운다. **Docker Desktop 을 먼저 실행**해 둔다.
+전부 Docker 로 띄운다. **Docker Desktop 을 먼저 실행**해 둔다.
 
 ```powershell
 cd infra
-docker compose -f docker-compose.yml -f docker-compose.ai-stub.yml -f docker-compose.be.yml up -d --build
+docker compose -f docker-compose.java-only.yml up -d --build
 ```
 
-DB·AI 스텁·API(`:8000`)·워커 컨테이너 4개가 뜬다.
-
-**DB 마이그레이션** — BE 이미지에 `alembic/` 이 들어 있지 않아서, `backend/` 를 붙인 임시 컨테이너로 돌린다.
-처음 한 번, 그리고 BE 에 마이그레이션이 추가될 때마다:
-
-```powershell
-# infra 폴더에서 실행
-$backend = (Resolve-Path ..\backend).Path
-docker run --rm --network infra_default -v "${backend}:/src" -w /src `
-  -e DB_URL=db:5432/glp1_dev -e DB_USER=glp1 -e DB_PASSWORD=glp1_local_dev `
-  glp1-be alembic upgrade head
-```
+DB·AI 스텁·API(`:8000`)·워커 컨테이너 4개가 뜬다. 스키마는 api 가 뜰 때 만든다.
 
 **음식 DB(공공 식품영양성분 DB) 넣기** — 처음 한 번. 안 넣으면 음식 확인 화면의 영양 정보 검색이
-늘 빈 목록이고, 양·질 점수도 나오지 않는다(`backend/README.md` 참고):
+늘 빈 목록이고, 양·질 점수도 나오지 않는다([backend-java/README.md](../backend-java/README.md#공공-영양db) 참고):
 
 ```powershell
 # infra 폴더에서 실행 (33만 건, 1~2분). PowerShell 은 `<` 를 못 써서 cmd 로 넘긴다.
-cmd /c "docker exec -i glp1-db pg_restore -U glp1 -d glp1_dev --data-only --no-owner < seed\food_refs_20260828.dump"
+cmd /c "docker compose -f docker-compose.java-only.yml exec -T db pg_restore -U glp1 -d glp1_dev --data-only --no-owner < seedood_refs_20260828.dump"
 ```
 
 확인:
 
 ```powershell
-curl http://localhost:8000/health     # {"status":"ok"}
+curl http://localhost:8000/health/ready
 ```
 
-> AI 는 아직 스텁이라 무엇을 올려도 "참치김밥 · 삶은 계란"으로 인식하고, 자동으로 영양 정보를 붙이지
-> 못한다. 음식 확인 화면에서 "찾아서 고르기"로 고르면 점수가 나온다.
-> 내리기: `docker compose -f docker-compose.ai-stub.yml -f docker-compose.be.yml down`
-> (`--remove-orphans` 는 DB 컨테이너까지 지우니 쓰지 않는다 — `infra/README.md` 참고)
+> AI 는 기본이 스텁이라 무엇을 올려도 "참치김밥 · 삶은 계란"으로 인식하고, 자동으로 영양 정보를 붙이지
+> 못한다. 음식 확인 화면에서 "찾아서 고르기"로 고르면 점수가 나온다. 실제 AI 는 [infra/README.md](../infra/README.md#실제-ai-로).
+> 내리기: `docker compose -f docker-compose.java-only.yml down`
 
 #### 3. 폰에서 PC 서버로 연결 (`adb reverse`)
 
@@ -263,7 +241,7 @@ cd frontend
 flutter run -d <device-id> --dart-define=APP_PHASE=dev
 ```
 
-첫 빌드는 몇 분 걸린다. 서버에 요청이 들어오는지는 `docker logs -f glp1-api` 로 본다.
+첫 빌드는 몇 분 걸린다. 서버에 요청이 들어오는지는 `infra` 폴더의 `docker compose -f docker-compose.java-only.yml logs -f api` 로 본다.
 
 > ⚠️ **경로에 한글이 있으면 Android 빌드가 실패한다.**
 > `Your project path contains non-ASCII characters` — Gradle(Android 플러그인)이 막는다.
@@ -287,7 +265,7 @@ flutter run -d <device-id> --dart-define=APP_PHASE=dev
 | 회원가입부터 다시(로그아웃) | `& $adb shell pm clear com.ktc4.chungnam5.frontend` → 앱 다시 실행. 기기에 저장된 사용자 ID 만 지워진다(서버 DB 의 계정은 남음) |
 | 앱 다시 켜기 | `& $adb shell monkey -p com.ktc4.chungnam5.frontend -c android.intent.category.LAUNCHER 1` |
 | "Lost connection to device" | 케이블이 빠졌거나 화면이 꺼져 디버그 연결이 끊긴 것. 앱은 계속 쓸 수 있지만 **`adb reverse` 를 다시 걸어야** 서버에 닿는다. 핫 리로드가 필요하면 `flutter run` 을 다시 |
-| DB 를 비우고 처음부터 | `docker compose -f docker-compose.yml down -v` 후 2단계부터 다시(볼륨까지 지운다) |
+| DB 를 비우고 처음부터 | `docker compose -f docker-compose.java-only.yml down -v` 후 2단계부터 다시(볼륨까지 지운다) |
 
 ### 데스크톱
 
