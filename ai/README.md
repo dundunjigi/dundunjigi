@@ -167,18 +167,18 @@ curl http://127.0.0.1:8002/health
 | BE 실행 위치 | 실제 AI 연결 설정 |
 | --- | --- |
 | BE·AI 모두 호스트 | BE 환경변수 `AI_SERVICE_BASE_URL=http://localhost:8002` |
-| BE·AI 모두 저장소 Compose | `BE_AI_SERVICE_BASE_URL=http://ai:8000`으로 BE Compose 실행 |
+| BE·AI 모두 저장소 Compose | `BE_AI_SERVICE_BASE_URL=http://ai:8000` 과 두 Compose 파일을 함께 `-f` 로 |
 
-BE의 DB·마이그레이션 등은 [backend-java/README.md](../backend-java/README.md)에 따라 준비한다.
-준비된 BE Compose를 실제 AI에 연결하는 명령은 다음과 같다(macOS · Linux).
+BE 실행은 [backend-java/README.md](../backend-java/README.md#실행) · [infra/README.md](../infra/README.md#전체-띄우기) 를 따른다.
+BE 전체 구성을 실제 AI 에 연결하는 명령은 다음과 같다(macOS · Linux).
 
 ```bash
-BE_AI_SERVICE_BASE_URL=http://ai:8000 docker compose -f infra/docker-compose.be.yml up -d
+BE_AI_SERVICE_BASE_URL=http://ai:8000 docker compose   -f infra/docker-compose.java-only.yml -f infra/docker-compose.ai.yml up -d --build
 ```
 
 BE의 기본 연결 대상은 ai-stub다. 컨테이너 간에는 호스트 포트 대신 서비스 이름을 쓴다.
 BE가 넘기는 이미지 URL도 AI가 접근할 수 있어야 한다.
-BE Compose의 `LOCAL_STORAGE_BASE_URL` 기본값은 `http://api:8000/media`다.
+BE Compose의 `LOCAL_STORAGE_BASE_URL` 은 `http://api:8000/media`다.
 
 ## 환경변수와 모델 호출
 

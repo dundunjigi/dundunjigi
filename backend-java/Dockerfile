@@ -1,11 +1,10 @@
 # BE (Java) — api 와 worker 가 같은 이미지다. worker 는 SPRING_PROFILES_ACTIVE=worker
 #
 # 끝 단계가 둘이다.
-#   app     : BE 만. 지금의 compose 가 쓴다 (target: app 을 꼭 준다 — 마지막 단계는 release 다)
+#   app     : BE 만 (마지막 단계는 release 라서 BE 만 필요하면 target: app 을 꼭 준다)
 #   release : app + 평가용 웹(/srv/web). frontend 폴더를 추가 빌드 컨텍스트(이름: frontend)로 받는다.
-#             이 단계를 쓰는 compose 가 additional_contexts 로 줘야 한다(지금은 쓰는 compose 가 없다)
+#             이 단계를 쓰는 compose(infra/docker-compose.java-only.yml)가 additional_contexts 로 준다
 
-# 이 단계는 backend/Dockerfile 과 같아야 한다(Flutter 버전 포함). Python 삭제(M6b) 전까지 둘 다 둔다.
 # ── 평가용 웹 ─────────────────────────────────────────────────
 FROM debian:bookworm-slim AS web
 
@@ -61,7 +60,7 @@ COPY --from=build /src/build/libs/*.jar app.jar
 # 컨테이너 메모리 한도(compose mem_limit) 안에서 힙을 잡는다
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
 
-# 배포마다 바뀌므로 맨 끝에 둔다. deploy.sh 가 git 에서 읽어 넘기고 /health 가 그대로 낸다.
+# 배포마다 바뀌므로 맨 끝에 둔다. 빌드할 때 넘기면 /health 가 그대로 낸다.
 ARG GIT_SHA=""
 ARG APP_VERSION=""
 ENV GIT_SHA=$GIT_SHA \

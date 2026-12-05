@@ -17,8 +17,7 @@
 | 디렉터리 | 파트 코드 | 정본 |
 |---|---|---|
 | `frontend/` | `FE` | [frontend/README.md](frontend/README.md) |
-| `backend/` | `BE` | [backend/README.md](backend/README.md) · 트랜잭션 규약 `backend/app/crud/__init__.py` |
-| `backend-java/` | `BE` | [backend-java/README.md](backend-java/README.md) · 규칙 정본은 backend/README.md (전환 중) |
+| `backend-java/` | `BE` | [backend-java/README.md](backend-java/README.md) · 레이어 규칙은 `arch/LayerRulesTest` |
 | `ai/` | `AI` | [ai/README.md](ai/README.md) · eval [ai/evals/README.md](ai/evals/README.md) |
 | `ai-stub/` | `BE` | BE ↔ AI 계약 `ai-stub/schemas.py` |
 | `infra/` | `INFRA` | [infra/README.md](infra/README.md) |
@@ -34,13 +33,13 @@
 ## 자주 쓰는 명령
 
 ```bash
-cd backend && pytest -q          # Testcontainers 로 Postgres 를 띄운다 → Docker 가 켜져 있어야 한다
 cd backend-java && ./gradlew test   # Testcontainers 로 Postgres 를 띄운다(스키마는 Flyway) → Docker 필요
 cd ai && python -m pytest -q     # 모델 호출은 모킹 — 키 불필요. CI(AI tests)와 같은 명령
 cd frontend && flutter analyze && flutter test
 ```
 
-- 스키마의 정본은 `backend-java/src/main/resources/db/migration/`(Flyway)다. 적용된 파일은 고치지 않고 새 버전 파일을 더한다. Alembic(`backend/alembic/`)은 동결했다 — `backend/` 를 지우기 전까지는 스키마를 바꾸지 않는다([backend-java/README.md](backend-java/README.md)).
+- 스키마의 정본은 `backend-java/src/main/resources/db/migration/`(Flyway)다. 적용된 파일은 고치지 않고 새 버전 파일을 더한다([backend-java/README.md](backend-java/README.md)).
+- 옛 Python BE 와 배포 구성은 태그 `python-backend-final` 에 있다.
 - 로컬 실행 · 포트 · `.env` 설정은 [README.md](README.md#로컬-실행) 를 따른다.
 
 ---
@@ -93,14 +92,14 @@ hotfix/{요약}                     hotfix/fe-checkin-photo
 ## PR · 머지 흐름
 
 ```
-작업 브랜치 ──PR──▶ develop ──(스테이징)──▶ develop → main PR(팀 리뷰) ──▶ 버전 태그 push ──▶ 운영 배포
+작업 브랜치 ──PR──▶ develop ──PR(팀 리뷰)──▶ main
 ```
 
 - `main` · `develop` 에 직접 push 하지 않는다.
 - 팀 내부 PR(→ `develop`)은 같은 파트 1명 승인 후 머지한다.
 - 릴리스 PR(`develop` → `main`)은 base 를 `main` 으로 직접 바꿔서 연다 (GitHub 기본값은 `develop`).
-- `hotfix/…` 는 `develop` 으로 PR 하고, 운영에 바로 내보내야 하면 `main` 에도 PR 한다.
-- 운영 배포는 `main` 의 버전 태그(`vYYYY.MM.DD`)로만 한다 — [README.md](README.md#배포).
+- `hotfix/…` 는 `develop` 으로 PR 하고, 바로 내보내야 하면 `main` 에도 PR 한다.
+- 지금은 배포 환경이 없다. 새 환경을 구성할 때 배포 흐름을 다시 정한다 — [README.md](README.md#배포).
 
 ## 건드리지 않는 것
 
