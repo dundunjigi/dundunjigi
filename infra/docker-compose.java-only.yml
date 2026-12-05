@@ -1,12 +1,14 @@
-# Java BE 단독 구성 — Python API · 워커 없이 전체 흐름을 로컬에서 확인한다.
+# 로컬에서 전체 흐름을 돌리는 표준 구성 — DB · BE api · BE 워커 · AI.
 #
 #   cd infra
 #   docker compose -f docker-compose.java-only.yml up -d --build
 #
 # 프로젝트 이름(glp1-java-only)과 볼륨이 따로라 다른 로컬 compose 의 DB · 컨테이너를 건드리지 않는다.
-# 처음 한 번의 시드 복원 · 확인 스크립트는 infra/README.md 「Java 단독 확인」.
+# 처음 한 번의 시드 복원 · 확인 스크립트는 infra/README.md 「전체 띄우기」.
 #
-# AI 는 스텁(ai-stub)이다. 스키마는 api 가 기동할 때 Flyway 로 만든다. Alembic 으로 만든 기존 볼륨은 데이터를 둔 채 넘겨받는다.
+# AI 는 기본이 스텁(ai-stub)이다. 실제 AI(LLM 호출)에 붙이려면:
+#   BE_AI_SERVICE_BASE_URL=http://ai:8000 docker compose -f docker-compose.java-only.yml -f docker-compose.ai.yml up -d --build
+# 스키마는 api 가 기동할 때 Flyway 로 만든다. Alembic 으로 만든 기존 볼륨은 데이터를 둔 채 넘겨받는다.
 
 name: glp1-java-only
 
@@ -18,7 +20,8 @@ x-java-env: &java-env
   STORAGE_TYPE: local
   # AI 가 사진을 받아 가는 주소. 서비스 이름 api 가 그대로 DNS 이름이 된다
   LOCAL_STORAGE_BASE_URL: http://api:8000/media
-  AI_SERVICE_BASE_URL: http://ai-stub:8000
+  # 기본은 스텁. 실제 AI 는 위 머리 주석
+  AI_SERVICE_BASE_URL: ${BE_AI_SERVICE_BASE_URL:-http://ai-stub:8000}
 
 services:
   db:
@@ -46,7 +49,8 @@ services:
     image: glp1-java-only-be
     environment: *java-env
     ports:
-      - "127.0.0.1:${JAVA_ONLY_PORT:-8000}:8000"
+      # 인증이 없다 — 휴대폰에서 붙을 때만, 믿을 수 있는 네트워크에서 JAVA_ONLY_BIND=0.0.0.0
+      - "${JAVA_ONLY_BIND:-127.0.0.1}:${JAVA_ONLY_PORT:-8000}:8000"
     volumes:
       - media:/srv/var/media
     mem_limit: 512m
