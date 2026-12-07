@@ -53,6 +53,15 @@ logging:
     # Tomcat 은 요청 줄에 못 쓰는 글자가 있으면 그 경로를 통째로 INFO(반복은 DEBUG)로 남긴다. 오류 로그는 남긴다.
     org.apache.coyote.http11.Http11Processor: WARN
 
+management:
+  server:
+    # api 포트(8000)와 분리한다. Caddy 는 8000 만 내보내므로 바깥에서 닿지 않는다
+    port: ${MANAGEMENT_PORT:8081}
+  endpoints:
+    web:
+      exposure:
+        # 운영 기본값. 성능테스트는 perf compose 가 환경변수로 prometheus 를 더한다
+        include: health
 server:
   # Python api 와 같은 컨테이너 포트. 호스트에서 둘을 함께 띄우면 SERVER_PORT 로 바꾼다.
   port: ${SERVER_PORT:8000}

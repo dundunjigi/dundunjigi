@@ -23,6 +23,8 @@ dependencies {
 	runtimeOnly("org.flywaydb:flyway-database-postgresql")
 	implementation("org.springframework.boot:spring-boot-starter-validation")
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	implementation("org.springframework.boot:spring-boot-starter-actuator")
+	runtimeOnly("io.micrometer:micrometer-registry-prometheus")
 	implementation(platform("software.amazon.awssdk:bom:2.59.16"))
 	implementation("software.amazon.awssdk:s3") {
 		exclude(group = "software.amazon.awssdk", module = "netty-nio-client")
@@ -47,6 +49,8 @@ tasks.named<Jar>("jar") {
 
 tasks.withType<Test> {
 	useJUnitPlatform()
+	// RANDOM_PORT 테스트 컨텍스트가 여럿 떠도 management 포트(운영 8081)가 겹치지 않게 한다
+	systemProperty("management.server.port", "0")
 	// 녹화 재생(기본) · update. 지원 코드는 test/.../support/recording
 	systemProperty("recordings", providers.gradleProperty("recordings").getOrElse("replay"))
 	inputs.property("recordings", providers.gradleProperty("recordings").getOrElse("replay"))
