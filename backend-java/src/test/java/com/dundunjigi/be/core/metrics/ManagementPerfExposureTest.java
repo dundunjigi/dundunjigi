@@ -45,6 +45,8 @@ class ManagementPerfExposureTest {
         String metrics = get(managementPort, "/actuator/prometheus").body();
 
         assertThat(metrics).contains("http_server_requests_seconds_bucket");
+        assertThat(metrics).contains("uri=\"/media/**\"");
+        assertThat(metrics).contains("uri=\"/api/v1/meals/{mealId}\"");
         assertThat(metrics).contains("hikaricp_connections_active");
         assertThat(metrics).doesNotContain(KEY_MARKER);
         assertThat(metrics).doesNotContain(MEAL_ID);
