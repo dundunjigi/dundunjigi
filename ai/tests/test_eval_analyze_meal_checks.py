@@ -4,14 +4,11 @@
 테스트 이름의 `r<번호>` 는 계획 §6-1 명세표 행 번호다 (행 28 · 30 은 §11-2 에서 삭제, 행 29 는 29a · 29b 로 나뉨).
 
 팩토리 축(`no_phantom_food` · `no_missing_food` · `standard_name`)은 사진 라벨을 넣어 만든 Check 로 판정한다.
-g 단위 사본(`GRAM_UNITS`)은 BE `backend/app/services/meal.py` 를 **import 하지 않고** AST 로 읽어 비교한다 —
-ai 는 BE 에 의존하지 않는다(절대 규칙 1). BE 파일이 없으면 skip 이 아니라 실패한다.
+g 단위 사본(`GRAM_UNITS`)은 BE 가 소유한 `backend-java/contract/be-rules.json` 과 비교한다 —
+ai 는 BE 에 의존하지 않는다(절대 규칙 1). 파일이 없으면 skip 이 아니라 실패한다.
 """
 
 from __future__ import annotations
-
-import ast
-from pathlib import Path
 
 import pytest
 
@@ -30,9 +27,7 @@ from evals.analyze_meal_checks import (
     non_food_empty,
     standard_name,
 )
-
-_REPO = Path(__file__).resolve().parents[2]
-_BE_MEAL = _REPO / "backend" / "app" / "services" / "meal.py"
+from tests import be_rules
 
 # 사진 라벨 — 팩토리 축에 묶는 값. 행 15 · 16 이 같은 라벨로 양방향을 본다
 _NON_FOODS = ["그릇", "젓가락", "쟁반", "뚝배기", "공기"]
@@ -657,59 +652,13 @@ def test_r32_factory_check_name_is_axis_id(factory, label):
 # ─────────────────────────── GRAM_UNITS ↔ BE 정본 ───────────────────────────
 
 
-def _read(path: Path) -> str:
-    """BE 소스를 읽는다. 파일이 없으면 FileNotFoundError 그대로 — skip 하지 않는다."""
-    return path.read_text(encoding="utf-8")
-
-
-def _assignments(source: str) -> dict[str, ast.expr]:
-    """최상위 `X = ...` · `X: T = ...` 의 이름 → 값 식."""
-    found: dict[str, ast.expr] = {}
-    for node in ast.parse(source).body:
-        if isinstance(node, ast.Assign):
-            for target in node.targets:
-                if isinstance(target, ast.Name):
-                    found[target.id] = node.value
-        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.value:
-            found[node.target.id] = node.value
-    return found
-
-
-def _eval_set(node: ast.expr, names: dict[str, ast.expr], seen: frozenset[str] = frozenset()) -> frozenset[str]:
-    """문자열 Set 리터럴 · 같은 파일 이름 · `|` 만 해석한다. 모르는 식은 ValueError — 조용히 빈 집합을 내지 않는다."""
-    if isinstance(node, ast.Set):
-        values = [element.value for element in node.elts if isinstance(element, ast.Constant)]
-        if len(values) != len(node.elts) or not all(isinstance(v, str) for v in values):
-            raise ValueError(f"문자열 상수가 아닌 원소가 있다: {ast.dump(node)}")
-        return frozenset(values)
-    if isinstance(node, ast.Name):
-        if node.id in seen or node.id not in names:
-            raise ValueError(f"이름 {node.id!r} 를 이 파일에서 해석할 수 없다")
-        return _eval_set(names[node.id], names, seen | {node.id})
-    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
-        return _eval_set(node.left, names, seen) | _eval_set(node.right, names, seen)
-    raise ValueError(f"해석하지 않는 식: {ast.dump(node)}")
-
-
-def _be_gram_units(source: str) -> frozenset[str]:
-    """BE `_GRAM_UNITS | _MILLILITRE_UNITS` 의 값. 둘 중 하나라도 없으면 LookupError."""
-    names = _assignments(source)
-    for name in ("_GRAM_UNITS", "_MILLILITRE_UNITS"):
-        if name not in names:
-            raise LookupError(f"상수 {name!r} 가 없다")
-    union = ast.BinOp(left=ast.Name(id="_GRAM_UNITS"), op=ast.BitOr(), right=ast.Name(id="_MILLILITRE_UNITS"))
-    return _eval_set(union, names)
-
-
 def test_r33_gram_units_match_be_to_grams_units():
-    """행 33 — `GRAM_UNITS` 가 BE `_GRAM_UNITS | _MILLILITRE_UNITS` 와 같다 (AST 판독, import 없음).
+    """행 33 — `GRAM_UNITS` 가 기준값 파일의 g · ml 단위와 같다.
 
-    BE `to_grams` 가 단위를 늘리거나 줄였는데 사본을 안 맞추면, 채점에 반영되는 답을 실패로(또는 반대로) 센다.
-    BE 파일이 없으면 FileNotFoundError 로 실패한다 — skip 하지 않는다.
+    BE 가 단위를 늘리거나 줄였는데 사본을 안 맞추면, 채점에 반영되는 답을 실패로(또는 반대로) 센다.
     """
-    be = _be_gram_units(_read(_BE_MEAL))
-    assert be, "BE 단위 집합이 비었다 — 판독기를 의심한다"
-    assert GRAM_UNITS == be
+    rules = be_rules.load()
+    assert GRAM_UNITS == be_rules.texts(rules, "gramUnits") | be_rules.texts(rules, "millilitreUnits")
 
 
 # ─────────────────────────── 팩토리 축 — 값 비교 ───────────────────────────

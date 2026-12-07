@@ -145,8 +145,8 @@ flutter build web --release --base-href /web/
 |---|---|---|---|
 | `local` (기본) | `localhost:4010` — `frontend/mock` 의 mock 서버(고정 응답) | 없음 | 서버 없이 화면 보기 |
 | `dev` | `127.0.0.1:8000` — 내 PC Docker BE | 없음 | 실제 BE 로 개발 |
-| `staging` | `https://glp1-staging.duckdns.org/api/v1` — develop 코드, 운영과 DB·사진 분리 | 스테이징 키 | 머지된 변경 확인·시험 데이터 |
-| `prod` | `https://glp1-demo.duckdns.org/api/v1` — main 코드 | 운영 키 | 데모·평가 |
+| `staging` | `https://glp1-staging.duckdns.org/api/v1` — **지금은 서버가 없다** | 스테이징 키 | 새 배포 환경을 구성하면 주소를 바꾼다 |
+| `prod` | `https://glp1-demo.duckdns.org/api/v1` — **지금은 서버가 없다** | 운영 키 | 새 배포 환경을 구성하면 주소를 바꾼다 |
 
 ```bash
 flutter run --dart-define=APP_PHASE=dev

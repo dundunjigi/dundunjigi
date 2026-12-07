@@ -2,7 +2,7 @@
 #
 #   docker compose -f docker-compose.ai-stub.yml up -d
 #
-# BE API 가 8000 을 쓰므로 8001 로 띄운다.
+# BE API 가 8000 을 쓰므로 8001 로 띄운다. 호스트에서 bootRun 할 때 쓴다(전체 흐름은 docker-compose.java-only.yml 에 스텁이 들어 있다).
 # BE 쪽 .env: AI_SERVICE_BASE_URL=http://localhost:8001
 
 services:

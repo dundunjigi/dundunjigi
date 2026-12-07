@@ -1,0 +1,110 @@
+spring:
+  application:
+    name: backend-java
+  # backend/.env 와 같은 KEY=VALUE 형식. 없으면 무시한다. 운영은 compose 가 환경변수로 준다.
+  config:
+    import: optional:file:.env[.properties]
+  jackson:
+    deserialization:
+      # Python 요청 스키마는 extra="forbid" — 오타 필드를 조용히 버리지 않는다
+      fail-on-unknown-properties: true
+      # pydantic 은 2.5 를 정수 필드에 넣으면 422 다. Jackson 기본은 잘라서 2 로 받는다
+      accept-float-as-int: false
+  servlet:
+    multipart:
+      # 파트를 컨트롤러가 getParts() 할 때 읽는다 — 파싱 오류 · 크기 초과가 Python 처럼 본문 검증 순서 안에서 난다
+      resolve-lazily: true
+      # 파일 하나의 한도는 두지 않는다 — 10MB 초과 판정은 MealInputParser 가 Python 과 같은 422 메시지로 한다
+      max-file-size: -1
+      # Caddy 가 12MB 에서 자른다. 그보다 크면 MaxUploadSizeExceededException → 10MB 메시지 422 (Caddy 뒤에서는 도달하지 않는다)
+      max-request-size: 12MB
+      # 1MB 를 넘는 파트는 임시 디스크에 둔다 (Starlette 의 SpooledTemporaryFile 과 같은 생각). 512m 컨테이너
+      file-size-threshold: 1MB
+  flyway:
+    # 스키마는 db/migration 의 SQL 이 만든다. 기존 Alembic DB 판정은 core.config.FlywayConfig.
+    # Python 과 DB 를 함께 쓰는 compose 는 SPRING_FLYWAY_ENABLED=false 로 끈다(Alembic 이 만든다)
+    enabled: true
+    # 지정하지 않으면 기록 테이블이 current_schema() 에 생겨, DB 사용자 이름의 스키마가 있으면 FlywayConfig 의 판정(public)과 어긋난다
+    default-schema: public
+    # Alembic DB 를 넘겨받을 때 V1 까지 적용한 것으로 표시한다
+    baseline-version: 1
+  jpa:
+    # 컨트롤러에서 lazy loading 이 일어나지 않게 한다. 서비스 경계 밖으로는 DTO 만 나간다.
+    open-in-view: false
+    show-sql: ${DB_ECHO:false}
+    hibernate:
+      # 스키마는 Flyway 가 만든다. Java 는 어긋나면 기동하지 않을 뿐 Hibernate 로 DDL 을 만들지 않는다.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+logging:
+  level:
+    # SQL 오류 메시지에 바인딩 값 · 키 값이 섞인다. 원인은 GlobalExceptionHandler 가 클래스 이름으로 남긴다.
+    org.hibernate.engine.jdbc.spi.SqlExceptionHelper: OFF
+    # 컨트롤러 밖(필터)에서 난 예외를 Tomcat 이 메시지 · 스택째 남긴다. WrappedErrorController 가 클래스 이름으로 남긴다.
+    # 실제로 남기는 건 자식 로거 ContainerBase.[엔진].[localhost].[/].[dispatcherServlet] 인데, 내장 Tomcat 엔진 이름은
+    # 고정이 아니다(JVM 에 여럿 뜨면 Tomcat, Tomcat-1, …). 이름에 묶이지 않게 부모 로거를 끈다.
+    org.apache.catalina.core.ContainerBase: OFF
+    # 정적 파일 처리기는 거절한 경로(= 이미지 키)를 경고로 남긴다
+    org.springframework.web.servlet.resource: "OFF"
+    # Tomcat 은 요청 줄에 못 쓰는 글자가 있으면 그 경로를 통째로 INFO(반복은 DEBUG)로 남긴다. 오류 로그는 남긴다.
+    org.apache.coyote.http11.Http11Processor: WARN
+
+server:
+  # Python api 와 같은 컨테이너 포트. 호스트에서 둘을 함께 띄우면 SERVER_PORT 로 바꾼다.
+  port: ${SERVER_PORT:8000}
+  # 정적 파일(/web)의 글자 파일에 Python(Starlette)처럼 charset 을 붙인다
+  mime-mappings:
+    html: text/html;charset=utf-8
+    css: text/css;charset=utf-8
+    js: text/javascript;charset=utf-8
+    mjs: text/javascript;charset=utf-8
+  tomcat:
+    # multipart 본문 한도 안에서는 컨트롤러가 텍스트 파트별 1MB 한도를 판정한다.
+    max-http-form-post-size: 12MB
+    # 큰 본문을 거절한 뒤에도 끝까지 읽어 연결을 끊지 않는다 (클라이언트가 응답을 받게)
+    max-swallow-size: 13MB
+
+app:
+  env: ${APP_ENV:local}
+  version: ${APP_VERSION:}
+  git-sha: ${GIT_SHA:}
+  # 평가용 웹 빌드 위치. 이미지 WORKDIR(/srv) 기준 → /srv/web. 폴더가 없으면 /web 을 열지 않는다
+  web-dir: web
+
+db:
+  url: ${DB_URL:}
+  user: ${DB_USER:}
+  password: ${DB_PASSWORD:}
+  pool-size: ${DB_POOL_SIZE:5}
+  max-overflow: ${DB_MAX_OVERFLOW:10}
+
+queue:
+  poll-interval-sec: ${QUEUE_POLL_INTERVAL_SEC:1.0}
+  max-attempts: ${QUEUE_MAX_ATTEMPTS:3}
+  backoff-base-sec: ${QUEUE_BACKOFF_BASE_SEC:30}
+  lease-sec: ${QUEUE_LEASE_SEC:120}
+  worker-threads: ${QUEUE_WORKER_THREADS:4}
+  # Java 워커가 맡는 작업 타입. Python 워커는 이 타입을 빼고 집는다 (설계 M3a 2절)
+  java-task-types: ${JAVA_TASK_TYPES:}
+
+ai:
+  service-base-url: ${AI_SERVICE_BASE_URL:http://localhost:8001}
+  # 분석은 10~30초 걸린다 (Python AiSettings 와 같은 값)
+  timeout-sec: ${AI_TIMEOUT_SEC:45.0}
+  # ai-stub 실패 경로 손잡이. 로컬에서만 채운다
+  stub-scenario: ${AI_STUB_SCENARIO:}
+
+storage:
+  # local | s3. s3 면 S3_BUCKET 필수 (없으면 기동 실패 — Python StorageSettings 와 같다)
+  type: ${STORAGE_TYPE:local}
+  local-base-url: ${LOCAL_STORAGE_BASE_URL:http://127.0.0.1:8000/media}
+  # 이미지 WORKDIR(/srv) 기준 → /srv/var/media. Python api 와 같은 볼륨을 같은 경로에 붙인다
+  local-dir: ${LOCAL_STORAGE_DIR:var/media}
+  s3-bucket: ${S3_BUCKET:}
+  # 서울 고정 — 팀 계정은 다른 리전 요청을 SCP 로 막는다
+  s3-region: ${S3_REGION:ap-northeast-2}
+  s3-presign-expires-sec: ${S3_PRESIGN_EXPIRES_SEC:3600}

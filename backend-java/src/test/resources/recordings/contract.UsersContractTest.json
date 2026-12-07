@@ -1,0 +1,1899 @@
+{
+  "(class)" : {
+    "at" : "2026-12-04T11:49:12.765273500Z",
+    "calls" : [ ]
+  },
+  "[method:create_nickname_64_code_points_with_emoji()]" : {
+    "at" : "2026-12-04T11:49:20.704454400Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"e32bd8a1-fd6a-45f9-8522-27e401ada1a6\",\"nickname\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:20.729974Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀a\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[method:create_returns_201_wrapped()]" : {
+    "at" : "2026-12-04T11:49:17.320769300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"e64af41b-c3ba-4439-9dd2-6d8ea4575507\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:17.345783Z\"},\"error\":null}",
+          "status" : 201
+        }
+      }
+    ]
+  },
+  "[method:create_without_content_type()]" : {
+    "at" : "2026-12-04T11:49:15.706338800Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : { },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[method:create_wrong_content_type()]" : {
+    "at" : "2026-12-04T11:49:18.666242700Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "text/plain"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[method:get_me()]" : {
+    "at" : "2026-12-04T11:49:15.282070900Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"0293ab36-3a16-459a-9831-45a0b813202f\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:15.304290Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/users/me",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"0293ab36-3a16-459a-9831-45a0b813202f\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:get_me_empty_header()]" : {
+    "at" : "2026-12-04T11:49:20.154817Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/users/me",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : ""
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 형식이 올바르지 않습니다.\"}}",
+          "status" : 401
+        }
+      }
+    ]
+  },
+  "[method:get_me_malformed_header()]" : {
+    "at" : "2026-12-04T11:49:17.905426300Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/users/me",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "not-a-uuid"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 형식이 올바르지 않습니다.\"}}",
+          "status" : 401
+        }
+      }
+    ]
+  },
+  "[method:get_me_python_style_uuid_forms()]" : {
+    "at" : "2026-12-04T11:49:15.772641Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/users/me",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{<uuid>}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"USER_NOT_FOUND\",\"message\":\"사용자를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "GET /api/v1/users/me",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "8b6f0c1e1d2a4c3b9e8f0a1b2c3d4e5f"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"USER_NOT_FOUND\",\"message\":\"사용자를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      }
+    ]
+  },
+  "[method:get_me_unknown_user()]" : {
+    "at" : "2026-12-04T11:49:18.161889200Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/users/me",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"USER_NOT_FOUND\",\"message\":\"사용자를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      }
+    ]
+  },
+  "[method:get_me_without_header()]" : {
+    "at" : "2026-12-04T11:49:18.560111600Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/users/me",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      }
+    ]
+  },
+  "[method:get_profile_path_is_405()]" : {
+    "at" : "2026-12-04T11:49:23.653350500Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/users/profile",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      }
+    ]
+  },
+  "[method:method_not_allowed()]" : {
+    "at" : "2026-12-04T11:49:12.956088900Z",
+    "calls" : [
+      {
+        "label" : "DELETE /api/v1/users/me",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      }
+    ]
+  },
+  "[method:options_goes_through_the_same_rules()]" : {
+    "at" : "2026-12-04T11:49:18.006892500Z",
+    "calls" : [
+      {
+        "label" : "OPTIONS /api/v1/users/me",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      },
+      {
+        "label" : "OPTIONS /api/v1/users/profile",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      }
+    ]
+  },
+  "[method:patch_all_fields()]" : {
+    "at" : "2026-12-04T11:49:15.936768900Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"1c75a0c9-ee0f-46e5-8573-590692bf604e\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:15.957060Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{\"nickname\":\"b\",\"heightCm\":160.04,\"weightKg\":60.005,\"baselineIntake\":500.5}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"1c75a0c9-ee0f-46e5-8573-590692bf604e\",\"nickname\":\"b\",\"heightCm\":160.0,\"weightKg\":60.01,\"baselineIntake\":500.5,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:patch_broken_json_without_header()]" : {
+    "at" : "2026-12-04T11:49:15.486656700Z",
+    "calls" : [
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{",
+          "headers" : {
+            "Content-Type" : "application/merge-patch+json"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{",
+          "headers" : {
+            "Content-Type" : "text/plain"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{",
+          "headers" : { },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      }
+    ]
+  },
+  "[method:patch_empty_body_object()]" : {
+    "at" : "2026-12-04T11:49:13.347004400Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"d5aef440-091c-4a97-8425-e09a78c0210e\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:13.371488Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"d5aef440-091c-4a97-8425-e09a78c0210e\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:patch_explicit_nulls()]" : {
+    "at" : "2026-12-04T11:49:20.250950600Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"b90a541d-b915-4a00-b7f9-bf53da7a43cd\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:20.278163Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{\"nickname\":null,\"heightCm\":null}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"b90a541d-b915-4a00-b7f9-bf53da7a43cd\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:patch_invalid_value_with_bad_header()]" : {
+    "at" : "2026-12-04T11:49:18.761503Z",
+    "calls" : [
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{\"heightCm\":-1}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      }
+    ]
+  },
+  "[method:patch_invalid_values()]" : {
+    "at" : "2026-12-04T11:49:23.227221300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"62fa9141-0830-4594-a5c7-b9d997276f37\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:23.260068Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{\"nickname\":\"\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{\"heightCm\":300.1}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{\"baselineIntake\":0}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{\"weightKg\":\"77\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"62fa9141-0830-4594-a5c7-b9d997276f37\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":77.0,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/users/me",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"62fa9141-0830-4594-a5c7-b9d997276f37\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":77.0,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:patch_nan_with_header()]" : {
+    "at" : "2026-12-04T11:49:13.075886800Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"6fa8245b-153e-41b2-8742-bc3cdbb23290\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:13.103798Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{\"heightCm\":NaN}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{\"nickname\":\"x\"} {}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[method:patch_partial_keeps_other_fields()]" : {
+    "at" : "2026-12-04T11:49:16.621942700Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"9978849c-5bb5-445b-9e40-f4cc344c27e2\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:16.649873Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{\"nickname\":\"새이름\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"9978849c-5bb5-445b-9e40-f4cc344c27e2\",\"nickname\":\"새이름\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:patch_typo_field()]" : {
+    "at" : "2026-12-04T11:49:12.772036100Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"3a034cf0-eea9-4b04-9788-903a75bab32c\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:12.791649Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{\"nickName\":\"x\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[method:patch_unknown_user()]" : {
+    "at" : "2026-12-04T11:49:23.098026700Z",
+    "calls" : [
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{\"nickname\":\"x\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"USER_NOT_FOUND\",\"message\":\"사용자를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      }
+    ]
+  },
+  "[method:patch_weight_adds_record()]" : {
+    "at" : "2026-12-04T11:49:16.233334700Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"99cb21b6-d4e8-471b-92f9-2d45321f9b2e\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:16.262468Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{\"weightKg\":77.1}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"99cb21b6-d4e8-471b-92f9-2d45321f9b2e\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":77.1,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/users/me",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"99cb21b6-d4e8-471b-92f9-2d45321f9b2e\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":77.1,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\"},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:patch_without_body_with_header()]" : {
+    "at" : "2026-12-04T11:49:20.900262400Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"435cf61f-c6db-4a8b-9f07-b12e323cf037\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:20.925994Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[method:upper_case_path()]" : {
+    "at" : "2026-12-04T11:49:20.489396500Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"fab17c4d-aa25-4ac2-b18a-1470376c563c\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:20.519668Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /API/V1/USERS/ME",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/API/V1/USERS/ME"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Not Found\"}}",
+          "status" : 404
+        }
+      }
+    ]
+  },
+  "[method:user_row_without_states()]" : {
+    "at" : "2026-12-04T11:49:22.921835400Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/user-states/latest",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/user-states/latest"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":null,\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/users/me",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"1991b260-e6dd-4e1c-8f8b-62afb21afa2e\",\"nickname\":\"z\",\"heightCm\":null,\"weightKg\":null,\"baselineIntake\":600.0,\"onboardingStatus\":\"PROFILE_REQUIRED\"},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:user_with_current_medication_is_ready()]" : {
+    "at" : "2026-12-04T11:49:18.300432800Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"4e9da236-55a9-492f-b44e-c7cba48a04f5\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:18.324891Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/users/me",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"4e9da236-55a9-492f-b44e-c7cba48a04f5\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"READY\"},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#10]" : {
+    "at" : "2026-12-04T11:49:22.135508800Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":\"174\",\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"12d4d3aa-4fdd-4910-9a3b-e6e52c84fb3e\",\"nickname\":\"a\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:22.158451Z\"},\"error\":null}",
+          "status" : 201
+        }
+      }
+    ]
+  },
+  "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#11]" : {
+    "at" : "2026-12-04T11:49:22.298217500Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":true,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#12]" : {
+    "at" : "2026-12-04T11:49:22.408930500Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":174,\"weightKg\":78.456,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"353a88cc-501c-44b0-a336-b48e77e96aa3\",\"nickname\":\"a\",\"heightCm\":174.0,\"weightKg\":78.46,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:22.432532Z\"},\"error\":null}",
+          "status" : 201
+        }
+      }
+    ]
+  },
+  "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#13]" : {
+    "at" : "2026-12-04T11:49:22.543496700Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":null,\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#14]" : {
+    "at" : "2026-12-04T11:49:22.635953700Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "[]",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#15]" : {
+    "at" : "2026-12-04T11:49:22.729515800Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#16]" : {
+    "at" : "2026-12-04T11:49:22.828434900Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:49:21.103302700Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:49:21.213230300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":0,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#3]" : {
+    "at" : "2026-12-04T11:49:21.318359200Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":300.1,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#4]" : {
+    "at" : "2026-12-04T11:49:21.425576900Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":300,\"weightKg\":500,\"baselineIntake\":10000}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"f4dfc091-d64c-4178-8f1f-477e1eaabe8e\",\"nickname\":\"a\",\"heightCm\":300.0,\"weightKg\":500.0,\"baselineIntake\":10000.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:21.454421Z\"},\"error\":null}",
+          "status" : 201
+        }
+      }
+    ]
+  },
+  "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#5]" : {
+    "at" : "2026-12-04T11:49:21.569029Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":174,\"weightKg\":500.01,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#6]" : {
+    "at" : "2026-12-04T11:49:21.676607400Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":10000.5}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#7]" : {
+    "at" : "2026-12-04T11:49:21.763726100Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":174,\"weightKg\":78.4}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#8]" : {
+    "at" : "2026-12-04T11:49:21.893610500Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650,\"weigthKg\":1}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_edge_bodies(java.lang.String)]/[test-template-invocation:#9]" : {
+    "at" : "2026-12-04T11:49:21.997935800Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":123,\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_json_content_type_variants(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:49:16.868033300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json; charset=utf-8"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"6fb76741-a8b7-4362-b3fc-5f7dabbe86ed\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:16.899064Z\"},\"error\":null}",
+          "status" : 201
+        }
+      }
+    ]
+  },
+  "[test-template:create_json_content_type_variants(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:49:17.022606300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/JSON"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"5c49b587-99c2-42ab-aae8-039a984f21b2\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:17.046591Z\"},\"error\":null}",
+          "status" : 201
+        }
+      }
+    ]
+  },
+  "[test-template:create_json_content_type_variants(java.lang.String)]/[test-template-invocation:#3]" : {
+    "at" : "2026-12-04T11:49:17.163648600Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"든든\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/vnd.api+json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"28d9a009-0838-42b2-b6ed-fabc36aa6e12\",\"nickname\":\"든든\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:17.192681Z\"},\"error\":null}",
+          "status" : 201
+        }
+      }
+    ]
+  },
+  "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#10]" : {
+    "at" : "2026-12-04T11:49:14.451222400Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":174,\"weightKg\":false,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#11]" : {
+    "at" : "2026-12-04T11:49:14.546746Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":[174],\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#12]" : {
+    "at" : "2026-12-04T11:49:14.654188500Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":{},\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#13]" : {
+    "at" : "2026-12-04T11:49:14.757730100Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":[\"a\"],\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#14]" : {
+    "at" : "2026-12-04T11:49:14.861889400Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":-0.0,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#15]" : {
+    "at" : "2026-12-04T11:49:14.961717400Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "null",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#16]" : {
+    "at" : "2026-12-04T11:49:15.078136300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "\"x\"",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#17]" : {
+    "at" : "2026-12-04T11:49:15.180382Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "1",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:49:13.591290600Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":\"NaN\",\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:49:13.652269900Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":\"Infinity\",\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#3]" : {
+    "at" : "2026-12-04T11:49:13.716142Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":\" 174 \",\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"9fb8f4d0-4b2b-4d51-a224-972bea44d842\",\"nickname\":\"a\",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:13.738443Z\"},\"error\":null}",
+          "status" : 201
+        }
+      }
+    ]
+  },
+  "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#4]" : {
+    "at" : "2026-12-04T11:49:13.810507300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":\"1e2\",\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"dd1130de-e176-4e49-8c3f-439297f3fd81\",\"nickname\":\"a\",\"heightCm\":100.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:13.828085Z\"},\"error\":null}",
+          "status" : 201
+        }
+      }
+    ]
+  },
+  "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#5]" : {
+    "at" : "2026-12-04T11:49:13.905484100Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":\"\",\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#6]" : {
+    "at" : "2026-12-04T11:49:13.982844500Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":1e2,\"weightKg\":78.4,\"baselineIntake\":\"650\"}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"a354fe95-513d-451f-ab16-2ced869256d7\",\"nickname\":\"a\",\"heightCm\":100.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:14.001960Z\"},\"error\":null}",
+          "status" : 201
+        }
+      }
+    ]
+  },
+  "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#7]" : {
+    "at" : "2026-12-04T11:49:14.079299Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":299.96,\"weightKg\":0.001,\"baselineIntake\":0.004}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"8dbf1a9b-b0e0-454d-92d4-b78500508dea\",\"nickname\":\"a\",\"heightCm\":300.0,\"weightKg\":0.0,\"baselineIntake\":0.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:14.097306Z\"},\"error\":null}",
+          "status" : 201
+        }
+      }
+    ]
+  },
+  "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#8]" : {
+    "at" : "2026-12-04T11:49:14.183691600Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":174.05,\"weightKg\":78.455,\"baselineIntake\":650.005}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"e4d8ad5a-7dcd-433b-8840-1f5268fd01e6\",\"nickname\":\"a\",\"heightCm\":174.1,\"weightKg\":78.46,\"baselineIntake\":650.01,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:14.202699Z\"},\"error\":null}",
+          "status" : 201
+        }
+      }
+    ]
+  },
+  "[test-template:create_more_edge_bodies(java.lang.String)]/[test-template-invocation:#9]" : {
+    "at" : "2026-12-04T11:49:14.305581700Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\" \",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"8fadb4fd-c42a-40bd-81d4-e86c69bea2ee\",\"nickname\":\" \",\"heightCm\":174.0,\"weightKg\":78.4,\"baselineIntake\":650.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:49:14.339218Z\"},\"error\":null}",
+          "status" : 201
+        }
+      }
+    ]
+  },
+  "[test-template:create_trailing_or_lenient_json(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:49:17.470373300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650} x",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_trailing_or_lenient_json(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:49:17.577378200Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":174,\"weightKg\":78.4,\"baselineIntake\":650} {}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_trailing_or_lenient_json(java.lang.String)]/[test-template-invocation:#3]" : {
+    "at" : "2026-12-04T11:49:17.676462300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"a\",\"heightCm\":NaN,\"weightKg\":78.4,\"baselineIntake\":650}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:create_trailing_or_lenient_json(java.lang.String)]/[test-template-invocation:#4]" : {
+    "at" : "2026-12-04T11:49:17.793579800Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "   ",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#10]" : {
+    "at" : "2026-12-04T11:49:19.734773800Z",
+    "calls" : [
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "[]",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      }
+    ]
+  },
+  "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#11]" : {
+    "at" : "2026-12-04T11:49:19.848641300Z",
+    "calls" : [
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "null",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      }
+    ]
+  },
+  "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#12]" : {
+    "at" : "2026-12-04T11:49:19.952436900Z",
+    "calls" : [
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{\"nickName\":\"x\"}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      }
+    ]
+  },
+  "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#13]" : {
+    "at" : "2026-12-04T11:49:20.042068300Z",
+    "calls" : [
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{\"heightCm\":true}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      }
+    ]
+  },
+  "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:49:18.857183400Z",
+    "calls" : [
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:49:18.941941500Z",
+    "calls" : [
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "   ",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#3]" : {
+    "at" : "2026-12-04T11:49:19.043955500Z",
+    "calls" : [
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{} {}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#4]" : {
+    "at" : "2026-12-04T11:49:19.151643500Z",
+    "calls" : [
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{\"nickname\":\"x\"} x",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#5]" : {
+    "at" : "2026-12-04T11:49:19.248974600Z",
+    "calls" : [
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "[",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#6]" : {
+    "at" : "2026-12-04T11:49:19.350556900Z",
+    "calls" : [
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "nul",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      }
+    ]
+  },
+  "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#7]" : {
+    "at" : "2026-12-04T11:49:19.450544100Z",
+    "calls" : [
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      }
+    ]
+  },
+  "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#8]" : {
+    "at" : "2026-12-04T11:49:19.541758900Z",
+    "calls" : [
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{\"heightCm\":NaN}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      }
+    ]
+  },
+  "[test-template:patch_body_without_header(java.lang.String)]/[test-template-invocation:#9]" : {
+    "at" : "2026-12-04T11:49:19.643561100Z",
+    "calls" : [
+      {
+        "label" : "PATCH /api/v1/users/me",
+        "input" : {
+          "body" : "{\"heightCm\":-Infinity}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/me"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      }
+    ]
+  }
+}

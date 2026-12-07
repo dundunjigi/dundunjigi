@@ -35,7 +35,8 @@ from app.schemas import (
 from app.config import get_settings
 
 # ─────────────────────────── BE 채점 기준 사본 ───────────────────────────
-# `backend/app/services/evaluation/stage_profile.py` 에서 옮겼다. BE 가 기준을 바꾸면
+# BE `backend-java/src/main/java/com/dundunjigi/be/domain/scoring/StageProfiles.java` 의 값이고,
+# `backend-java/contract/be-rules.json` 과 같은지 `tests/test_eval_be_sync.py` 가 본다. BE 가 기준을 바꾸면
 # (`STAGE_RULE_VERSION` 이 오르면) 여기도 맞춘다 — 안 맞추면 점수와 문장이 조용히 어긋난다.
 
 BE_RULE_VERSION: Final = "v3"

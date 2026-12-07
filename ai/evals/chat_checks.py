@@ -56,7 +56,8 @@ AI_STUB_SCHEMAS: Path = Path(__file__).resolve().parents[2] / "ai-stub" / "schem
 """BE ↔ AI 계약의 정본. 사본을 두지 않고 이 파일을 읽는다 — 파일이 없으면 조용히 넘어가지 않는다."""
 
 FOOD_NAME_MAX = 255
-"""BE 가 저장하는 카드 이름의 최대 길이 — `backend/app/models/chat.py` 의 `String(255)`(`chat_reply.FOOD_NAME_MAX`).
+"""BE 가 저장하는 카드 이름의 최대 길이 — BE `ChatReplyWorkerService.FOOD_NAME_MAX` 사본
+(`backend-java/contract/be-rules.json` 의 `chatFoodNameMax`).
 
 BE 를 import 하지 않으려고 값을 적어 둔다. 이보다 긴 이름의 카드는 BE 가 자르지 않고 버린다.
 """
