@@ -55,7 +55,7 @@ logging:
 
 management:
   server:
-    # api 포트(8000)와 분리한다. Caddy 는 8000 만 내보내므로 바깥에서 닿지 않는다
+    # api 포트(8000)와 분리한다. compose 는 8000 만 호스트에 publish 하므로 바깥에서 닿지 않는다
     port: ${MANAGEMENT_PORT:8081}
   endpoints:
     web:
