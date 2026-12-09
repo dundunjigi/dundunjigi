@@ -43,7 +43,7 @@
             <stringProp name="collector.quantiles_or_buckets">0.5,0.01|0.95,0.005|0.99,0.001</stringProp>
           </elementProp>
           <elementProp name="" elementType="com.github.johrstrom.listener.ListenerCollectorConfig">
-            <stringProp name="collector.help">	requests</stringProp>
+            <stringProp name="collector.help">requests</stringProp>
             <stringProp name="collector.metric_name">jmeter_requests</stringProp>
             <stringProp name="collector.type">COUNTER</stringProp>
             <collectionProp name="collector.labels">
@@ -67,7 +67,7 @@
       <hashTree/>
       <com.blazemeter.jmeter.threads.concurrency.ConcurrencyThreadGroup guiclass="com.blazemeter.jmeter.threads.concurrency.ConcurrencyThreadGroupGui" testclass="com.blazemeter.jmeter.threads.concurrency.ConcurrencyThreadGroup" testname="A meal">
         <elementProp name="ThreadGroup.main_controller" elementType="com.blazemeter.jmeter.control.VirtualUserController"/>
-        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <stringProp name="ThreadGroup.on_sample_error">startnextloop</stringProp>
         <stringProp name="TargetLevel">${__P(meal.users,8)}</stringProp>
         <stringProp name="RampUp">${__P(rampup,60)}</stringProp>
         <stringProp name="Steps">${__P(steps,1)}</stringProp>
@@ -402,7 +402,7 @@ if (s == &quot;FAILED&quot; || (s != &quot;READY&quot; &amp;&amp; (vars.get(&quo
             <hashTree/>
           </hashTree>
           <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="meals">
-            <stringProp name="HTTPSampler.path">api/v1/meals?limit=20</stringProp>
+            <stringProp name="HTTPSampler.path">/api/v1/meals?limit=20</stringProp>
             <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
             <stringProp name="HTTPSampler.method">GET</stringProp>
             <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
