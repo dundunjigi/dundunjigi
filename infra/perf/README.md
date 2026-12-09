@@ -1,0 +1,86 @@
+# 성능테스트
+
+JMeter 로 부하를 걸고 Prometheus + Grafana 로 본다. 설계: 팀 노션 / PR 본문.
+
+## 한 번에 보기
+
+| 무엇 | 주소 |
+|---|---|
+| Grafana 대시보드 | http://127.0.0.1:3000/d/glp1-perf |
+| Prometheus | http://127.0.0.1:9090 |
+| 결과 | `infra/perf/results/<UTC시각>-<label>/report/index.html` |
+
+## 순서 (매번 같은 상태에서 시작)
+
+명령은 Git Bash 기준이다. `infra/` 에서 시작한다.
+
+```bash
+export MSYS_NO_PATHCONV=1   # 컨테이너 경로가 윈도 경로로 바뀌지 않게
+c="docker compose -f docker-compose.java-only.yml -f docker-compose.perf.yml"
+```
+
+1. 초기화 — `$c down -v` 후 `$c up -d --build`
+2. 공공 영양DB 시드 (Git Bash 필요 — PowerShell 은 `<` 를 지원하지 않는다):
+   `$c exec -T db pg_restore -U glp1 -d glp1_dev --data-only --no-owner < seed/food_refs_20260828.dump`
+3. 사용자 시드 — ai-stub 지연 0 으로. 지연 환경변수는 `up` 과 `run` **둘 다** 같은 셸에 있어야 한다
+   (`run.json` 의 지연 기록은 jmeter 컨테이너의 환경변수에서 나온다):
+   ```bash
+   export PERF_STUB_DELAY_ANALYZE_MS=0 PERF_STUB_DELAY_FEEDBACK_MS=0   # PowerShell: $env:PERF_STUB_DELAY_ANALYZE_MS=0 ...
+   $c up -d ai-stub
+   $c --profile load run --rm --use-aliases jmeter seed -Jmeal.users=40 -Jread.users=160
+   unset PERF_STUB_DELAY_ANALYZE_MS PERF_STUB_DELAY_FEEDBACK_MS
+   ```
+   큐가 비었는지 확인: `$c exec db psql -U glp1 -d glp1_dev -c "select status, count(*) from task_queue group by 1"` → PENDING 0
+4. 지연을 되돌린다 — `$c up -d ai-stub` (기본 인식 5s · 피드백 3s)
+5. 부하:
+   ```bash
+   GIT_SHA=$(git rev-parse --short HEAD) $c --profile load run --rm --use-aliases jmeter glp1 -Jprofile=step -Jmeal.users=8 -Jread.users=32 -Jlabel=baseline
+   ```
+
+`jmeter` 서비스는 `run` 할 때마다 `--use-aliases` 가 필요하다. 없으면 Prometheus 가 `jmeter:9270` 을 찾지 못해 부하 쪽 지표가 비는다.
+시드 인원은 부하 인원 이상이어야 한다(CSV 를 돌려 쓰지만 같은 사용자를 여러 스레드가 쓰면 결과가 섞인다).
+
+## 실행 조합
+
+| 목적 | 인자 |
+|---|---|
+| 동작 확인 | `-Jprofile=smoke` |
+| A 만 (끼니 기록) | `-Jread.users=0 -Jmeal.users=N` |
+| B 만 (조회) | `-Jmeal.users=0 -Jread.users=N` |
+| 섞기 8:2 | `-Jread.users=32 -Jmeal.users=8` |
+| 용량 산정 | `-Jprofile=step` — 목표 인원까지 4계단, 계단당 3분 |
+| 전후 비교 | `-Jprofile=fixed` — 1분 램프업 뒤 10분 유지 |
+
+지연 바꾸기: `PERF_STUB_DELAY_ANALYZE_MS` · `PERF_STUB_DELAY_FEEDBACK_MS` · `PERF_STUB_DELAY_JITTER_MS` (ms) 를 셸에 `export` 하고 `$c up -d ai-stub`,
+이어서 같은 셸에서 jmeter `run` 을 한다.
+
+## 판정 기준
+
+오류율 < 1% · 조회 p95 < 500ms · 업로드 p95 < 1s · `meal_e2e` p95 < 30s · 「가장 오래 기다린 작업」이 한 계단 내내 늘기만 하지 않을 것.
+처음 1~2분(JIT 예열)은 판정에서 뺀다. 최종 수치는 JMeter HTML 리포트(`results/<UTC시각>-<label>/report/index.html`)에서 가져온다(Grafana 의 p95 는 근사치).
+
+## 계획(.jmx) 고치기
+
+`jmeter/plans/*.jmx` 는 호스트의 JMeter GUI 로 고친다.
+
+- JMeter 5.6.3 · Plugins Manager 2.0
+- 플러그인 "Custom Thread Groups" 3.1.1 — Plugins Manager 로 설치
+- jmeter-prometheus-plugin **0.7.1** — GitHub 릴리스의 jar 를 `lib/ext` 에 넣는다(Plugins Manager 가 주는 0.6.0 은 쓰지 않는다)
+- GUI 에서 ▶ 를 누르지 않는다. 실행은 항상 컨테이너로 한다.
+
+## PC 2대
+
+- 대상 PC: `JAVA_ONLY_BIND=0.0.0.0 $c up -d` — 인증이 없으니 믿을 수 있는 네트워크에서만.
+- JMeter PC: `TARGET_HOST=<대상 IP> $c --profile load run --rm --use-aliases -p 9270:9270 jmeter glp1 ...`
+  (`results/seed/*.csv` 를 대상 PC 에서 복사해 둔다)
+- 대상 PC 의 `perf/prometheus/prometheus.yml` 에서 `jmeter` 대상을 `<JMeter PC IP>:9270` 으로 바꾸고 `$c restart prometheus`.
+
+## 주의
+
+- Docker Desktop 에서는 부하 발생기와 대상이 CPU 를 나눠 쓴다. 로컬 수치는 **전후 비교용** 이다.
+- cAdvisor 는 `--profile cadvisor` 로 띄운다. WSL2 에서는 비어 있을 수 있다.
+- Grafana 는 익명 Admin 이고 로그인 화면이 없다. 127.0.0.1 에만 바인딩하기 때문에 안전하다 — 3000 포트를 다른 곳에 열지 않는다.
+- ai-stub 은 `X-Stub-Scenario` 를 확인한 **뒤** 지연을 건다. `ERROR_500` 은 바로 응답하고 `BLOCKED` 는 지연된다. 부하 테스트는 SUCCESS 만 쓴다.
+- `jmeter/data/` 의 업로드 사진은 합성 이미지다(ai-stub 은 내용을 보지 않는다). 실제 AI 를 재려면 실제 음식 사진으로 바꾼다.
+- 대기열 패널이 0 으로 평평하면 큐가 빈 것이다(쿼리의 `or vector(0)` 대체값).
+- 결과 폴더는 git 에 올리지 않는다.

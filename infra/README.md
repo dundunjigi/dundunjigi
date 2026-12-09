@@ -10,6 +10,7 @@ Docker Compose 파일과 공공 영양DB 시드를 둔다. **지금은 배포 �
 | `docker-compose.ai-stub.yml` | `ai-stub` | 8001 | `bootRun` 할 때 키 없이 고정 응답 · 실패 경로 확인 |
 | `smoke-java-only.py` | — | — | 전체 흐름 확인 스크립트 |
 | `seed/` | — | — | 공공 영양DB(`food_refs`) 덤프 |
+| `perf/` | — | 3000 · 9090 | 성능테스트 (JMeter · Prometheus · Grafana) — [perf/README.md](perf/README.md) |
 
 ---
 
