@@ -21,6 +21,7 @@ c="docker compose -f docker-compose.java-only.yml -f docker-compose.perf.yml"
 
 1. 초기화 — `$c down -v` 후 `$c up -d --build`
    (`down -v` 는 Prometheus·Grafana 기록(볼륨 `prometheus-data`, `grafana-data`)도 지운다. 지난 그래프를 남기려면 DB 만 지운다: `$c down` 후 `docker volume rm glp1-perf_db-data`)
+   (jmeter 는 `load` 프로필이라 `up --build` 로는 다시 빌드되지 않는다. `jmeter/run.sh` · `jmeter/Dockerfile` 을 고쳤으면 `$c --profile load build jmeter`)
 2. 공공 영양DB 시드 (Git Bash 필요 — PowerShell 은 `<` 를 지원하지 않는다):
    `$c exec -T db pg_restore -U glp1 -d glp1_dev --data-only --no-owner < seed/food_refs_20260828.dump`
 3. 사용자 시드 — ai-stub 지연 0 으로. 지연 환경변수는 `up` 과 `run` **둘 다** 같은 셸에 있어야 한다
@@ -50,7 +51,7 @@ c="docker compose -f docker-compose.java-only.yml -f docker-compose.perf.yml"
 | B 만 (조회) | `-Jmeal.users=0 -Jread.users=N` |
 | 섞기 8:2 | `-Jread.users=32 -Jmeal.users=8` |
 | 용량 산정 | `-Jprofile=step` — 목표 인원까지 4계단(램프업 720초, 계단당 3분). 마지막 인원을 3분 더 유지해 모두 약 15분 |
-| 전후 비교 | `-Jprofile=fixed` — 1분 램프업 뒤 10분 유지 |
+| 전후 비교 | `-Jprofile=fixed` — 1분 동안 고르게 올린 뒤(계단 없음) 10분 유지 |
 
 지연 바꾸기: `PERF_STUB_DELAY_ANALYZE_MS` · `PERF_STUB_DELAY_FEEDBACK_MS` · `PERF_STUB_DELAY_JITTER_MS` (ms) 를 셸에 `export` 하고 `$c up -d ai-stub`,
 이어서 같은 셸에서 jmeter `run` 을 한다.

@@ -13,11 +13,11 @@ for a in "$@"; do
   esac
 done
 
-# 부하 형태 → Concurrency Thread Group 속성 (초). 사용자가 -J 로 주면 뒤에 오는 값이 이긴다
+# 부하 형태 → Concurrency Thread Group 속성 (초). steps=0 은 계단 없이 고르게 오르고, 1 은 처음부터 목표 인원이다. 사용자가 -J 로 주면 뒤에 오는 값이 이긴다
 case "$profile" in
   smoke) shape=(-Jsteps=1 -Jrampup=0   -Jhold=60  -Jmeal.users=1 -Jread.users=1) ;;
   step)  shape=(-Jsteps=4 -Jrampup=720 -Jhold=180) ;;
-  fixed) shape=(-Jsteps=1 -Jrampup=60  -Jhold=600) ;;
+  fixed) shape=(-Jsteps=0 -Jrampup=60  -Jhold=600) ;;
   *) echo "알 수 없는 profile: $profile (smoke|step|fixed)" >&2; exit 2 ;;
 esac
 [ "$plan" = "seed" ] && shape=()
