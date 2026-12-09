@@ -24,13 +24,16 @@ RUN curl -fsSL -o /tmp/jmeter.tgz https://archive.apache.org/dist/jmeter/binarie
 # Concurrency Thread Group (jpgc-casutg) — 플러그인 매니저 CLI 로 버전을 고정해 설치 (GUI 에서 설치한 3.1.1 과 맞춘다)
 RUN curl -fsSL -o ${JMETER_HOME}/lib/ext/jmeter-plugins-manager.jar \
       https://repo1.maven.org/maven2/kg/apc/jmeter-plugins-manager/${PLUGINS_MANAGER_VERSION}/jmeter-plugins-manager-${PLUGINS_MANAGER_VERSION}.jar \
+ && echo "${PLUGINS_MANAGER_SHA256}  ${JMETER_HOME}/lib/ext/jmeter-plugins-manager.jar" | sha256sum -c - \
  && curl -fsSL -o ${JMETER_HOME}/lib/cmdrunner-${CMDRUNNER_VERSION}.jar \
       https://repo1.maven.org/maven2/kg/apc/cmdrunner/${CMDRUNNER_VERSION}/cmdrunner-${CMDRUNNER_VERSION}.jar \
+ && echo "${CMDRUNNER_SHA256}  ${JMETER_HOME}/lib/cmdrunner-${CMDRUNNER_VERSION}.jar" | sha256sum -c - \
  && java -cp ${JMETER_HOME}/lib/ext/jmeter-plugins-manager.jar org.jmeterplugins.repository.PluginManagerCMDInstaller \
  && ${JMETER_HOME}/bin/PluginsManagerCMD.sh install jpgc-casutg=3.1.1
 
 RUN curl -fsSL -o ${JMETER_HOME}/lib/ext/jmeter-prometheus-plugin.jar \
-      https://github.com/johrstrom/jmeter-prometheus-plugin/releases/download/${PROM_PLUGIN_VERSION}/jmeter-prometheus-plugin-${PROM_PLUGIN_VERSION}.jar  && echo "${PROM_PLUGIN_SHA256}  ${JMETER_HOME}/lib/ext/jmeter-prometheus-plugin.jar" | sha256sum -c -
+      https://github.com/johrstrom/jmeter-prometheus-plugin/releases/download/${PROM_PLUGIN_VERSION}/jmeter-prometheus-plugin-${PROM_PLUGIN_VERSION}.jar \
+ && echo "${PROM_PLUGIN_SHA256}  ${JMETER_HOME}/lib/ext/jmeter-prometheus-plugin.jar" | sha256sum -c -
 
 ENV PATH="${JMETER_HOME}/bin:${PATH}"
 WORKDIR /perf
