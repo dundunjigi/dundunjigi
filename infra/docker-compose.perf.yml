@@ -59,6 +59,26 @@ services:
     depends_on:
       - prometheus
 
+  # 평소에는 뜨지 않는다. 실행: ... --profile load run --rm jmeter <seed|glp1> -J...
+  jmeter:
+    build:
+      context: ./perf/jmeter
+    image: glp1-perf-jmeter
+    profiles: [load]
+    environment:
+      TARGET_HOST: ${TARGET_HOST:-api}
+      TARGET_PORT: ${TARGET_PORT:-8000}
+      GIT_SHA: ${GIT_SHA:-unknown}
+      PERF_STUB_DELAY_ANALYZE_MS: ${PERF_STUB_DELAY_ANALYZE_MS:-5000}
+      PERF_STUB_DELAY_FEEDBACK_MS: ${PERF_STUB_DELAY_FEEDBACK_MS:-3000}
+      PERF_STUB_DELAY_JITTER_MS: ${PERF_STUB_DELAY_JITTER_MS:-0}
+    ports:
+      - "127.0.0.1:9270:9270"
+    volumes:
+      - ./perf/jmeter/plans:/perf/plans:ro
+      - ./perf/jmeter/data:/perf/data:ro
+      - ./perf/results:/results
+
   # Docker Desktop(WSL2)에서는 컨테이너별 지표가 비어 있을 수 있다 — 선택
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:v0.52.1
