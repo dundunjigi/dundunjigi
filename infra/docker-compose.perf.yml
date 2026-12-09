@@ -72,8 +72,7 @@ services:
       PERF_STUB_DELAY_ANALYZE_MS: ${PERF_STUB_DELAY_ANALYZE_MS:-5000}
       PERF_STUB_DELAY_FEEDBACK_MS: ${PERF_STUB_DELAY_FEEDBACK_MS:-3000}
       PERF_STUB_DELAY_JITTER_MS: ${PERF_STUB_DELAY_JITTER_MS:-0}
-    ports:
-      - "127.0.0.1:9270:9270"
+    # ports 는 `compose run` 에서 무시된다. Prometheus 는 `--use-aliases` 로 compose 네트워크를 통해 닿는다. 두 PC 구성은 `run -p 9270:9270` (perf/README 참고)
     volumes:
       - ./perf/jmeter/plans:/perf/plans:ro
       - ./perf/jmeter/data:/perf/data:ro

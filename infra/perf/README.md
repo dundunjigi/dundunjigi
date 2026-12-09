@@ -20,6 +20,7 @@ c="docker compose -f docker-compose.java-only.yml -f docker-compose.perf.yml"
 ```
 
 1. 초기화 — `$c down -v` 후 `$c up -d --build`
+   (`down -v` 는 Prometheus·Grafana 기록(볼륨 `prometheus-data`, `grafana-data`)도 지운다. 지난 그래프를 남기려면 DB 만 지운다: `$c down` 후 `docker volume rm glp1-perf_db-data`)
 2. 공공 영양DB 시드 (Git Bash 필요 — PowerShell 은 `<` 를 지원하지 않는다):
    `$c exec -T db pg_restore -U glp1 -d glp1_dev --data-only --no-owner < seed/food_refs_20260828.dump`
 3. 사용자 시드 — ai-stub 지연 0 으로. 지연 환경변수는 `up` 과 `run` **둘 다** 같은 셸에 있어야 한다
@@ -38,7 +39,7 @@ c="docker compose -f docker-compose.java-only.yml -f docker-compose.perf.yml"
    ```
 
 `jmeter` 서비스는 `run` 할 때마다 `--use-aliases` 가 필요하다. 없으면 Prometheus 가 `jmeter:9270` 을 찾지 못해 부하 쪽 지표가 빈다.
-시드 인원은 부하 인원 이상이어야 한다(CSV 를 돌려 쓰지만 같은 사용자를 여러 스레드가 쓰면 결과가 섞인다).
+시드 인원이 그룹별 부하 인원 이상이어야 스레드마다 서로 다른 사용자를 쓴다(CSV 는 "Current thread group" 공유 + recycle 이라, 시드 인원이 부하 인원보다 적으면 같은 사용자를 여러 스레드가 쓰게 되어 결과가 섞인다).
 
 ## 실행 조합
 
@@ -58,6 +59,7 @@ c="docker compose -f docker-compose.java-only.yml -f docker-compose.perf.yml"
 
 오류율 < 1% · 조회 p95 < 500ms · 업로드 p95 < 1s · `meal_e2e` p95 < 30s · 「가장 오래 기다린 작업」이 한 계단 내내 늘기만 하지 않을 것.
 처음 1~2분(JIT 예열)은 판정에서 뺀다. 최종 수치는 JMeter HTML 리포트(`results/<UTC시각>-<label>/report/index.html`)에서 가져온다(Grafana 의 p95 는 근사치).
+전체 오류율(Grafana 와 HTML 리포트의 Total)은 실패한 끼니 흐름을 두 번 센다 — 실패한 요청 한 번, `meal_e2e` 한 번. 오류는 라벨별로 판단한다.
 
 ## 계획(.jmx) 고치기
 
