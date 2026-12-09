@@ -1,6 +1,6 @@
 # 성능테스트
 
-JMeter 로 부하를 걸고 Prometheus + Grafana 로 본다. 설계: 팀 노션 / PR 본문.
+JMeter 로 부하를 걸고 Prometheus + Grafana 로 본다. 설계 배경은 PR 본문.
 
 ## 한 번에 보기
 
@@ -12,7 +12,7 @@ JMeter 로 부하를 걸고 Prometheus + Grafana 로 본다. 설계: 팀 노션 
 
 ## 순서 (매번 같은 상태에서 시작)
 
-명령은 Git Bash 기준이다. `infra/` 에서 시작한다.
+명령은 모두 Git Bash 기준이다(PowerShell 은 쓰지 않는다). `infra/` 에서 시작한다.
 
 ```bash
 export MSYS_NO_PATHCONV=1   # 컨테이너 경로가 윈도 경로로 바뀌지 않게
@@ -25,19 +25,19 @@ c="docker compose -f docker-compose.java-only.yml -f docker-compose.perf.yml"
 3. 사용자 시드 — ai-stub 지연 0 으로. 지연 환경변수는 `up` 과 `run` **둘 다** 같은 셸에 있어야 한다
    (`run.json` 의 지연 기록은 jmeter 컨테이너의 환경변수에서 나온다):
    ```bash
-   export PERF_STUB_DELAY_ANALYZE_MS=0 PERF_STUB_DELAY_FEEDBACK_MS=0   # PowerShell: $env:PERF_STUB_DELAY_ANALYZE_MS=0 ...
+   export PERF_STUB_DELAY_ANALYZE_MS=0 PERF_STUB_DELAY_FEEDBACK_MS=0
    $c up -d ai-stub
    $c --profile load run --rm --use-aliases jmeter seed -Jmeal.users=40 -Jread.users=160
    unset PERF_STUB_DELAY_ANALYZE_MS PERF_STUB_DELAY_FEEDBACK_MS
    ```
-   큐가 비었는지 확인: `$c exec db psql -U glp1 -d glp1_dev -c "select status, count(*) from task_queue group by 1"` → PENDING 0
+   큐가 비었는지 확인: `$c exec db psql -U glp1 -d glp1_dev -c "select status, count(*) from task_queue group by 1"` → 출력에 `PENDING` 행이 없으면 통과
 4. 지연을 되돌린다 — `$c up -d ai-stub` (기본 인식 5s · 피드백 3s)
 5. 부하:
    ```bash
    GIT_SHA=$(git rev-parse --short HEAD) $c --profile load run --rm --use-aliases jmeter glp1 -Jprofile=step -Jmeal.users=8 -Jread.users=32 -Jlabel=baseline
    ```
 
-`jmeter` 서비스는 `run` 할 때마다 `--use-aliases` 가 필요하다. 없으면 Prometheus 가 `jmeter:9270` 을 찾지 못해 부하 쪽 지표가 비는다.
+`jmeter` 서비스는 `run` 할 때마다 `--use-aliases` 가 필요하다. 없으면 Prometheus 가 `jmeter:9270` 을 찾지 못해 부하 쪽 지표가 빈다.
 시드 인원은 부하 인원 이상이어야 한다(CSV 를 돌려 쓰지만 같은 사용자를 여러 스레드가 쓰면 결과가 섞인다).
 
 ## 실행 조합
@@ -48,7 +48,7 @@ c="docker compose -f docker-compose.java-only.yml -f docker-compose.perf.yml"
 | A 만 (끼니 기록) | `-Jread.users=0 -Jmeal.users=N` |
 | B 만 (조회) | `-Jmeal.users=0 -Jread.users=N` |
 | 섞기 8:2 | `-Jread.users=32 -Jmeal.users=8` |
-| 용량 산정 | `-Jprofile=step` — 목표 인원까지 4계단, 계단당 3분 |
+| 용량 산정 | `-Jprofile=step` — 목표 인원까지 4계단(램프업 720초, 계단당 3분). 마지막 인원을 3분 더 유지해 모두 약 15분 |
 | 전후 비교 | `-Jprofile=fixed` — 1분 램프업 뒤 10분 유지 |
 
 지연 바꾸기: `PERF_STUB_DELAY_ANALYZE_MS` · `PERF_STUB_DELAY_FEEDBACK_MS` · `PERF_STUB_DELAY_JITTER_MS` (ms) 를 셸에 `export` 하고 `$c up -d ai-stub`,
@@ -70,8 +70,11 @@ c="docker compose -f docker-compose.java-only.yml -f docker-compose.perf.yml"
 
 ## PC 2대
 
+> 아직 실제로 돌려 보지 않은 절차다.
+
 - 대상 PC: `JAVA_ONLY_BIND=0.0.0.0 $c up -d` — 인증이 없으니 믿을 수 있는 네트워크에서만.
 - JMeter PC: `TARGET_HOST=<대상 IP> $c --profile load run --rm --use-aliases -p 9270:9270 jmeter glp1 ...`
+  (`docker compose run` 은 서비스의 `ports:` 를 열지 않으므로 이 `-p` 가 유일한 바인딩이고, 모든 인터페이스에서 받는다 — 원격 Prometheus 가 붙으려면 필요하다.)
   (`results/seed/*.csv` 를 대상 PC 에서 복사해 둔다)
 - 대상 PC 의 `perf/prometheus/prometheus.yml` 에서 `jmeter` 대상을 `<JMeter PC IP>:9270` 으로 바꾸고 `$c restart prometheus`.
 
