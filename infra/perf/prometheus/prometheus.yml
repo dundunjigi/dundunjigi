@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: api
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["api:8081"]
+
+  - job_name: postgres
+    static_configs:
+      - targets: ["postgres-exporter:9187"]
+
+  # JMeter 는 실행 중에만 뜬다. 그 밖의 시간에는 DOWN 이 정상이다.
+  # PC 2대: 대상을 "<JMeter PC IP>:9270" 으로 바꾼다 (infra/perf/README.md)
+  - job_name: jmeter
+    static_configs:
+      - targets: ["jmeter:9270"]
+
+  # profile cadvisor 로 띄웠을 때만 UP
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["cadvisor:8080"]
