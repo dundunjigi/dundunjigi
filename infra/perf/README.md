@@ -60,7 +60,7 @@ c="docker compose -f docker-compose.java-only.yml -f docker-compose.perf.yml"
 
 오류율 < 1% · 조회 p95 < 500ms · 업로드 p95 < 1s · `meal_e2e` p95 < 30s · 「가장 오래 기다린 작업」이 한 계단 내내 늘기만 하지 않을 것.
 처음 1~2분(JIT 예열)은 판정에서 뺀다. 최종 수치는 JMeter HTML 리포트(`results/<UTC시각>-<label>/report/index.html`)에서 가져온다(Grafana 의 p95 는 근사치).
-전체 오류율(Grafana 와 HTML 리포트의 Total)은 실패한 끼니 흐름을 두 번 센다 — 실패한 요청 한 번, `meal_e2e` 한 번. 오류는 라벨별로 판단한다.
+HTML 리포트의 Total 은 `meal_e2e` 를 빼고 실제 요청만 센다. Grafana 오류율은 `meal_e2e` 도 함께 세서, 실패한 끼니 흐름을 두 번 센다 — 실패한 요청 한 번, `meal_e2e` 한 번. 오류는 라벨별로 판단한다.
 
 ## 계획(.jmx) 고치기
 
