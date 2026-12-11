@@ -1,6 +1,33 @@
 # 성능테스트
 
 JMeter 로 부하를 걸고 Prometheus + Grafana 로 본다. 설계 배경은 PR 본문.
+처음이라면 그림으로 푼 해설 [perf-explained.html](perf-explained.html) 을 먼저 본다 — GitHub 에서는 소스만 보이니 받아서 브라우저로 연다.
+
+## 처음 세팅
+
+부하를 돌려 보는 데 필요한 것은 둘뿐이다. JMeter · Prometheus · Grafana 는 컨테이너로 뜨니 **따로 설치하지 않는다.**
+
+1. [Docker Desktop](https://www.docker.com/products/docker-desktop/) — 켜 둔다
+2. [Git Bash](https://git-scm.com/downloads) — 아래 명령은 모두 여기서 친다
+
+호스트 포트 8000 · 3000 · 9090 이 비어 있어야 한다. 개발용 구성이 떠 있으면 먼저 내린다:
+`cd infra && docker compose -f docker-compose.java-only.yml down`
+
+동작 확인 (첫 빌드는 Flutter 웹까지 만들어 오래 걸린다):
+
+```bash
+cd infra
+export MSYS_NO_PATHCONV=1
+c="docker compose -f docker-compose.java-only.yml -f docker-compose.perf.yml"
+$c up -d --build
+$c exec -T db pg_restore -U glp1 -d glp1_dev --data-only --no-owner < seed/food_refs_20260828.dump   # 처음 한 번만
+$c --profile load run --rm --use-aliases jmeter seed -Jmeal.users=1 -Jread.users=1
+$c --profile load run --rm --use-aliases jmeter glp1 -Jprofile=smoke -Jlabel=smoke
+```
+
+마지막 명령이 찍는 `결과: /results/…` 는 호스트의 `infra/perf/results/…` 다. 그 안의 `report/index.html` 이 열리고 오류가 0% 면 끝이다.
+
+JMeter 를 PC 에 설치하는 것은 부하 계획(`.jmx`)을 고칠 때뿐이다 — 「계획(.jmx) 고치기」.
 
 ## 한 번에 보기
 
