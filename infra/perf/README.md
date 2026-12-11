@@ -5,27 +5,32 @@ JMeter 로 부하를 걸고 Prometheus + Grafana 로 본다. 설계 배경은 PR
 
 ## 처음 세팅
 
-부하를 돌려 보는 데 필요한 것은 둘뿐이다. JMeter · Prometheus · Grafana 는 컨테이너로 뜨니 **따로 설치하지 않는다.**
+부하를 돌려 보는 데 필요한 것은 [Docker Desktop](https://www.docker.com/products/docker-desktop/) 뿐이다(켜 둔다).
+JMeter · Prometheus · Grafana 는 컨테이너로 뜨니 **따로 설치하지 않는다.**
 
-1. [Docker Desktop](https://www.docker.com/products/docker-desktop/) — 켜 둔다
-2. [Git Bash](https://git-scm.com/downloads) — 아래 명령은 모두 여기서 친다
+호스트 포트 8000 · 3000 · 9090 이 비어 있어야 한다. 명령은 PowerShell 기준이고, 저장소 루트에서 시작해 **같은 창**에서 차례로 친다.
 
-호스트 포트 8000 · 3000 · 9090 이 비어 있어야 한다. 개발용 구성이 떠 있으면 먼저 내린다:
-`cd infra && docker compose -f docker-compose.java-only.yml down`
-
-동작 확인 (첫 빌드는 Flutter 웹까지 만들어 오래 걸린다):
-
-```bash
+```powershell
 cd infra
-export MSYS_NO_PATHCONV=1
-c="docker compose -f docker-compose.java-only.yml -f docker-compose.perf.yml"
-$c up -d --build
-$c exec -T db pg_restore -U glp1 -d glp1_dev --data-only --no-owner < seed/food_refs_20260828.dump   # 처음 한 번만
-$c --profile load run --rm --use-aliases jmeter seed -Jmeal.users=1 -Jread.users=1
-$c --profile load run --rm --use-aliases jmeter glp1 -Jprofile=smoke -Jlabel=smoke
+# 개발용 구성이 떠 있으면 내린다 (데이터는 남는다)
+docker compose -f docker-compose.java-only.yml down
+$env:COMPOSE_FILE = "docker-compose.java-only.yml;docker-compose.perf.yml"
+# 첫 빌드는 Flutter 웹까지 만들어 오래 걸린다
+docker compose up -d --build
+
+# 공공 영양DB — 처음 한 번만
+docker compose cp seed/food_refs_20260828.dump db:/tmp/food_refs.dump
+docker compose exec -T db pg_restore -U glp1 -d glp1_dev --data-only --no-owner /tmp/food_refs.dump
+
+# 테스트 사용자 → 1분짜리 동작 확인
+docker compose --profile load run --rm --use-aliases jmeter seed "-Jmeal.users=1" "-Jread.users=1"
+docker compose --profile load run --rm --use-aliases jmeter glp1 "-Jprofile=smoke" "-Jlabel=smoke"
 ```
 
 마지막 명령이 찍는 `결과: /results/…` 는 호스트의 `infra/perf/results/…` 다. 그 안의 `report/index.html` 이 열리고 오류가 0% 면 끝이다.
+
+- **`COMPOSE_FILE` 은 창마다 다시 준다.** 빠지면 개발용 DB 구성(`docker-compose.yml`)을 건드린다. cmd 는 `set "COMPOSE_FILE=docker-compose.java-only.yml;docker-compose.perf.yml"`, Git Bash 는 `export COMPOSE_FILE="docker-compose.java-only.yml;docker-compose.perf.yml" MSYS_NO_PATHCONV=1`. Mac · Linux 는 `export` 를 쓰고 `;` 대신 `:` 로 잇는다.
+- **`-J…` 인자는 따옴표로 감싼다.** PowerShell 은 `-Jmeal.users=1` 을 점에서 둘로 쪼갠다.
 
 JMeter 를 PC 에 설치하는 것은 부하 계획(`.jmx`)을 고칠 때뿐이다 — 「계획(.jmx) 고치기」.
 
@@ -39,31 +44,31 @@ JMeter 를 PC 에 설치하는 것은 부하 계획(`.jmx`)을 고칠 때뿐이�
 
 ## 순서 (매번 같은 상태에서 시작)
 
-명령은 모두 Git Bash 기준이다(PowerShell 은 쓰지 않는다). `infra/` 에서 시작한다.
+명령은 PowerShell 기준이다. `infra/` 에서, `COMPOSE_FILE` 을 준 창에서 친다(「처음 세팅」).
 
-```bash
-export MSYS_NO_PATHCONV=1   # 컨테이너 경로가 윈도 경로로 바뀌지 않게
-c="docker compose -f docker-compose.java-only.yml -f docker-compose.perf.yml"
-```
-
-1. 초기화 — `$c down -v` 후 `$c up -d --build`
-   (`down -v` 는 Prometheus·Grafana 기록(볼륨 `prometheus-data`, `grafana-data`)도 지운다. 지난 그래프를 남기려면 DB 만 지운다: `$c down` 후 `docker volume rm glp1-perf_db-data`)
-   (jmeter 는 `load` 프로필이라 `up --build` 로는 다시 빌드되지 않는다. `jmeter/run.sh` · `jmeter/Dockerfile` 을 고쳤으면 `$c --profile load build jmeter`)
-2. 공공 영양DB 시드 (Git Bash 필요 — PowerShell 은 `<` 를 지원하지 않는다):
-   `$c exec -T db pg_restore -U glp1 -d glp1_dev --data-only --no-owner < seed/food_refs_20260828.dump`
-3. 사용자 시드 — ai-stub 지연 0 으로. 지연 환경변수는 `up` 과 `run` **둘 다** 같은 셸에 있어야 한다
-   (`run.json` 의 지연 기록은 jmeter 컨테이너의 환경변수에서 나온다):
-   ```bash
-   export PERF_STUB_DELAY_ANALYZE_MS=0 PERF_STUB_DELAY_FEEDBACK_MS=0
-   $c up -d ai-stub
-   $c --profile load run --rm --use-aliases jmeter seed -Jmeal.users=40 -Jread.users=160
-   unset PERF_STUB_DELAY_ANALYZE_MS PERF_STUB_DELAY_FEEDBACK_MS
+1. 초기화 — `docker compose -f docker-compose.java-only.yml -f docker-compose.perf.yml down -v` 후 `docker compose up -d --build`
+   (`-f` 를 적어 준다. `COMPOSE_FILE` 이 빠진 창에서 `down -v` 만 치면 **개발용 DB 가 지워진다**)
+   (`down -v` 는 Prometheus·Grafana 기록(볼륨 `prometheus-data`, `grafana-data`)도 지운다. 지난 그래프를 남기려면 DB 만 지운다: `docker compose down` 후 `docker volume rm glp1-perf_db-data`)
+   (jmeter 는 `load` 프로필이라 `up --build` 로는 다시 빌드되지 않는다. `jmeter/run.sh` · `jmeter/Dockerfile` 을 고쳤으면 `docker compose --profile load build jmeter`)
+2. 공공 영양DB 시드:
+   ```powershell
+   docker compose cp seed/food_refs_20260828.dump db:/tmp/food_refs.dump
+   docker compose exec -T db pg_restore -U glp1 -d glp1_dev --data-only --no-owner /tmp/food_refs.dump
    ```
-   큐가 비었는지 확인: `$c exec db psql -U glp1 -d glp1_dev -c "select status, count(*) from task_queue group by 1"` → 출력에 `PENDING` 행이 없으면 통과
-4. 지연을 되돌린다 — `$c up -d ai-stub` (기본 인식 5s · 피드백 3s)
+3. 사용자 시드 — ai-stub 지연 0 으로. 지연 환경변수는 `up` 과 `run` **둘 다** 같은 창에 있어야 한다
+   (`run.json` 의 지연 기록은 jmeter 컨테이너의 환경변수에서 나온다):
+   ```powershell
+   $env:PERF_STUB_DELAY_ANALYZE_MS = "0"; $env:PERF_STUB_DELAY_FEEDBACK_MS = "0"
+   docker compose up -d ai-stub
+   docker compose --profile load run --rm --use-aliases jmeter seed "-Jmeal.users=40" "-Jread.users=160"
+   Remove-Item Env:PERF_STUB_DELAY_ANALYZE_MS, Env:PERF_STUB_DELAY_FEEDBACK_MS
+   ```
+   큐가 비었는지 확인: `docker compose exec db psql -U glp1 -d glp1_dev -c "select status, count(*) from task_queue group by 1"` → 출력에 `PENDING` 행이 없으면 통과
+4. 지연을 되돌린다 — `docker compose up -d ai-stub` (기본 인식 5s · 피드백 3s)
 5. 부하:
-   ```bash
-   GIT_SHA=$(git rev-parse --short HEAD) $c --profile load run --rm --use-aliases jmeter glp1 -Jprofile=step -Jmeal.users=8 -Jread.users=32 -Jlabel=baseline
+   ```powershell
+   $env:GIT_SHA = git rev-parse --short HEAD
+   docker compose --profile load run --rm --use-aliases jmeter glp1 "-Jprofile=step" "-Jmeal.users=8" "-Jread.users=32" "-Jlabel=baseline"
    ```
 
 `jmeter` 서비스는 `run` 할 때마다 `--use-aliases` 가 필요하다. 없으면 Prometheus 가 `jmeter:9270` 을 찾지 못해 부하 쪽 지표가 빈다.
@@ -73,15 +78,15 @@ c="docker compose -f docker-compose.java-only.yml -f docker-compose.perf.yml"
 
 | 목적 | 인자 |
 |---|---|
-| 동작 확인 | `-Jprofile=smoke` |
-| A 만 (끼니 기록) | `-Jread.users=0 -Jmeal.users=N` |
-| B 만 (조회) | `-Jmeal.users=0 -Jread.users=N` |
-| 섞기 8:2 | `-Jread.users=32 -Jmeal.users=8` |
-| 용량 산정 | `-Jprofile=step` — 목표 인원까지 4계단(램프업 720초, 계단당 3분). 마지막 인원을 3분 더 유지해 모두 약 15분 |
-| 전후 비교 | `-Jprofile=fixed` — 1분 동안 고르게 올린 뒤(계단 없음) 10분 유지 |
+| 동작 확인 | `"-Jprofile=smoke"` |
+| A 만 (끼니 기록) | `"-Jread.users=0" "-Jmeal.users=N"` |
+| B 만 (조회) | `"-Jmeal.users=0" "-Jread.users=N"` |
+| 섞기 8:2 | `"-Jread.users=32" "-Jmeal.users=8"` |
+| 용량 산정 | `"-Jprofile=step"` — 목표 인원까지 4계단(램프업 720초, 계단당 3분). 마지막 인원을 3분 더 유지해 모두 약 15분 |
+| 전후 비교 | `"-Jprofile=fixed"` — 1분 동안 고르게 올린 뒤(계단 없음) 10분 유지 |
 
-지연 바꾸기: `PERF_STUB_DELAY_ANALYZE_MS` · `PERF_STUB_DELAY_FEEDBACK_MS` · `PERF_STUB_DELAY_JITTER_MS` (ms) 를 셸에 `export` 하고 `$c up -d ai-stub`,
-이어서 같은 셸에서 jmeter `run` 을 한다.
+지연 바꾸기: `PERF_STUB_DELAY_ANALYZE_MS` · `PERF_STUB_DELAY_FEEDBACK_MS` · `PERF_STUB_DELAY_JITTER_MS` (ms) 를 `$env:이름 = "값"` 으로 주고 `docker compose up -d ai-stub`,
+이어서 같은 창에서 jmeter `run` 을 한다.
 
 ## 판정 기준
 
@@ -102,11 +107,11 @@ HTML 리포트의 Total 은 `meal_e2e` 를 빼고 실제 요청만 센다. Grafa
 
 > 아직 실제로 돌려 보지 않은 절차다.
 
-- 대상 PC: `JAVA_ONLY_BIND=0.0.0.0 $c up -d` — 인증이 없으니 믿을 수 있는 네트워크에서만.
-- JMeter PC: `TARGET_HOST=<대상 IP> $c --profile load run --rm --use-aliases -p 9270:9270 jmeter glp1 ...`
+- 대상 PC: `$env:JAVA_ONLY_BIND = "0.0.0.0"; docker compose up -d` — 인증이 없으니 믿을 수 있는 네트워크에서만.
+- JMeter PC: `$env:TARGET_HOST = "<대상 IP>"; docker compose --profile load run --rm --use-aliases -p 9270:9270 jmeter glp1 ...`
   (`docker compose run` 은 서비스의 `ports:` 를 열지 않으므로 이 `-p` 가 유일한 바인딩이고, 모든 인터페이스에서 받는다 — 원격 Prometheus 가 붙으려면 필요하다.)
   (`results/seed/*.csv` 를 대상 PC 에서 복사해 둔다)
-- 대상 PC 의 `perf/prometheus/prometheus.yml` 에서 `jmeter` 대상을 `<JMeter PC IP>:9270` 으로 바꾸고 `$c restart prometheus`.
+- 대상 PC 의 `perf/prometheus/prometheus.yml` 에서 `jmeter` 대상을 `<JMeter PC IP>:9270` 으로 바꾸고 `docker compose restart prometheus`.
 
 ## 주의
 
