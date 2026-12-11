@@ -323,6 +323,7 @@ class UsersContractTest extends ContractTest {
 | `DB_ECHO` | SQL 로그. 로컬 디버깅할 때만 `true` |
 | `DB_POOL_SIZE` · `DB_MAX_OVERFLOW` | 기본 5 · 10. Hikari 풀 최대치는 둘의 합 |
 | `SERVER_PORT` | 기본 8000 |
+| `MANAGEMENT_PORT` | 기본 8081. actuator(health) 전용 포트. 호스트에서 api 를 둘 띄우면 `SERVER_PORT` 와 함께 바꾼다 |
 | `APP_ENV` | `local` \| `production`. production 이면 `X-User-Id` 이음새가 막힌다 |
 | `APP_VERSION` · `GIT_SHA` | `/health` 가 그대로 낸다 |
 | `AI_SERVICE_BASE_URL` | AI 주소. 기본 `http://localhost:8001`(ai-stub) |
