@@ -1,0 +1,1814 @@
+{
+  "(class)" : {
+    "at" : "2026-12-04T11:29:24.786478400Z",
+    "calls" : [ ]
+  },
+  "[method:addItemScalesNutritionOrStoresTheUnmatchedInput()]" : {
+    "at" : "2026-12-04T11:29:30.818110100Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"242bca84-f209-411e-8dda-cfe35d5790fb\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:30.832231Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"ea5d7c08-2b82-43e8-aa06-81f792784d23\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"g\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"itemId\":\"4d952368-89f6-4816-bb75-fca543da53e4\",\"matched\":true,\"nutrition\":{\"kcal\":75.0,\"proteinG\":5.0,\"fatG\":4.0,\"carbG\":2.5,\"fiberG\":0.25,\"sodiumMg\":150.0},\"status\":\"ANALYZING\",\"isRecalculation\":true},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|50.00|g|50.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"displayName\":\"zzzzzz\",\"amount\":50,\"unit\":\"g\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"itemId\":\"e95a58a7-49ae-4f6a-8b52-a05a468279a6\",\"matched\":false,\"nutrition\":null,\"status\":\"ANALYZING\",\"isRecalculation\":true},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item null|zzzzzz|zzzzzz|null|null|null|50.00|g|50.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|50.00|g|50.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"개\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"itemId\":\"c38c5287-acc7-4faa-aab1-6665e28d78ce\",\"matched\":false,\"nutrition\":null,\"status\":\"ANALYZING\",\"isRecalculation\":true},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item null|zzzzzz|zzzzzz|null|null|null|50.00|g|50.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|50.00|g|50.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|50.00|개|null|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"displayName\":\"계약무게없는떡\",\"amount\":50,\"unit\":\"g\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"itemId\":\"b4fc7332-7bfb-4198-9bc1-db75dc77a6b5\",\"matched\":false,\"nutrition\":null,\"status\":\"ANALYZING\",\"isRecalculation\":true},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item null|zzzzzz|zzzzzz|null|null|null|50.00|g|50.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_NOSERV|계약무게없는떡|계약무게없는떡|null|null|null|50.00|g|50.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|50.00|g|50.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|50.00|개|null|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      }
+    ]
+  },
+  "[method:allFourWritesRejectInitialAnalysisFailedAndSkippedMeals()]" : {
+    "at" : "2026-12-04T11:29:30.015509500Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"67c8ffc7-cd87-404f-9f8d-5c3b9efd194e\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:30.027636Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"44d41beb-e5d5-456d-9bef-b79223600984\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"g\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"CONFLICT\",\"message\":\"ANALYZING 상태의 식사는 음식을 고칠 수 없습니다.\"}}",
+          "status" : 409
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"CONFLICT\",\"message\":\"ANALYZING 상태의 식사는 음식을 고칠 수 없습니다.\"}}",
+          "status" : 409
+        }
+      },
+      {
+        "label" : "DELETE /api/v1/meals/{meal}/items/{meal_i0}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"CONFLICT\",\"message\":\"ANALYZING 상태의 식사는 음식을 고칠 수 없습니다.\"}}",
+          "status" : 409
+        }
+      },
+      {
+        "label" : "PUT /api/v1/meals/{meal}/items/{meal_i0}/nutrition",
+        "input" : {
+          "body" : "{\"foodRefId\":\"MCT_BANANA\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"CONFLICT\",\"message\":\"ANALYZING 상태의 식사는 음식을 고칠 수 없습니다.\"}}",
+          "status" : 409
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|f|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"g\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"CONFLICT\",\"message\":\"FAILED 상태의 식사는 음식을 고칠 수 없습니다.\"}}",
+          "status" : 409
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"CONFLICT\",\"message\":\"FAILED 상태의 식사는 음식을 고칠 수 없습니다.\"}}",
+          "status" : 409
+        }
+      },
+      {
+        "label" : "DELETE /api/v1/meals/{meal}/items/{meal_i0}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"CONFLICT\",\"message\":\"FAILED 상태의 식사는 음식을 고칠 수 없습니다.\"}}",
+          "status" : 409
+        }
+      },
+      {
+        "label" : "PUT /api/v1/meals/{meal}/items/{meal_i0}/nutrition",
+        "input" : {
+          "body" : "{\"foodRefId\":\"MCT_BANANA\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"CONFLICT\",\"message\":\"FAILED 상태의 식사는 음식을 고칠 수 없습니다.\"}}",
+          "status" : 409
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|FAILED|f|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"g\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"CONFLICT\",\"message\":\"식사 안 함으로 기록한 끼니는 음식을 고칠 수 없습니다. 지우고 다시 등록해 주세요.\"}}",
+          "status" : 409
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"CONFLICT\",\"message\":\"식사 안 함으로 기록한 끼니는 음식을 고칠 수 없습니다. 지우고 다시 등록해 주세요.\"}}",
+          "status" : 409
+        }
+      },
+      {
+        "label" : "DELETE /api/v1/meals/{meal}/items/{meal_i0}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"CONFLICT\",\"message\":\"식사 안 함으로 기록한 끼니는 음식을 고칠 수 없습니다. 지우고 다시 등록해 주세요.\"}}",
+          "status" : 409
+        }
+      },
+      {
+        "label" : "PUT /api/v1/meals/{meal}/items/{meal_i0}/nutrition",
+        "input" : {
+          "body" : "{\"foodRefId\":\"MCT_BANANA\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"CONFLICT\",\"message\":\"식사 안 함으로 기록한 끼니는 음식을 고칠 수 없습니다. 지우고 다시 등록해 주세요.\"}}",
+          "status" : 409
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|EVALUATED|f|t|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      }
+    ]
+  },
+  "[method:deletingTheLastItemAllowsAnEmptyMealAndRejectsASecondDelete()]" : {
+    "at" : "2026-12-04T11:29:31.951280900Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"e15f6343-4937-4941-8875-c1e76e24fa36\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:31.965628Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_SOUP\",\"amount\":1,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"601b8327-5259-4cee-817b-20d798357c24\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "DELETE /api/v1/meals/{meal}/items/{meal_i0}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"status\":\"ANALYZING\",\"isRecalculation\":true},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약미역국 1g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0"
+        ]
+      },
+      {
+        "label" : "DELETE /api/v1/meals/{meal}/items/{meal_i0}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"item c445f134-dc43-4020-89a1-cfe7d87c8787 는 이 식사의 항목이 아닙니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약미역국 1g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0"
+        ]
+      }
+    ]
+  },
+  "[method:everyEditOfEvaluatedMealClearsTotalsAndEvaluation()]" : {
+    "at" : "2026-12-04T11:29:31.166112200Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"dad80046-8287-4fc8-bc03-4973d62ab516\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:31.181142Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"b9ed28f4-7965-421f-b334-5451493412dd\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"g\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"itemId\":\"6148b6ef-6cae-4ad8-aca1-60a2a8db24b0\",\"matched\":true,\"nutrition\":{\"kcal\":75.0,\"proteinG\":5.0,\"fatG\":4.0,\"carbG\":2.5,\"fiberG\":0.25,\"sodiumMg\":150.0},\"status\":\"ANALYZING\",\"isRecalculation\":true},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|50.00|g|50.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"6e1b0c61-e09a-46c5-bc6d-48c3aba37a4f\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:31.365082Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"664fd828-f632-4e11-bc7d-aa27ab579259\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":25,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"status\":\"ANALYZING\",\"isRecalculation\":true,\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_SOUP|계약계란말이|계약미역국|null|null|null|25.00|g|25.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"2f0cf7cd-02ba-4c1d-ada7-fc76053bcefa\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:31.533619Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"ec462ab9-6684-4546-8810-2a36040ac7bd\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "DELETE /api/v1/meals/{meal}/items/{meal_i0}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"status\":\"ANALYZING\",\"isRecalculation\":true},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"1ec7b4f5-bbd6-4563-9763-e296ab96d097\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:31.709479Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"3445d13f-8a53-404a-b11a-2cd278327386\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "PUT /api/v1/meals/{meal}/items/{meal_i0}/nutrition",
+        "input" : {
+          "body" : "{\"foodRefId\":\"MCT_BANANA\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"itemId\":\"602918b7-ecdb-4555-bb0b-2aa1258c88c0\",\"matched\":true,\"nutritionSource\":\"PUBLIC_DB\",\"nutrition\":{\"kcal\":180.0,\"proteinG\":12.0,\"fatG\":9.6,\"carbG\":6.0,\"fiberG\":0.6,\"sodiumMg\":360.0},\"status\":\"ANALYZING\",\"isRecalculation\":true},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약계란말이|계약바나나|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      }
+    ]
+  },
+  "[method:invalidBatchLeavesEveryItemUntouched()]" : {
+    "at" : "2026-12-04T11:29:26.840365800Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"4cd7ca0b-0edd-406e-8eb1-847ae5c3a3c9\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:26.869557Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"62f110a5-f184-47f1-9f91-1d4a9bd7c886\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"<uuid>\",\"displayName\":\"계약바나나\",\"amount\":1,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"item 00000000-0000-4000-8000-000000000000 는 이 식사의 항목이 아닙니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|REVIEW_REQUIRED|f|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "PATCH /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|REVIEW_REQUIRED|f|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "PATCH /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|REVIEW_REQUIRED|f|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "PATCH /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약미역국\",\"amount\":42,\"unit\":\"ml\"},{\"itemId\":\"{meal_i1}\",\"displayName\":\"계약계란말이\",\"amount\":2,\"unit\":\"개\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"status\":\"ANALYZING\",\"isRecalculation\":true,\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약바나나|계약계란말이|null|null|null|2.00|개|null|null|USER|null|null|null|null|null|null|f",
+          "item MCT_SOUP|계약계란말이|계약미역국|null|null|null|42.00|ml|42.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      }
+    ]
+  },
+  "[method:nutritionAcceptsCandidateOrManualInputAndComparesValidationErrors()]" : {
+    "at" : "2026-12-04T11:29:29.399099200Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"aac81033-a18d-440f-8c47-4fca64cbd757\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:29.425215Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"76d82863-05ef-4356-bbe1-f7850100190a\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "PUT /api/v1/meals/{meal}/items/{meal_i0}/nutrition",
+        "input" : {
+          "body" : "{}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|REVIEW_REQUIRED|f|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "PUT /api/v1/meals/{meal}/items/{meal_i0}/nutrition",
+        "input" : {
+          "body" : "{\"manual\":{}}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|REVIEW_REQUIRED|f|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "PUT /api/v1/meals/{meal}/items/{meal_i0}/nutrition",
+        "input" : {
+          "body" : "{\"manual\":{\"kcal\":1.0001}}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|REVIEW_REQUIRED|f|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "PUT /api/v1/meals/{meal}/items/{meal_i0}/nutrition",
+        "input" : {
+          "body" : "{\"foodRefId\":\"MCT_BANANA\",\"manual\":{\"kcal\":1}}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|REVIEW_REQUIRED|f|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "PUT /api/v1/meals/{meal}/items/{meal_i0}/nutrition",
+        "input" : {
+          "body" : "{\"foodRefId\":\"MCT_ABSENT\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"food_ref MCT_ABSENT 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|REVIEW_REQUIRED|f|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "PUT /api/v1/meals/{meal}/items/{meal_i0}/nutrition",
+        "input" : {
+          "body" : "{\"foodRefId\":\"MCT_BANANA\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"itemId\":\"2f2ea03d-4dd3-48db-bba4-81fa5a71db4e\",\"matched\":true,\"nutritionSource\":\"PUBLIC_DB\",\"nutrition\":{\"kcal\":180.0,\"proteinG\":12.0,\"fatG\":9.6,\"carbG\":6.0,\"fiberG\":0.6,\"sodiumMg\":360.0},\"status\":\"ANALYZING\",\"isRecalculation\":true},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약계란말이|계약바나나|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "PUT /api/v1/meals/{meal}/items/{meal_i0}/nutrition",
+        "input" : {
+          "body" : "{\"foodRefId\":\"MCT_NOSERV\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"itemId\":\"2f2ea03d-4dd3-48db-bba4-81fa5a71db4e\",\"matched\":false,\"nutritionSource\":null,\"nutrition\":null,\"status\":\"ANALYZING\",\"isRecalculation\":true},\"error\":{\"code\":\"NUTRITION_NOT_MATCHED\",\"message\":\"영양정보를 계산할 근거가 없습니다. 양을 g 으로 고치거나 직접 입력해 주세요.\"}}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_NOSERV|계약계란말이|계약무게없는떡|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "PUT /api/v1/meals/{meal}/items/{meal_i0}/nutrition",
+        "input" : {
+          "body" : "{\"manual\":{\"kcal\":12.345,\"sodiumMg\":0}}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"itemId\":\"2f2ea03d-4dd3-48db-bba4-81fa5a71db4e\",\"matched\":true,\"nutritionSource\":\"USER_INPUT\",\"nutrition\":{\"kcal\":12.345,\"proteinG\":null,\"fatG\":null,\"carbG\":null,\"fiberG\":null,\"sodiumMg\":0.0},\"status\":\"ANALYZING\",\"isRecalculation\":true},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_NOSERV|계약계란말이|계약무게없는떡|null|null|null|120.00|g|120.00|null|USER|12.345|null|null|null|null|0.000|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      }
+    ]
+  },
+  "[method:patchesModelItemWithAndWithoutAnExistingLinkAndRecordsCorrections()]" : {
+    "at" : "2026-12-04T11:29:27.760059100Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"b31d0e62-630c-4c2c-a9a8-51df2beb922e\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:27.784827Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"9115f8db-ea9c-45b4-b851-c119cba3b7a5\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{model}\",\"displayName\":\"계약미역국\",\"amount\":2.005,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"status\":\"ANALYZING\",\"isRecalculation\":true,\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_SOUP|계약미역국|계약미역국|2.00|ml|2.00|2.01|g|2.01|0.850|MODEL|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f",
+          "correction 계약미역국|{\"unit\": \"ml\", \"amount\": \"2.00\", \"amountG\": \"2.00\", \"confidence\": \"0.850\", \"displayName\": \"계약미역국\"}|{\"unit\": \"g\", \"amount\": \"2.01\", \"amountG\": \"2.01\", \"displayName\": \"계약미역국\"}"
+        ]
+      },
+      {
+        "label" : "PATCH /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{model}\",\"displayName\":\"계약미역국\",\"amount\":2.005,\"unit\":\"G\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"status\":\"ANALYZING\",\"isRecalculation\":true,\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_SOUP|계약미역국|계약미역국|2.00|ml|2.00|2.01|G|2.01|0.850|MODEL|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f",
+          "correction 계약미역국|{\"unit\": \"ml\", \"amount\": \"2.00\", \"amountG\": \"2.00\", \"confidence\": \"0.850\", \"displayName\": \"계약미역국\"}|{\"unit\": \"g\", \"amount\": \"2.01\", \"amountG\": \"2.01\", \"displayName\": \"계약미역국\"}"
+        ]
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"08d3d79d-5df2-41b0-a90b-389fc1ece799\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:28.240680Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"209a2a80-5ba0-400a-8a1d-fbf6e320ecec\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{model}\",\"displayName\":\"계약바나나\",\"amount\":2.005,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"status\":\"ANALYZING\",\"isRecalculation\":true,\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약미역국|계약바나나|2.00|ml|2.00|2.01|g|2.01|null|MODEL|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f",
+          "correction 계약바나나|{\"unit\": \"ml\", \"amount\": \"2.00\", \"amountG\": \"2.00\", \"confidence\": \"0.850\", \"displayName\": \"계약미역국\"}|{\"unit\": \"g\", \"amount\": \"2.01\", \"amountG\": \"2.01\", \"displayName\": \"계약바나나\"}"
+        ]
+      },
+      {
+        "label" : "PATCH /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{model}\",\"displayName\":\"계약바나나\",\"amount\":2.005,\"unit\":\"G\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"status\":\"ANALYZING\",\"isRecalculation\":true,\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약미역국|계약바나나|2.00|ml|2.00|2.01|G|2.01|null|MODEL|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f",
+          "correction 계약바나나|{\"unit\": \"ml\", \"amount\": \"2.00\", \"amountG\": \"2.00\", \"confidence\": \"0.850\", \"displayName\": \"계약미역국\"}|{\"unit\": \"g\", \"amount\": \"2.01\", \"amountG\": \"2.01\", \"displayName\": \"계약바나나\"}"
+        ]
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"223c35b2-9d1b-47e4-bbc4-1789479ed6f7\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:28.664772Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"8c3573b3-2e38-409a-859a-236c5b884ec0\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{model}\",\"displayName\":\"계약미역국\",\"amount\":2.005,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"status\":\"ANALYZING\",\"isRecalculation\":true,\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_SOUP|계약미역국|계약미역국|2.00|ml|2.00|2.01|g|2.01|0.850|MODEL|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f",
+          "correction 계약미역국|{\"unit\": \"ml\", \"amount\": \"2.00\", \"amountG\": \"2.00\", \"confidence\": \"0.850\", \"displayName\": \"계약미역국\"}|{\"unit\": \"g\", \"amount\": \"2.01\", \"amountG\": \"2.01\", \"displayName\": \"계약미역국\"}"
+        ]
+      },
+      {
+        "label" : "PATCH /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{model}\",\"displayName\":\"계약미역국\",\"amount\":2.005,\"unit\":\"G\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"status\":\"ANALYZING\",\"isRecalculation\":true,\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_SOUP|계약미역국|계약미역국|2.00|ml|2.00|2.01|G|2.01|0.850|MODEL|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f",
+          "correction 계약미역국|{\"unit\": \"ml\", \"amount\": \"2.00\", \"amountG\": \"2.00\", \"confidence\": \"0.850\", \"displayName\": \"계약미역국\"}|{\"unit\": \"g\", \"amount\": \"2.01\", \"amountG\": \"2.01\", \"displayName\": \"계약미역국\"}"
+        ]
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"6fda9252-b9cf-40e3-a546-ae5b650c0f09\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:29.004709Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"5e9fdb53-3ff3-4279-bc17-fbe3f9505090\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{model}\",\"displayName\":\"계약바나나\",\"amount\":2.005,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"status\":\"ANALYZING\",\"isRecalculation\":true,\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약미역국|계약바나나|2.00|ml|2.00|2.01|g|2.01|null|MODEL|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f",
+          "correction 계약바나나|{\"unit\": \"ml\", \"amount\": \"2.00\", \"amountG\": \"2.00\", \"confidence\": \"0.850\", \"displayName\": \"계약미역국\"}|{\"unit\": \"g\", \"amount\": \"2.01\", \"amountG\": \"2.01\", \"displayName\": \"계약바나나\"}"
+        ]
+      },
+      {
+        "label" : "PATCH /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{model}\",\"displayName\":\"계약바나나\",\"amount\":2.005,\"unit\":\"G\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"status\":\"ANALYZING\",\"isRecalculation\":true,\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|ANALYZING|t|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약미역국|계약바나나|2.00|ml|2.00|2.01|G|2.01|null|MODEL|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f",
+          "correction 계약바나나|{\"unit\": \"ml\", \"amount\": \"2.00\", \"amountG\": \"2.00\", \"confidence\": \"0.850\", \"displayName\": \"계약미역국\"}|{\"unit\": \"g\", \"amount\": \"2.01\", \"amountG\": \"2.01\", \"displayName\": \"계약바나나\"}"
+        ]
+      }
+    ]
+  },
+  "[method:rejectsInvalidIdsAndHidesMissingForeignAndDeletedMeals()]" : {
+    "at" : "2026-12-04T11:29:24.792443600Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"50b47eea-1f33-4e1c-8541-97fd424d5fa4\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:24.834725Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"755167a0-9206-49ad-8346-32cb8e5fe61f\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/bad/items",
+        "input" : {
+          "body" : "{\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"g\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/bad/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/meals/bad/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/bad/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "DELETE /api/v1/meals/bad/items/{meal_i0}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/bad/items/{meal_i0}"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "PUT /api/v1/meals/bad/items/{meal_i0}/nutrition",
+        "input" : {
+          "body" : "{\"foodRefId\":\"MCT_BANANA\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/bad/items/{meal_i0}/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|REVIEW_REQUIRED|f|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "POST /api/v1/meals/bad/items",
+        "input" : {
+          "body" : "{\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"g\"}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/meals/bad/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/meals/bad/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/meals/bad/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "DELETE /api/v1/meals/bad/items/{meal_i0}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/meals/bad/items/{meal_i0}"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "PUT /api/v1/meals/bad/items/{meal_i0}/nutrition",
+        "input" : {
+          "body" : "{\"foodRefId\":\"MCT_BANANA\"}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/meals/bad/items/{meal_i0}/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|REVIEW_REQUIRED|f|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "DELETE /api/v1/meals/{meal}/items/broken",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/broken"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "PUT /api/v1/meals/{meal}/items/broken/nutrition",
+        "input" : {
+          "body" : "{\"foodRefId\":\"MCT_BANANA\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/broken/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "DELETE /api/v1/meals/{meal}/items/broken",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/meals/{meal}/items/broken"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "PUT /api/v1/meals/{meal}/items/broken/nutrition",
+        "input" : {
+          "body" : "{\"foodRefId\":\"MCT_BANANA\"}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/meals/{meal}/items/broken/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/<uuid>/items",
+        "input" : {
+          "body" : "{\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"g\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/<uuid>/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal 00000000-0000-4000-8000-000000000000 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/meals/<uuid>/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/<uuid>/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal 00000000-0000-4000-8000-000000000000 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "DELETE /api/v1/meals/<uuid>/items/{meal_i0}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/<uuid>/items/{meal_i0}"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal 00000000-0000-4000-8000-000000000000 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "PUT /api/v1/meals/<uuid>/items/{meal_i0}/nutrition",
+        "input" : {
+          "body" : "{\"foodRefId\":\"MCT_BANANA\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/<uuid>/items/{meal_i0}/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal 00000000-0000-4000-8000-000000000000 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|REVIEW_REQUIRED|f|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"a22deb74-34c4-434a-a929-f46c311c6353\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:26.118699Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"g\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{other}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal 755167a0-9206-49ad-8346-32cb8e5fe61f 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{other}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal 755167a0-9206-49ad-8346-32cb8e5fe61f 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "DELETE /api/v1/meals/{meal}/items/{meal_i0}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{other}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal 755167a0-9206-49ad-8346-32cb8e5fe61f 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "PUT /api/v1/meals/{meal}/items/{meal_i0}/nutrition",
+        "input" : {
+          "body" : "{\"foodRefId\":\"MCT_BANANA\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{other}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal 755167a0-9206-49ad-8346-32cb8e5fe61f 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|REVIEW_REQUIRED|f|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|f|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"g\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal 755167a0-9206-49ad-8346-32cb8e5fe61f 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "PATCH /api/v1/meals/{meal}/items",
+        "input" : {
+          "body" : "{\"items\":[{\"itemId\":\"{meal_i0}\",\"displayName\":\"계약바나나\",\"amount\":50,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal 755167a0-9206-49ad-8346-32cb8e5fe61f 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "DELETE /api/v1/meals/{meal}/items/{meal_i0}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal 755167a0-9206-49ad-8346-32cb8e5fe61f 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "PUT /api/v1/meals/{meal}/items/{meal_i0}/nutrition",
+        "input" : {
+          "body" : "{\"foodRefId\":\"MCT_BANANA\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/items/{meal_i0}/nutrition"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal 755167a0-9206-49ad-8346-32cb8e5fe61f 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "rows",
+        "input" : { },
+        "output" : [
+          "meal LUNCH|REVIEW_REQUIRED|f|f|계약계란말이 120g, 계약바나나 100g||null|null|null|null|null|null|2026-10-24 03:30:00.000000|t|PRE_DOSE|null|null|null|f|null|0",
+          "item MCT_EGGROLL|계약계란말이|계약계란말이|null|null|null|120.00|g|120.00|null|USER|null|null|null|null|null|null|f",
+          "item MCT_BANANA|계약바나나|계약바나나|null|null|null|100.00|g|100.00|null|USER|null|null|null|null|null|null|f"
+        ]
+      }
+    ]
+  }
+}

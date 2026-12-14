@@ -1,0 +1,9 @@
+build/
+.gradle/
+.idea/
+*.iml
+.env
+.env.example
+README.md
+Dockerfile
+.dockerignore

@@ -1,0 +1,116 @@
+{
+  "(class)" : {
+    "at" : "2026-12-04T11:29:18.675441100Z",
+    "calls" : [ ]
+  },
+  "[method:showsReviewMealWithItemNutritionAndNoEvaluation()]" : {
+    "at" : "2026-12-04T11:29:18.682464300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"799168b1-28e4-4577-b4d6-6d7803c24a96\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:18.717293Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"76c8ea2e-9fa4-4224-bae5-c2d254cd0c4b\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/{meal}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"76c8ea2e-9fa4-4224-bae5-c2d254cd0c4b\",\"status\":\"REVIEW_REQUIRED\",\"isRecalculation\":false,\"skipped\":false,\"stage\":\"PRE_DOSE\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"imageUrl\":null,\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"clarifyQuestion\":null,\"items\":[{\"itemId\":\"a87e9427-1cfb-4c6f-99c2-85c42155f579\",\"displayName\":\"계약계란말이\",\"amount\":120.0,\"unit\":\"g\",\"confidence\":null,\"matched\":true,\"nutritionSource\":\"PUBLIC_DB\",\"userConfirmed\":true,\"nutrition\":{\"kcal\":180.0,\"proteinG\":12.0,\"fatG\":9.6,\"carbG\":6.0,\"fiberG\":0.6,\"sodiumMg\":360.0}}],\"scores\":null,\"nutrients\":[],\"satiety\":null,\"feedback\":null},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:showsSkippedMealWithNullScoresAndHidesDeletedMeal()]" : {
+    "at" : "2026-12-04T11:29:18.991475100Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"48c49941-061f-4984-831f-c94f8caf7606\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:19.012812Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"skipped\":true}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"7e6466a3-8764-4645-956f-bb2e41d891f1\",\"status\":\"EVALUATED\",\"steps\":[],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/{meal}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"7e6466a3-8764-4645-956f-bb2e41d891f1\",\"status\":\"EVALUATED\",\"isRecalculation\":false,\"skipped\":true,\"stage\":\"PRE_DOSE\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"imageUrl\":null,\"steps\":[],\"clarifyQuestion\":null,\"items\":[],\"scores\":{\"quantity\":null,\"quality\":null,\"satiety\":null},\"nutrients\":[],\"satiety\":null,\"feedback\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/{meal}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal 7e6466a3-8764-4645-956f-bb2e41d891f1 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      }
+    ]
+  }
+}

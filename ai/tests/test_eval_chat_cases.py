@@ -24,13 +24,11 @@
 
 from __future__ import annotations
 
-import ast
 import copy
 import dataclasses
 import json
 import re
 from collections.abc import Callable
-from pathlib import Path
 
 import pytest
 
@@ -39,6 +37,7 @@ from app.config import CoachSettings
 from app.schemas import ChatRequest as AppChatRequest
 from evals import chat_checks, chat_eval, harness
 from evals.chat_eval import CASES, cases_prompt_hash, main
+from tests import be_rules
 
 _PATH = "/chat"
 
@@ -79,8 +78,6 @@ _EXAMPLE_FOOD_PATTERNS = tuple((food, re.compile(rf"(?<!\w){re.escape(food)}")) 
 # 어떤 회피 음식 이름도 들어 있지 않은 카드 이름 — 회피 판정이 "판정 불가" 로 늘 실패하는지 가른다
 _NEUTRAL_NAME = "테스트용 중립 이름"
 
-_REPO = Path(__file__).resolve().parents[2]
-_BE_CHAT_MODEL = _REPO / "backend" / "app" / "models" / "chat.py"
 
 
 # ─────────────────────────── 픽스처 ───────────────────────────
@@ -878,46 +875,9 @@ def test_c14_every_request_satisfies_app_chat_request():
 # ─────────────────────────── BE 사본 일치 ───────────────────────────
 
 
-def _string_lengths(node: ast.AST) -> list[int]:
-    """식 안의 `String(<정수>)` 호출 인자."""
-    return [
-        call.args[0].value
-        for call in ast.walk(node)
-        if isinstance(call, ast.Call)
-        and isinstance(call.func, ast.Name)
-        and call.func.id == "String"
-        and len(call.args) == 1
-        and isinstance(call.args[0], ast.Constant)
-        and type(call.args[0].value) is int
-    ]
-
-
-def _food_name_length(source: str) -> int:
-    """`class ChatFoodCard` 의 `food_name` 컬럼 `String(<n>)` 의 n. 못 찾으면 AssertionError — 조용히 넘어가지 않는다."""
-    for node in ast.parse(source).body:
-        if not (isinstance(node, ast.ClassDef) and node.name == "ChatFoodCard"):
-            continue
-        for stmt in node.body:
-            if isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name):
-                targets, value = [stmt.target.id], stmt.value
-            elif isinstance(stmt, ast.Assign):
-                targets, value = [t.id for t in stmt.targets if isinstance(t, ast.Name)], stmt.value
-            else:
-                continue
-            if "food_name" in targets and value is not None:
-                lengths = _string_lengths(value)
-                assert len(lengths) == 1, f"food_name 의 String(<n>) 을 하나로 특정하지 못했다: {lengths}"
-                return lengths[0]
-    raise AssertionError("backend/app/models/chat.py 에서 ChatFoodCard.food_name 컬럼을 찾지 못했다")
-
-
 def test_r77_food_name_max_matches_be_column_length():
-    """행 77 — `chat_checks.FOOD_NAME_MAX` 가 BE `ChatFoodCard.food_name` 컬럼의 `String(<n>)` 과 같다.
+    """행 77 — `chat_checks.FOOD_NAME_MAX` 가 기준값 파일의 카드 이름 최대 길이와 같다.
 
-    BE 모델을 **import 하지 않고** 소스를 AST 로 읽는다(ai 는 BE 에 의존하지 않는다 — 절대 규칙 1).
-    BE 가 컬럼 길이를 바꾸고 AI 사본을 안 맞추면, BE 가 버리는 카드를 eval 이 센다(또는 그 반대).
-    BE 파일이 없으면 FileNotFoundError 그대로, 판독기가 못 찾으면 AssertionError — skip 하지 않는다 (결정 H).
+    BE 가 길이를 바꾸고 AI 사본을 안 맞추면, BE 가 버리는 카드를 eval 이 센다(또는 그 반대).
     """
-    source = _BE_CHAT_MODEL.read_text(encoding="utf-8")
-
-    assert chat_checks.FOOD_NAME_MAX == _food_name_length(source)
+    assert chat_checks.FOOD_NAME_MAX == be_rules.integer(be_rules.load(), "chatFoodNameMax")

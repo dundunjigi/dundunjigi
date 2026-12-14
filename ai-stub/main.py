@@ -4,10 +4,15 @@ AI 레이어가 아직 없어서, BE 가 개발하는 동안 요청을 받아 �
 실제 모델은 부르지 않는다.
 
     uvicorn main:app --reload --port 8001
+
+성능테스트: STUB_DELAY_{ANALYZE,SHORT_FEEDBACK,LONG_FEEDBACK,CHAT}_MS · STUB_DELAY_JITTER_MS (기본 0).
 """
 
 from __future__ import annotations
 
+import os
+import random
+import time
 from enum import Enum
 from typing import Annotated
 
@@ -56,6 +61,15 @@ def resolve_scenario(x_stub_scenario: Annotated[str | None, Header()] = None) ->
 
 ScenarioDep = Annotated[Scenario, Depends(resolve_scenario)]
 
+
+def _delay(env_name: str) -> None:
+    """성능테스트용 지연. 기본 0 — 환경변수를 주지 않으면 즉시 응답한다. 요청마다 읽는다."""
+    base = int(os.environ.get(env_name, "0"))
+    jitter = int(os.environ.get("STUB_DELAY_JITTER_MS", "0"))
+    ms = base + (random.randint(-jitter, jitter) if base and jitter else 0)
+    if ms > 0:
+        time.sleep(ms / 1000)
+
 app = FastAPI(
     title="AI Service (stub)",
     version="0.1.0",
@@ -73,6 +87,7 @@ def health() -> dict[str, str]:
 
 @app.post("/analyze-meal", response_model=AnalyzeMealResponse, tags=["analyze"])
 def analyze_meal(req: AnalyzeMealRequest, scenario: ScenarioDep) -> AnalyzeMealResponse:
+    _delay("STUB_DELAY_ANALYZE_MS")
     if scenario is Scenario.BLOCKED:
         return fixtures.analyze_meal_blocked(req.meal_id)
     return fixtures.analyze_meal(req.meal_id)
@@ -80,6 +95,7 @@ def analyze_meal(req: AnalyzeMealRequest, scenario: ScenarioDep) -> AnalyzeMealR
 
 @app.post("/short-feedback", response_model=ShortFeedbackResponse, tags=["feedback"])
 def short_feedback(req: ShortFeedbackRequest, scenario: ScenarioDep) -> ShortFeedbackResponse:
+    _delay("STUB_DELAY_SHORT_FEEDBACK_MS")
     if scenario is Scenario.BLOCKED:
         return fixtures.short_feedback_blocked()
     return fixtures.short_feedback(req)
@@ -87,6 +103,7 @@ def short_feedback(req: ShortFeedbackRequest, scenario: ScenarioDep) -> ShortFee
 
 @app.post("/long-feedback", response_model=LongFeedbackResponse, tags=["feedback"])
 def long_feedback(req: LongFeedbackRequest, scenario: ScenarioDep) -> LongFeedbackResponse:
+    _delay("STUB_DELAY_LONG_FEEDBACK_MS")
     if scenario is Scenario.BLOCKED:
         return fixtures.long_feedback_blocked()
     return fixtures.long_feedback()
@@ -94,6 +111,7 @@ def long_feedback(req: LongFeedbackRequest, scenario: ScenarioDep) -> LongFeedba
 
 @app.post("/chat", response_model=ChatResponse, tags=["chat"])
 def chat(req: ChatRequest, scenario: ScenarioDep) -> ChatResponse:
+    _delay("STUB_DELAY_CHAT_MS")
     if scenario is Scenario.BLOCKED:
         return fixtures.chat_blocked()
     return fixtures.chat()

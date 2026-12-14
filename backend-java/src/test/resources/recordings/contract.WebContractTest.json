@@ -1,0 +1,815 @@
+{
+  "(class)" : {
+    "at" : "2026-12-04T11:31:18.696548600Z",
+    "calls" : [ ]
+  },
+  "[test-template:fontsAreSentAsFonts(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:31:18.699773200Z",
+    "calls" : [
+      {
+        "label" : "GET /web/assets/fonts/MaterialIcons.otf",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/assets/fonts/MaterialIcons.otf"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOmFzc2V0cy9mb250cy9NYXRlcmlhbEljb25zLm90Zg==",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "40",
+            "content-type" : "application/octet-stream",
+            "etag" : "\"a33433225e32a2f83460d6c1007ca563\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:fontsAreSentAsFonts(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:31:18.752910400Z",
+    "calls" : [
+      {
+        "label" : "GET /web/assets/fonts/Pretendard.ttf",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/assets/fonts/Pretendard.ttf"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOmFzc2V0cy9mb250cy9QcmV0ZW5kYXJkLnR0Zg==",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "37",
+            "content-type" : "application/octet-stream",
+            "etag" : "\"63f54a5804db618773c58dcb124bd1f1\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:headAndRevalidationMatch(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:31:20.058965800Z",
+    "calls" : [
+      {
+        "label" : "HEAD /web/",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/"
+        },
+        "output" : {
+          "body" : "",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "20",
+            "content-type" : "text/html; charset=utf-8",
+            "etag" : "\"4df673714ff05f0acdf9d5aef58ed3d7\""
+          },
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /web/",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOmluZGV4Lmh0bWw=",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "20",
+            "content-type" : "text/html; charset=utf-8",
+            "etag" : "\"4df673714ff05f0acdf9d5aef58ed3d7\""
+          },
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /web/",
+        "input" : {
+          "headers" : {
+            "If-None-Match" : "\"4df673714ff05f0acdf9d5aef58ed3d7\""
+          },
+          "path" : "/web/"
+        },
+        "output" : {
+          "body" : "",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "etag" : "\"4df673714ff05f0acdf9d5aef58ed3d7\""
+          },
+          "status" : 304
+        }
+      }
+    ]
+  },
+  "[test-template:headAndRevalidationMatch(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:31:20.158187Z",
+    "calls" : [
+      {
+        "label" : "HEAD /web/index.html",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/index.html"
+        },
+        "output" : {
+          "body" : "",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "20",
+            "content-type" : "text/html; charset=utf-8",
+            "etag" : "\"4df673714ff05f0acdf9d5aef58ed3d7\""
+          },
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /web/index.html",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/index.html"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOmluZGV4Lmh0bWw=",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "20",
+            "content-type" : "text/html; charset=utf-8",
+            "etag" : "\"4df673714ff05f0acdf9d5aef58ed3d7\""
+          },
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /web/index.html",
+        "input" : {
+          "headers" : {
+            "If-None-Match" : "\"4df673714ff05f0acdf9d5aef58ed3d7\""
+          },
+          "path" : "/web/index.html"
+        },
+        "output" : {
+          "body" : "",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "etag" : "\"4df673714ff05f0acdf9d5aef58ed3d7\""
+          },
+          "status" : 304
+        }
+      }
+    ]
+  },
+  "[test-template:headAndRevalidationMatch(java.lang.String)]/[test-template-invocation:#3]" : {
+    "at" : "2026-12-04T11:31:20.247691100Z",
+    "calls" : [
+      {
+        "label" : "HEAD /web/main.dart.js",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/main.dart.js"
+        },
+        "output" : {
+          "body" : "",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "22",
+            "content-type" : "text/javascript; charset=utf-8",
+            "etag" : "\"e8ea7d433bc47a77213b3c4ddd24d8ce\""
+          },
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /web/main.dart.js",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/main.dart.js"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOm1haW4uZGFydC5qcw==",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "22",
+            "content-type" : "text/javascript; charset=utf-8",
+            "etag" : "\"e8ea7d433bc47a77213b3c4ddd24d8ce\""
+          },
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /web/main.dart.js",
+        "input" : {
+          "headers" : {
+            "If-None-Match" : "\"e8ea7d433bc47a77213b3c4ddd24d8ce\""
+          },
+          "path" : "/web/main.dart.js"
+        },
+        "output" : {
+          "body" : "",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "etag" : "\"e8ea7d433bc47a77213b3c4ddd24d8ce\""
+          },
+          "status" : 304
+        }
+      }
+    ]
+  },
+  "[test-template:missingFilesAndFoldersMatch(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:31:18.806131700Z",
+    "calls" : [
+      {
+        "label" : "GET /web/missing.js",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/web/missing.js"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Not Found\"}}",
+          "status" : 404
+        }
+      }
+    ]
+  },
+  "[test-template:missingFilesAndFoldersMatch(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:31:18.855006300Z",
+    "calls" : [
+      {
+        "label" : "GET /web/assets",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/web/assets"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Not Found\"}}",
+          "status" : 404
+        }
+      }
+    ]
+  },
+  "[test-template:missingFilesAndFoldersMatch(java.lang.String)]/[test-template-invocation:#3]" : {
+    "at" : "2026-12-04T11:31:18.909465700Z",
+    "calls" : [
+      {
+        "label" : "GET /web/assets/",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/web/assets/"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"Not Found\"}}",
+          "status" : 404
+        }
+      }
+    ]
+  },
+  "[test-template:otherMethodsMatch(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:31:20.378993500Z",
+    "calls" : [
+      {
+        "label" : "POST /web/main.dart.js",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/web/main.dart.js"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      },
+      {
+        "label" : "POST /web/missing.js",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/web/missing.js"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      },
+      {
+        "label" : "POST /web/",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/web/"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      }
+    ]
+  },
+  "[test-template:otherMethodsMatch(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:31:20.472959800Z",
+    "calls" : [
+      {
+        "label" : "PUT /web/main.dart.js",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/web/main.dart.js"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      },
+      {
+        "label" : "PUT /web/missing.js",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/web/missing.js"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      },
+      {
+        "label" : "PUT /web/",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/web/"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      }
+    ]
+  },
+  "[test-template:otherMethodsMatch(java.lang.String)]/[test-template-invocation:#3]" : {
+    "at" : "2026-12-04T11:31:20.604827Z",
+    "calls" : [
+      {
+        "label" : "DELETE /web/main.dart.js",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/web/main.dart.js"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      },
+      {
+        "label" : "DELETE /web/missing.js",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/web/missing.js"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      },
+      {
+        "label" : "DELETE /web/",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/web/"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      }
+    ]
+  },
+  "[test-template:otherMethodsMatch(java.lang.String)]/[test-template-invocation:#4]" : {
+    "at" : "2026-12-04T11:31:20.744012200Z",
+    "calls" : [
+      {
+        "label" : "OPTIONS /web/main.dart.js",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/web/main.dart.js"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      },
+      {
+        "label" : "OPTIONS /web/missing.js",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/web/missing.js"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      },
+      {
+        "label" : "OPTIONS /web/",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/web/"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      }
+    ]
+  },
+  "[test-template:otherMethodsOnTheMountRoot(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:31:19.949120300Z",
+    "calls" : [
+      {
+        "label" : "POST /web",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/web"
+        },
+        "output" : {
+          "raw" : "",
+          "status" : 307
+        }
+      }
+    ]
+  },
+  "[test-template:otherMethodsOnTheMountRoot(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:31:20.008751800Z",
+    "calls" : [
+      {
+        "label" : "OPTIONS /web",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/web"
+        },
+        "output" : {
+          "raw" : "",
+          "status" : 307
+        }
+      }
+    ]
+  },
+  "[test-template:sameBytesAndHeaders(java.lang.String)]/[test-template-invocation:#10]" : {
+    "at" : "2026-12-04T11:31:19.635562300Z",
+    "calls" : [
+      {
+        "label" : "GET /web/canvaskit/canvaskit.wasm",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/canvaskit/canvaskit.wasm"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOmNhbnZhc2tpdC9jYW52YXNraXQud2FzbQ==",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "34",
+            "content-type" : "application/wasm",
+            "etag" : "\"b69b37f84c60920dc9b89bce1f63c780\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:sameBytesAndHeaders(java.lang.String)]/[test-template-invocation:#11]" : {
+    "at" : "2026-12-04T11:31:19.698847800Z",
+    "calls" : [
+      {
+        "label" : "GET /web/canvaskit/canvaskit.js.symbols",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/canvaskit/canvaskit.js.symbols"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOmNhbnZhc2tpdC9jYW52YXNraXQuanMuc3ltYm9scw==",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "40",
+            "content-type" : "application/octet-stream",
+            "etag" : "\"813e06db9a3855d9da9803380e4e61e9\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:sameBytesAndHeaders(java.lang.String)]/[test-template-invocation:#12]" : {
+    "at" : "2026-12-04T11:31:19.763552Z",
+    "calls" : [
+      {
+        "label" : "GET /web/assets/AssetManifest.bin",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/assets/AssetManifest.bin"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOmFzc2V0cy9Bc3NldE1hbmlmZXN0LmJpbg==",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "34",
+            "content-type" : "application/octet-stream",
+            "etag" : "\"0ce8db66766022ec1e600a4fa655e9bf\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:sameBytesAndHeaders(java.lang.String)]/[test-template-invocation:#13]" : {
+    "at" : "2026-12-04T11:31:19.839600100Z",
+    "calls" : [
+      {
+        "label" : "GET /web/assets/shaders/ink_sparkle.frag",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/assets/shaders/ink_sparkle.frag"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOmFzc2V0cy9zaGFkZXJzL2lua19zcGFya2xlLmZyYWc=",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "41",
+            "content-type" : "application/octet-stream",
+            "etag" : "\"db2b7baa0d62fac18fa7343e3d3b9328\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:sameBytesAndHeaders(java.lang.String)]/[test-template-invocation:#14]" : {
+    "at" : "2026-12-04T11:31:19.892356900Z",
+    "calls" : [
+      {
+        "label" : "GET /web/assets/NOTICES",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/assets/NOTICES"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOmFzc2V0cy9OT1RJQ0VT",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "24",
+            "content-type" : "application/octet-stream",
+            "etag" : "\"9411d786ff24aa3e6b47c507fb03059e\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:sameBytesAndHeaders(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:31:19.055460900Z",
+    "calls" : [
+      {
+        "label" : "GET /web/index.html",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/index.html"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOmluZGV4Lmh0bWw=",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "20",
+            "content-type" : "text/html; charset=utf-8",
+            "etag" : "\"4df673714ff05f0acdf9d5aef58ed3d7\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:sameBytesAndHeaders(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:31:19.112867400Z",
+    "calls" : [
+      {
+        "label" : "GET /web/main.dart.js",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/main.dart.js"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOm1haW4uZGFydC5qcw==",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "22",
+            "content-type" : "text/javascript; charset=utf-8",
+            "etag" : "\"e8ea7d433bc47a77213b3c4ddd24d8ce\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:sameBytesAndHeaders(java.lang.String)]/[test-template-invocation:#3]" : {
+    "at" : "2026-12-04T11:31:19.165690Z",
+    "calls" : [
+      {
+        "label" : "GET /web/flutter_bootstrap.js",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/flutter_bootstrap.js"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOmZsdXR0ZXJfYm9vdHN0cmFwLmpz",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "30",
+            "content-type" : "text/javascript; charset=utf-8",
+            "etag" : "\"d45310fe706660c74767f157c4bda7da\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:sameBytesAndHeaders(java.lang.String)]/[test-template-invocation:#4]" : {
+    "at" : "2026-12-04T11:31:19.227820100Z",
+    "calls" : [
+      {
+        "label" : "GET /web/manifest.json",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/manifest.json"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOm1hbmlmZXN0Lmpzb24=",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "23",
+            "content-type" : "application/json",
+            "etag" : "\"4f875a0eae32ba57daea3b1b08e7a281\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:sameBytesAndHeaders(java.lang.String)]/[test-template-invocation:#5]" : {
+    "at" : "2026-12-04T11:31:19.280716400Z",
+    "calls" : [
+      {
+        "label" : "GET /web/version.json",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/version.json"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOnZlcnNpb24uanNvbg==",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "22",
+            "content-type" : "application/json",
+            "etag" : "\"8448e2597d001e15c89a3cb27fc94cb3\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:sameBytesAndHeaders(java.lang.String)]/[test-template-invocation:#6]" : {
+    "at" : "2026-12-04T11:31:19.346364400Z",
+    "calls" : [
+      {
+        "label" : "GET /web/favicon.png",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/favicon.png"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOmZhdmljb24ucG5n",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "21",
+            "content-type" : "image/png",
+            "etag" : "\"560980541f41335b157b72de683b4663\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:sameBytesAndHeaders(java.lang.String)]/[test-template-invocation:#7]" : {
+    "at" : "2026-12-04T11:31:19.416138900Z",
+    "calls" : [
+      {
+        "label" : "GET /web/style.css",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/style.css"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOnN0eWxlLmNzcw==",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "19",
+            "content-type" : "text/css; charset=utf-8",
+            "etag" : "\"f15107cd1b622d0814d317b1ccaff9af\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:sameBytesAndHeaders(java.lang.String)]/[test-template-invocation:#8]" : {
+    "at" : "2026-12-04T11:31:19.480230800Z",
+    "calls" : [
+      {
+        "label" : "GET /web/worker.mjs",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/worker.mjs"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOndvcmtlci5tanM=",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "20",
+            "content-type" : "text/javascript; charset=utf-8",
+            "etag" : "\"b1002f536c4e772121769ccfae28a958\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:sameBytesAndHeaders(java.lang.String)]/[test-template-invocation:#9]" : {
+    "at" : "2026-12-04T11:31:19.547264500Z",
+    "calls" : [
+      {
+        "label" : "GET /web/icons/Icon.svg",
+        "input" : {
+          "headers" : { },
+          "path" : "/web/icons/Icon.svg"
+        },
+        "output" : {
+          "body" : "d2ViLWJ1aWxkOmljb25zL0ljb24uc3Zn",
+          "headers" : {
+            "cache-control" : "no-cache",
+            "content-length" : "24",
+            "content-type" : "image/svg+xml",
+            "etag" : "\"940197ba10e89b957bf91ae30d1d8bb4\""
+          },
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[test-template:withoutSlashRedirectsKeepingTheQuery(java.lang.String)]/[test-template-invocation:#1]" : {
+    "at" : "2026-12-04T11:31:18.954866900Z",
+    "calls" : [
+      {
+        "label" : "GET /web",
+        "input" : {
+          "headers" : { },
+          "path" : "/web"
+        },
+        "output" : {
+          "body" : "",
+          "headers" : {
+            "content-length" : "0",
+            "location" : "/web/"
+          },
+          "status" : 307
+        }
+      }
+    ]
+  },
+  "[test-template:withoutSlashRedirectsKeepingTheQuery(java.lang.String)]/[test-template-invocation:#2]" : {
+    "at" : "2026-12-04T11:31:19.006385Z",
+    "calls" : [
+      {
+        "label" : "GET /web?k=demo&x=%20y",
+        "input" : {
+          "headers" : { },
+          "path" : "/web?k=demo&x=%20y"
+        },
+        "output" : {
+          "body" : "",
+          "headers" : {
+            "content-length" : "0",
+            "location" : "/web/?k=demo&x=%20y"
+          },
+          "status" : 307
+        }
+      }
+    ]
+  }
+}

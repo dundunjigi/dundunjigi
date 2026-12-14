@@ -1444,7 +1444,7 @@ def test_s23_memo_factory_check_name_is_factory_name(factory, arg, name):
 
 # ─────────────────────────── 실제 요청 모양 축 — 누적 · 저녁 · 식사 안 함 ───────────────────────────
 # BE 는 `weightKg` · `mealType` · `skipped` · `previousMeals` · `dailyNutritionTotals` 를 함께 보낸다
-# (`backend/app/worker/jobs/feedback_meal.py`). 아래 축은 그 필드가 있을 때만 무언가를 잰다.
+# (`backend-java/src/main/java/com/dundunjigi/be/service/meal/FeedbackMealWorkerService.java`). 아래 축은 그 필드가 있을 때만 무언가를 잰다.
 
 
 def _req_full(**extra) -> dict:

@@ -1,0 +1,518 @@
+{
+  "(class)" : {
+    "at" : "2026-12-04T11:29:03.716134400Z",
+    "calls" : [ ]
+  },
+  "[method:futureSourceMealHasZeroMinutes()]" : {
+    "at" : "2026-12-04T11:29:05.636654800Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"9c04d920-d917-4732-916e-1241ee511265\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:05.662255Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"92e18b97-125c-4f59-8ab5-91c2a98088dd\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/home",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/home"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"date\":\"2026-12-04\",\"medication\":null,\"stomach\":{\"satietyPct\":65,\"sourceMealId\":\"92e18b97-125c-4f59-8ab5-91c2a98088dd\",\"sourceMealAt\":\"2026-12-04T22:29:05.805034+09:00\",\"minutesSinceMeal\":0,\"feedbackSummary\":null},\"today\":{\"recordedCount\":1,\"meals\":[{\"mealId\":\"92e18b97-125c-4f59-8ab5-91c2a98088dd\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T22:29:05.805034+09:00\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false}],\"missingMealTypes\":[\"BREAKFAST\",\"DINNER\"]}},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:medicationCardMatchesCurrentView()]" : {
+    "at" : "2026-12-04T11:29:07.016573600Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"89ef3830-6640-4afb-a23a-66b7bd5166ed\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:07.049344Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/medications",
+        "input" : {
+          "body" : "{\"drugName\":\"위고비\",\"doseMg\":1.0,\"startedAt\":\"2026-06-14\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/medications"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"medicationId\":\"52183d2e-6611-459a-bf3f-3bd273d91fc5\",\"drugName\":\"위고비\",\"doseMg\":1.0,\"startedAt\":\"2026-06-14\",\"doseCount\":25,\"nextDoseDate\":\"2026-12-06\",\"daysUntilNextDose\":2,\"stage\":\"MAINTENANCE\",\"stageReason\":\"약효가 줄고 식욕이 돌아오는 구간\",\"ruleVersion\":\"v1\",\"doseChanged\":true,\"doseEvent\":{\"doseEventId\":\"52183d2e-6611-459a-bf3f-3bd273d91fc5\",\"doseMg\":1.0,\"direction\":\"MAINTAIN\",\"effectiveFrom\":\"2026-06-14\"},\"stageChanged\":true,\"decidedAt\":\"2026-12-04T20:29:07.161598+09:00\"},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/home",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/home"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"date\":\"2026-12-04\",\"medication\":{\"drugName\":\"위고비\",\"doseMg\":1.0,\"doseCount\":25,\"stage\":\"MAINTENANCE\",\"nextDoseDate\":\"2026-12-06\",\"daysUntilNextDose\":2,\"doseChangeScheduled\":false},\"stomach\":null,\"today\":{\"recordedCount\":0,\"meals\":[],\"missingMealTypes\":[\"BREAKFAST\",\"LUNCH\",\"DINNER\"]}},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:newUserHasNoMedicationStomachOrMeals()]" : {
+    "at" : "2026-12-04T11:29:05.401660700Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"be9afc4c-9a80-4ad7-97a9-21e6800f2b73\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:05.430442Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/home",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/home"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"date\":\"2026-12-04\",\"medication\":null,\"stomach\":null,\"today\":{\"recordedCount\":0,\"meals\":[],\"missingMealTypes\":[\"BREAKFAST\",\"LUNCH\",\"DINNER\"]}},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:requiresKnownUser()]" : {
+    "at" : "2026-12-04T11:29:06.821512700Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/home",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/api/v1/home"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "GET /api/v1/home",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "nope"
+          },
+          "path" : "/api/v1/home"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 형식이 올바르지 않습니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "GET /api/v1/home",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/home"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"USER_NOT_FOUND\",\"message\":\"사용자를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      }
+    ]
+  },
+  "[method:snackDoesNotFillMissingMainMeals()]" : {
+    "at" : "2026-12-04T11:29:04.919755800Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"9ae3c17c-99bd-45f7-81a1-81ca6d4caf48\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:04.945657Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T00:00:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"a9dbcc37-d550-4888-92ef-9d34dff41a30\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"SNACK\",\"eatenAt\":\"2026-12-04T00:00:01+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"38789456-d825-4be0-9179-b227938446ef\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/home",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/home"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"date\":\"2026-12-04\",\"medication\":null,\"stomach\":null,\"today\":{\"recordedCount\":2,\"meals\":[{\"mealId\":\"a9dbcc37-d550-4888-92ef-9d34dff41a30\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T00:00:00+09:00\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false},{\"mealId\":\"38789456-d825-4be0-9179-b227938446ef\",\"mealType\":\"SNACK\",\"eatenAt\":\"2026-12-04T00:00:01+09:00\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false}],\"missingMealTypes\":[\"BREAKFAST\",\"DINNER\"]}},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:stomachUsesLatestMealWithSatietyLatestCheckinAndSafeFeedbackOnly()]" : {
+    "at" : "2026-12-04T11:29:05.943841500Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"9d7d329a-de65-46c8-886e-e8340bda0ddd\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:05.968036Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"c02dbdbd-dcb2-40c2-b93b-0632f4bd3c31\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"9f48f0da-f8a8-42ea-b96d-47e69ff6567c\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"27d79c1c-3972-4da9-9238-67d7622c09de\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/home",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/home"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"date\":\"2026-12-04\",\"medication\":null,\"stomach\":{\"satietyPct\":70,\"sourceMealId\":\"9f48f0da-f8a8-42ea-b96d-47e69ff6567c\",\"sourceMealAt\":\"2026-12-04T18:58:36.238208+09:00\",\"minutesSinceMeal\":90,\"feedbackSummary\":null},\"today\":{\"recordedCount\":3,\"meals\":[{\"mealId\":\"c02dbdbd-dcb2-40c2-b93b-0632f4bd3c31\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T15:29:06.129672+09:00\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false},{\"mealId\":\"9f48f0da-f8a8-42ea-b96d-47e69ff6567c\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T18:58:36.238208+09:00\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false},{\"mealId\":\"27d79c1c-3972-4da9-9238-67d7622c09de\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T20:19:06.330993+09:00\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false}],\"missingMealTypes\":[\"BREAKFAST\",\"DINNER\"]}},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/home",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/home"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"date\":\"2026-12-04\",\"medication\":null,\"stomach\":{\"satietyPct\":20,\"sourceMealId\":\"9f48f0da-f8a8-42ea-b96d-47e69ff6567c\",\"sourceMealAt\":\"2026-12-04T18:58:36.238208+09:00\",\"minutesSinceMeal\":90,\"feedbackSummary\":\"요약 문장\"},\"today\":{\"recordedCount\":3,\"meals\":[{\"mealId\":\"c02dbdbd-dcb2-40c2-b93b-0632f4bd3c31\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T15:29:06.129672+09:00\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false},{\"mealId\":\"9f48f0da-f8a8-42ea-b96d-47e69ff6567c\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T18:58:36.238208+09:00\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false},{\"mealId\":\"27d79c1c-3972-4da9-9238-67d7622c09de\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T20:19:06.330993+09:00\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false}],\"missingMealTypes\":[\"BREAKFAST\",\"DINNER\"]}},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/home",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/home"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"date\":\"2026-12-04\",\"medication\":null,\"stomach\":{\"satietyPct\":20,\"sourceMealId\":\"9f48f0da-f8a8-42ea-b96d-47e69ff6567c\",\"sourceMealAt\":\"2026-12-04T18:58:36.238208+09:00\",\"minutesSinceMeal\":90,\"feedbackSummary\":null},\"today\":{\"recordedCount\":3,\"meals\":[{\"mealId\":\"c02dbdbd-dcb2-40c2-b93b-0632f4bd3c31\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T15:29:06.129672+09:00\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false},{\"mealId\":\"9f48f0da-f8a8-42ea-b96d-47e69ff6567c\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T18:58:36.238208+09:00\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false},{\"mealId\":\"27d79c1c-3972-4da9-9238-67d7622c09de\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T20:19:06.330993+09:00\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false}],\"missingMealTypes\":[\"BREAKFAST\",\"DINNER\"]}},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/home",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/home"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"date\":\"2026-12-04\",\"medication\":null,\"stomach\":{\"satietyPct\":20,\"sourceMealId\":\"9f48f0da-f8a8-42ea-b96d-47e69ff6567c\",\"sourceMealAt\":\"2026-12-04T18:58:36.238208+09:00\",\"minutesSinceMeal\":90,\"feedbackSummary\":null},\"today\":{\"recordedCount\":3,\"meals\":[{\"mealId\":\"c02dbdbd-dcb2-40c2-b93b-0632f4bd3c31\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T15:29:06.129672+09:00\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false},{\"mealId\":\"9f48f0da-f8a8-42ea-b96d-47e69ff6567c\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T18:58:36.238208+09:00\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false},{\"mealId\":\"27d79c1c-3972-4da9-9238-67d7622c09de\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T20:19:06.330993+09:00\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false}],\"missingMealTypes\":[\"BREAKFAST\",\"DINNER\"]}},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/home",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/home"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"date\":\"2026-12-04\",\"medication\":null,\"stomach\":{\"satietyPct\":40,\"sourceMealId\":\"c02dbdbd-dcb2-40c2-b93b-0632f4bd3c31\",\"sourceMealAt\":\"2026-12-04T15:29:06.129672+09:00\",\"minutesSinceMeal\":300,\"feedbackSummary\":null},\"today\":{\"recordedCount\":2,\"meals\":[{\"mealId\":\"c02dbdbd-dcb2-40c2-b93b-0632f4bd3c31\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T15:29:06.129672+09:00\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false},{\"mealId\":\"27d79c1c-3972-4da9-9238-67d7622c09de\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T20:19:06.330993+09:00\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false}],\"missingMealTypes\":[\"BREAKFAST\",\"DINNER\"]}},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:todayListsOnlyLivingMealsInsideKstDay()]" : {
+    "at" : "2026-12-04T11:29:03.724200300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"6dfba940-9641-44f1-8b97-d61e728d0a71\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:03.759747Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T00:00:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"5928374f-3831-49cc-b5ee-d24ec6eba9c1\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T00:00:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"63d3be29-04e8-4fbe-8b15-99867430edbf\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T00:00:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"33dc3510-23bf-4515-8bed-00581a6268d5\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T00:00:01+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"4b363254-3660-462b-a7c7-6326ad37e68c\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"DINNER\",\"eatenAt\":\"2026-12-04T00:00:02+09:00\",\"skipped\":true}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"360e96f0-496f-491b-8e3b-a7b5afdd2c97\",\"status\":\"EVALUATED\",\"steps\":[],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : {
+            "length" : 350,
+            "sha256" : "64f13e5de41918c3e31268ba13039613f6d9c18bb52f70a4b071d58dba9a3cc7"
+          },
+          "headers" : {
+            "Content-Type" : "multipart/form-data; boundary=contract-boundary-7d1f",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"1177deb6-ae46-4a1a-8c35-c1babde349ca\",\"status\":\"ANALYZING\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"RUNNING\"},{\"key\":\"DB_MATCHING\",\"state\":\"PENDING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":1500,\"timeoutMs\":30000},\"error\":null}",
+          "status" : 202
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T00:00:04+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"6170dfbb-30db-4261-b34c-98a52fc4f743\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/home",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/home"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"date\":\"2026-12-04\",\"medication\":null,\"stomach\":null,\"today\":{\"recordedCount\":4,\"meals\":[{\"mealId\":\"33dc3510-23bf-4515-8bed-00581a6268d5\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T00:00:00+09:00\",\"displayName\":\"계약바나나\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":false},{\"mealId\":\"4b363254-3660-462b-a7c7-6326ad37e68c\",\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T00:00:01+09:00\",\"displayName\":\"계약바나나, 계약계란말이\",\"thumbnailUrl\":null,\"scores\":{\"quantity\":72,\"quality\":74,\"satiety\":null},\"skipped\":false},{\"mealId\":\"360e96f0-496f-491b-8e3b-a7b5afdd2c97\",\"mealType\":\"DINNER\",\"eatenAt\":\"2026-12-04T00:00:02+09:00\",\"displayName\":\"\",\"thumbnailUrl\":null,\"scores\":null,\"skipped\":true},{\"mealId\":\"1177deb6-ae46-4a1a-8c35-c1babde349ca\",\"mealType\":\"BREAKFAST\",\"eatenAt\":\"2026-12-04T00:00:03+09:00\",\"displayName\":\"\",\"thumbnailUrl\":\"/media/meals/d07dc6f1-cdfa-4af1-ae12-7b88432f1189.jpg\",\"scores\":null,\"skipped\":false}],\"missingMealTypes\":[]}},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,571 @@
+{
+  "(class)" : {
+    "at" : "2026-12-04T11:28:59.692416200Z",
+    "calls" : [ ]
+  },
+  "[method:aggregatesByKstDayMealTypeAndMonthWithHalfEvenRounding()]" : {
+    "at" : "2026-12-04T11:29:01.439426200Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"8dfd6903-0612-4cc4-a548-999592e3afee\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:01.464479Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T00:00:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"50223d44-122f-46a3-a059-1862d72e24c2\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T00:00:01+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"c4e2c772-db20-46c4-a31f-bd348f943283\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T00:00:05+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"0a9be1c5-4aa4-4b07-84db-1d7e95541b47\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-11-28T00:00:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"2d92b726-eb0e-438c-a5f4-04918ba91995\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-11-27T23:59:59+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"e7af6602-b7da-4cca-8a44-6894d3b82047\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-11-07T00:00:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"65f42c65-5947-4f9e-93e0-77740b71ec47\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-11-06T23:59:59+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"0a2368bc-2792-416a-8ca3-8424588f42c2\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-09-20T12:00:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"96b2ac8e-2874-47c1-a98e-329b13bfda63\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T00:00:02+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"0a164267-2d93-40bd-8259-cb14a796003a\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T00:00:03+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"1bc8e2a5-d957-482f-a363-297aded66976\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"type\":\"7d\",\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"series\":[{\"quantity\":50,\"quality\":60,\"satiety\":70,\"date\":\"2026-11-28\",\"stage\":\"PRE_DOSE\"},{\"quantity\":72,\"quality\":74,\"satiety\":null,\"date\":\"2026-12-04\",\"stage\":\"INITIAL\"}],\"averages\":{\"quantity\":65,\"quality\":69,\"satiety\":70},\"byMealType\":{\"LUNCH\":{\"quantity\":61,\"quality\":66,\"satiety\":70},\"DINNER\":{\"quantity\":73,\"quality\":74,\"satiety\":null}},\"monthlyAverages\":[{\"quantity\":33,\"quality\":34,\"satiety\":35,\"month\":\"2026-09\"},{\"quantity\":48,\"quality\":52,\"satiety\":58,\"month\":\"2026-11\"},{\"quantity\":81,\"quality\":82,\"satiety\":99,\"month\":\"2026-12\"}],\"weightSeries\":[{\"date\":\"2026-12-04\",\"weightKg\":80.0}],\"stageChanges\":[]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard?period=28d",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard?period=28d"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"type\":\"28d\",\"from\":\"2026-11-07\",\"to\":\"2026-12-04\"},\"series\":[{\"quantity\":40,\"quality\":40,\"satiety\":40,\"date\":\"2026-11-07\",\"stage\":\"PRE_DOSE\"},{\"quantity\":10,\"quality\":20,\"satiety\":30,\"date\":\"2026-11-27\",\"stage\":\"PRE_DOSE\"},{\"quantity\":50,\"quality\":60,\"satiety\":70,\"date\":\"2026-11-28\",\"stage\":\"PRE_DOSE\"},{\"quantity\":72,\"quality\":74,\"satiety\":null,\"date\":\"2026-12-04\",\"stage\":\"INITIAL\"}],\"averages\":{\"quantity\":49,\"quality\":53,\"satiety\":47},\"byMealType\":{\"LUNCH\":{\"quantity\":43,\"quality\":48,\"satiety\":47},\"DINNER\":{\"quantity\":73,\"quality\":74,\"satiety\":null}},\"monthlyAverages\":[{\"quantity\":33,\"quality\":34,\"satiety\":35,\"month\":\"2026-09\"},{\"quantity\":48,\"quality\":52,\"satiety\":58,\"month\":\"2026-11\"},{\"quantity\":81,\"quality\":82,\"satiety\":99,\"month\":\"2026-12\"}],\"weightSeries\":[{\"date\":\"2026-12-04\",\"weightKg\":80.0}],\"stageChanges\":[]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard?period=all",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard?period=all"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"type\":\"all\",\"from\":null,\"to\":\"2026-12-04\"},\"series\":[{\"quantity\":33,\"quality\":34,\"satiety\":35,\"date\":\"2026-09-20\",\"stage\":\"PRE_DOSE\"},{\"quantity\":90,\"quality\":90,\"satiety\":90,\"date\":\"2026-11-06\",\"stage\":\"PRE_DOSE\"},{\"quantity\":40,\"quality\":40,\"satiety\":40,\"date\":\"2026-11-07\",\"stage\":\"PRE_DOSE\"},{\"quantity\":10,\"quality\":20,\"satiety\":30,\"date\":\"2026-11-27\",\"stage\":\"PRE_DOSE\"},{\"quantity\":50,\"quality\":60,\"satiety\":70,\"date\":\"2026-11-28\",\"stage\":\"PRE_DOSE\"},{\"quantity\":72,\"quality\":74,\"satiety\":null,\"date\":\"2026-12-04\",\"stage\":\"INITIAL\"}],\"averages\":{\"quantity\":53,\"quality\":56,\"satiety\":53},\"byMealType\":{\"LUNCH\":{\"quantity\":49,\"quality\":53,\"satiety\":53},\"DINNER\":{\"quantity\":73,\"quality\":74,\"satiety\":null}},\"monthlyAverages\":[{\"quantity\":33,\"quality\":34,\"satiety\":35,\"month\":\"2026-09\"},{\"quantity\":48,\"quality\":52,\"satiety\":58,\"month\":\"2026-11\"},{\"quantity\":81,\"quality\":82,\"satiety\":99,\"month\":\"2026-12\"}],\"weightSeries\":[{\"date\":\"2026-12-04\",\"weightKg\":80.0}],\"stageChanges\":[]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:stageChangesIgnoreChangesBeforePeriodAndKeepFutureOnes()]" : {
+    "at" : "2026-12-04T11:29:03.123120400Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"607a30dd-5492-467e-a823-2d09f0fc7ea4\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:03.154594Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"type\":\"7d\",\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"series\":[],\"averages\":{\"quantity\":null,\"quality\":null,\"satiety\":null},\"byMealType\":{},\"monthlyAverages\":[],\"weightSeries\":[{\"date\":\"2026-12-04\",\"weightKg\":80.0}],\"stageChanges\":[{\"date\":\"2026-12-07\",\"from\":\"TITRATION\",\"to\":\"MAINTENANCE\"}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard?period=28d",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard?period=28d"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"type\":\"28d\",\"from\":\"2026-11-07\",\"to\":\"2026-12-04\"},\"series\":[],\"averages\":{\"quantity\":null,\"quality\":null,\"satiety\":null},\"byMealType\":{},\"monthlyAverages\":[],\"weightSeries\":[{\"date\":\"2026-12-04\",\"weightKg\":80.0}],\"stageChanges\":[{\"date\":\"2026-12-07\",\"from\":\"TITRATION\",\"to\":\"MAINTENANCE\"}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard?period=all",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard?period=all"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"type\":\"all\",\"from\":null,\"to\":\"2026-12-04\"},\"series\":[],\"averages\":{\"quantity\":null,\"quality\":null,\"satiety\":null},\"byMealType\":{},\"monthlyAverages\":[],\"weightSeries\":[{\"date\":\"2026-12-04\",\"weightKg\":80.0}],\"stageChanges\":[{\"date\":\"2026-11-04\",\"from\":\"INITIAL\",\"to\":\"TITRATION\"},{\"date\":\"2026-12-07\",\"from\":\"TITRATION\",\"to\":\"MAINTENANCE\"}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:unknownUserGetsEmptyDashboard()]" : {
+    "at" : "2026-12-04T11:28:59.698537900Z",
+    "calls" : [
+      {
+        "label" : "GET /api/v1/dashboard?period=7d",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/dashboard?period=7d"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"type\":\"7d\",\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"series\":[],\"averages\":{\"quantity\":null,\"quality\":null,\"satiety\":null},\"byMealType\":{},\"monthlyAverages\":[],\"weightSeries\":[],\"stageChanges\":[]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard?period=all",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/dashboard?period=all"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"type\":\"all\",\"from\":null,\"to\":\"2026-12-04\"},\"series\":[],\"averages\":{\"quantity\":null,\"quality\":null,\"satiety\":null},\"byMealType\":{},\"monthlyAverages\":[],\"weightSeries\":[],\"stageChanges\":[]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:validatesPeriodAfterAuth()]" : {
+    "at" : "2026-12-04T11:29:00.483236700Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"163b008a-4516-4a80-96be-f2adab76c9e1\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:00.503856Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"type\":\"7d\",\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"series\":[],\"averages\":{\"quantity\":null,\"quality\":null,\"satiety\":null},\"byMealType\":{},\"monthlyAverages\":[],\"weightSeries\":[{\"date\":\"2026-12-04\",\"weightKg\":80.0}],\"stageChanges\":[]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard?period=7d",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard?period=7d"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"type\":\"7d\",\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"series\":[],\"averages\":{\"quantity\":null,\"quality\":null,\"satiety\":null},\"byMealType\":{},\"monthlyAverages\":[],\"weightSeries\":[{\"date\":\"2026-12-04\",\"weightKg\":80.0}],\"stageChanges\":[]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard?period=28d",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard?period=28d"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"type\":\"28d\",\"from\":\"2026-11-07\",\"to\":\"2026-12-04\"},\"series\":[],\"averages\":{\"quantity\":null,\"quality\":null,\"satiety\":null},\"byMealType\":{},\"monthlyAverages\":[],\"weightSeries\":[{\"date\":\"2026-12-04\",\"weightKg\":80.0}],\"stageChanges\":[]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard?period=all",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard?period=all"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"type\":\"all\",\"from\":null,\"to\":\"2026-12-04\"},\"series\":[],\"averages\":{\"quantity\":null,\"quality\":null,\"satiety\":null},\"byMealType\":{},\"monthlyAverages\":[],\"weightSeries\":[{\"date\":\"2026-12-04\",\"weightKg\":80.0}],\"stageChanges\":[]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard?period=bad&period=all",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard?period=bad&period=all"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"type\":\"all\",\"from\":null,\"to\":\"2026-12-04\"},\"series\":[],\"averages\":{\"quantity\":null,\"quality\":null,\"satiety\":null},\"byMealType\":{},\"monthlyAverages\":[],\"weightSeries\":[{\"date\":\"2026-12-04\",\"weightKg\":80.0}],\"stageChanges\":[]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard?other=1",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard?other=1"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"type\":\"7d\",\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"series\":[],\"averages\":{\"quantity\":null,\"quality\":null,\"satiety\":null},\"byMealType\":{},\"monthlyAverages\":[],\"weightSeries\":[{\"date\":\"2026-12-04\",\"weightKg\":80.0}],\"stageChanges\":[]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard?period=",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard?period="
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard?period",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard?period"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard?period=7D",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard?period=7D"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard?period=7d%0A",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard?period=7d%0A"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard?period=+7d",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard?period=+7d"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard?period=all&period=bad",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard?period=all&period=bad"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard?period=bad",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/api/v1/dashboard?period=bad"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "nope"
+          },
+          "path" : "/api/v1/dashboard"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 형식이 올바르지 않습니다.\"}}",
+          "status" : 401
+        }
+      }
+    ]
+  },
+  "[method:weightSeriesTakesLastRecordOfEachKstDay()]" : {
+    "at" : "2026-12-04T11:29:00.087729300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"511cc02d-593b-43c1-939d-1778e2d40084\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:00.113647Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"type\":\"7d\",\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"series\":[],\"averages\":{\"quantity\":null,\"quality\":null,\"satiety\":null},\"byMealType\":{},\"monthlyAverages\":[],\"weightSeries\":[{\"date\":\"2026-11-28\",\"weightKg\":72.0},{\"date\":\"2026-12-03\",\"weightKg\":71.25},{\"date\":\"2026-12-04\",\"weightKg\":80.0}],\"stageChanges\":[]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/dashboard?period=all",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/dashboard?period=all"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"type\":\"all\",\"from\":null,\"to\":\"2026-12-04\"},\"series\":[],\"averages\":{\"quantity\":null,\"quality\":null,\"satiety\":null},\"byMealType\":{},\"monthlyAverages\":[],\"weightSeries\":[{\"date\":\"2026-11-27\",\"weightKg\":73.0},{\"date\":\"2026-11-28\",\"weightKg\":72.0},{\"date\":\"2026-12-03\",\"weightKg\":71.25},{\"date\":\"2026-12-04\",\"weightKg\":80.0}],\"stageChanges\":[]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,1581 @@
+{
+  "(class)" : {
+    "at" : "2026-12-04T11:29:07.500375100Z",
+    "calls" : [ ]
+  },
+  "[method:insufficientNewerRunHidesTheOldRow()]" : {
+    "at" : "2026-12-04T11:29:15.318372900Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"0aa191c3-a186-4363-afcb-1df21cf99754\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:15.342679Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":false,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":null,\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"8134a004-f524-4848-b24f-ef157500a77e\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:15.532202Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-27\",\"to\":\"2026-12-03\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":\"추세 2026-11-27\",\"recommendation\":\"제안\",\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"83bea75a-6d86-4365-a622-0cb68ac59d2b\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:15.687540Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-27\",\"to\":\"2026-12-03\"},\"feedbackStatus\":\"GENERATING\",\"dataSufficient\":true,\"trendSummary\":\"추세 2026-11-27\",\"recommendation\":\"제안\",\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"5fd490d6-d58e-4922-bc4b-4801dcbfc9be\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:15.847681Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":\"추세 2026-11-28\",\"recommendation\":\"제안\",\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:meaninglessChangesDoNotMarkStale()]" : {
+    "at" : "2026-12-04T11:29:14.574749700Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"4f0b02ad-d9cf-4e4b-b095-28851fe1bf41\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:14.601758Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-03T08:00:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"3f52b10a-3cfe-4e02-bb89-e54816c4ec8a\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-03T09:00:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"3544404f-8fe4-46cf-bb34-82afcdf6d6bc\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=28d",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period=28d"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-07\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":\"추세 2026-11-07\",\"recommendation\":\"제안\",\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:picksTheLatestRowAndExposesTextOnlyWhenSafe()]" : {
+    "at" : "2026-12-04T11:29:11.751009300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"c7f7aaa6-0913-4318-95b7-5eb948fb1b18\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:11.778622Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-26\",\"to\":\"2026-12-02\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":\"추세 2026-11-26\",\"recommendation\":\"제안\",\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=all",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period=all"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":null,\"to\":\"2026-12-03\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":\"추세 1970-01-01\",\"recommendation\":\"제안\",\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=28d",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period=28d"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-07\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"PENDING\",\"dataSufficient\":false,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":null,\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"f15ad919-2b58-4020-9a38-ced69669a572\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:12.138005Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-26\",\"to\":\"2026-12-02\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=all",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period=all"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":null,\"to\":\"2026-12-03\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=28d",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period=28d"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-07\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"PENDING\",\"dataSufficient\":false,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":null,\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"f548edf9-00f9-435b-876f-e64d2abf33fe\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:12.486937Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-26\",\"to\":\"2026-12-02\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=all",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period=all"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":null,\"to\":\"2026-12-03\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=28d",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period=28d"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-07\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"PENDING\",\"dataSufficient\":false,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":null,\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:reconfirmationAfterGenerationCountsAsEdit()]" : {
+    "at" : "2026-12-04T11:29:11.362030Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"57404799-65c7-443d-83e9-e9567a2ec9b7\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:11.388082Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2025-01-02T08:00:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"3fb6e9ea-668a-4a8f-8d0c-3199c171f816\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=all",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period=all"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":null,\"to\":\"2026-12-04\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":\"추세 1970-01-01\",\"recommendation\":\"제안\",\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":true,\"staleReason\":\"MEAL_EDITED\"},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:refreshChecksJsonThenAuthThenBodyAndAcceptsUnknownUsers()]" : {
+    "at" : "2026-12-04T11:29:15.080184800Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"period\":\"bad\"}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"period\":\"7d\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"GENERATING\",\"pollIntervalMs\":1500},\"error\":null}",
+          "status" : 202
+        }
+      },
+      {
+        "label" : "tasks",
+        "input" : { },
+        "output" : [
+          "{\"periodEnd\": \"2026-12-04\", \"periodType\": \"WEEKLY\", \"periodStart\": \"2026-11-28\"}|true|PENDING|0"
+        ]
+      }
+    ]
+  },
+  "[method:refreshEnqueuesTheSamePayloadAndSkipsWhileInFlight()]" : {
+    "at" : "2026-12-04T11:29:13.860675100Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"c8c3b801-b506-41d9-97f4-bed99cf52273\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:13.896626Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"period\":\"7d\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"GENERATING\",\"pollIntervalMs\":1500},\"error\":null}",
+          "status" : 202
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"period\":\"28d\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"GENERATING\",\"pollIntervalMs\":1500},\"error\":null}",
+          "status" : 202
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"period\":\"all\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"GENERATING\",\"pollIntervalMs\":1500},\"error\":null}",
+          "status" : 202
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"period\":\"7d\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"GENERATING\",\"pollIntervalMs\":1500},\"error\":null}",
+          "status" : 202
+        }
+      },
+      {
+        "label" : "tasks",
+        "input" : { },
+        "output" : [
+          "{\"periodEnd\": \"2026-12-04\", \"periodType\": \"WEEKLY\", \"periodStart\": \"2026-11-28\"}|true|PENDING|0",
+          "{\"periodEnd\": \"2026-12-04\", \"periodType\": \"MONTHLY\", \"periodStart\": \"2026-11-07\"}|true|PENDING|0",
+          "{\"periodEnd\": \"2026-12-04\", \"periodType\": \"ALL\", \"periodStart\": \"1970-01-01\"}|true|PENDING|0"
+        ]
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"period\":\"7d\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"GENERATING\",\"pollIntervalMs\":1500},\"error\":null}",
+          "status" : 202
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"period\":\"7d\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"GENERATING\",\"pollIntervalMs\":1500},\"error\":null}",
+          "status" : 202
+        }
+      },
+      {
+        "label" : "tasks",
+        "input" : { },
+        "output" : [
+          "{\"periodEnd\": \"2026-12-04\", \"periodType\": \"WEEKLY\", \"periodStart\": \"2026-11-28\"}|true|DONE|0",
+          "{\"periodEnd\": \"2026-12-04\", \"periodType\": \"MONTHLY\", \"periodStart\": \"2026-11-07\"}|true|DONE|0",
+          "{\"periodEnd\": \"2026-12-04\", \"periodType\": \"ALL\", \"periodStart\": \"1970-01-01\"}|true|DONE|0",
+          "{\"periodEnd\": \"2026-12-04\", \"periodType\": \"WEEKLY\", \"periodStart\": \"2026-11-28\"}|true|PENDING|0"
+        ]
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"period\":\"7d\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"GENERATING\",\"pollIntervalMs\":1500},\"error\":null}",
+          "status" : 202
+        }
+      },
+      {
+        "label" : "tasks",
+        "input" : { },
+        "output" : [
+          "{\"periodEnd\": \"2026-12-04\", \"periodType\": \"WEEKLY\", \"periodStart\": \"2026-11-28\"}|true|FAILED|0",
+          "{\"periodEnd\": \"2026-12-04\", \"periodType\": \"MONTHLY\", \"periodStart\": \"2026-11-07\"}|true|FAILED|0",
+          "{\"periodEnd\": \"2026-12-04\", \"periodType\": \"ALL\", \"periodStart\": \"1970-01-01\"}|true|FAILED|0",
+          "{\"periodEnd\": \"2026-12-04\", \"periodType\": \"WEEKLY\", \"periodStart\": \"2026-11-28\"}|true|FAILED|0",
+          "{\"periodEnd\": \"2026-12-04\", \"periodType\": \"WEEKLY\", \"periodStart\": \"2026-11-28\"}|true|PENDING|0"
+        ]
+      }
+    ]
+  },
+  "[method:refreshReadsTheBodyLikePydantic()]" : {
+    "at" : "2026-12-04T11:29:10.239184700Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"af4ebc7a-001d-42d6-8b0a-cbcc46a035f8\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:10.269827Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"period\":\"all\",\"extra\":1}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"GENERATING\",\"pollIntervalMs\":1500},\"error\":null}",
+          "status" : 202
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"period\":\"bad\",\"period\":\"28d\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"GENERATING\",\"pollIntervalMs\":1500},\"error\":null}",
+          "status" : 202
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"period\":null}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"period\":7}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"period\":\"7D\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"period\":\" 7d\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"period\":[\"7d\"]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"Period\":\"7d\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "[]",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "null",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "\"7d\"",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"period\":\"7d\"}",
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/insights/long-term/refresh",
+        "input" : {
+          "body" : "{\"period\":\"7d\"}",
+          "headers" : {
+            "Content-Type" : "text/plain",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term/refresh"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "tasks",
+        "input" : { },
+        "output" : [
+          "{\"periodEnd\": \"2026-12-04\", \"periodType\": \"ALL\", \"periodStart\": \"1970-01-01\"}|true|PENDING|0",
+          "{\"periodEnd\": \"2026-12-04\", \"periodType\": \"MONTHLY\", \"periodStart\": \"2026-11-07\"}|true|PENDING|0"
+        ]
+      }
+    ]
+  },
+  "[method:staleCheckEndsTodayNotAtTheRowsPeriodEnd()]" : {
+    "at" : "2026-12-04T11:29:09.666728900Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"35932113-0c9b-4efb-b364-e3a346a233da\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:09.698360Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-26\",\"to\":\"2026-12-02\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":\"추세 2026-11-26\",\"recommendation\":\"제안\",\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T00:00:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"6a61ddf1-23ec-4617-84a2-191f05bbb7fe\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-26\",\"to\":\"2026-12-02\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":\"추세 2026-11-26\",\"recommendation\":\"제안\",\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":true,\"staleReason\":\"NEW_MEALS\"},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-26\",\"to\":\"2026-12-02\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":\"추세 2026-11-26\",\"recommendation\":\"제안\",\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":true,\"staleReason\":\"STAGE_CHANGED\"},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:staleReasonsFollowTheirPriority()]" : {
+    "at" : "2026-12-04T11:29:07.502398800Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"d199bf25-3e54-4e70-a129-d2423a1864c5\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:07.544875Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":\"추세 2026-11-28\",\"recommendation\":\"제안\",\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-03T08:00:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"68d6dae6-e034-4771-856e-1afbcaa83652\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-03T09:00:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"02222d58-5ff9-4611-b939-ac7bbd6f6c9a\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-11-27T23:59:59+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"e762a608-ed31-4542-aaea-201665c4bef2\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T00:00:03+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"e92071b2-69a3-48b9-925b-3ba5463cc50e\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":\"추세 2026-11-28\",\"recommendation\":\"제안\",\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-04T00:00:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"a4cc6c97-4466-440e-8b54-71e3a3042263\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":\"추세 2026-11-28\",\"recommendation\":\"제안\",\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":true,\"staleReason\":\"NEW_MEALS\"},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":\"추세 2026-11-28\",\"recommendation\":\"제안\",\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":true,\"staleReason\":\"STAGE_CHANGED\"},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-02T08:00:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"721df99e-b09c-42e7-9671-4e62e144255f\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":\"추세 2026-11-28\",\"recommendation\":\"제안\",\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":true,\"staleReason\":\"MEAL_EDITED\"},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-12-01T08:00:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"921a48bd-58c9-4e16-955a-54249e0148e7\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":true,\"trendSummary\":\"추세 2026-11-28\",\"recommendation\":\"제안\",\"generatedAt\":\"2026-12-03T23:00:00+09:00\",\"stale\":true,\"staleReason\":\"MEAL_DELETED\"},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:statusWithoutRowFollowsTheLatestTask()]" : {
+    "at" : "2026-12-04T11:29:08.829982200Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"0ba3562e-dc3b-426a-b8c7-6e84720bd820\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:08.847851Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"GENERATING\",\"dataSufficient\":false,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":null,\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"1dbce1b0-348c-4098-b52c-f54b6e4d5b7c\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:08.977992Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"GENERATING\",\"dataSufficient\":false,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":null,\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"518b10ee-fff8-42bc-8805-7f5437dae5a2\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:09.088146Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"FAILED\",\"dataSufficient\":false,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":null,\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"0df8b608-85ad-44ca-b721-170d1f3f130b\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:09.203446Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"READY\",\"dataSufficient\":false,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":null,\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"a8231aa7-a6aa-414b-a6f7-11da072a7318\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:09.360578Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"PENDING\",\"dataSufficient\":false,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":null,\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=all",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period=all"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":null,\"to\":\"2026-12-04\"},\"feedbackStatus\":\"PENDING\",\"dataSufficient\":false,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":null,\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=28d",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period=28d"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-07\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"PENDING\",\"dataSufficient\":false,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":null,\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:validatesPeriodAfterAuth()]" : {
+    "at" : "2026-12-04T11:29:12.882788200Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"f55e6c97-16e3-4ec4-b28f-79d79bb3bd33\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:12.903978Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"PENDING\",\"dataSufficient\":false,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":null,\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=7d",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period=7d"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"PENDING\",\"dataSufficient\":false,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":null,\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=28d",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period=28d"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-07\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"PENDING\",\"dataSufficient\":false,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":null,\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=all",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period=all"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":null,\"to\":\"2026-12-04\"},\"feedbackStatus\":\"PENDING\",\"dataSufficient\":false,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":null,\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=bad&period=all",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period=bad&period=all"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":null,\"to\":\"2026-12-04\"},\"feedbackStatus\":\"PENDING\",\"dataSufficient\":false,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":null,\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?other=1",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?other=1"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"PENDING\",\"dataSufficient\":false,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":null,\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period="
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=7D",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period=7D"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=7d%0A",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period=7d%0A"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=+7d",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period=+7d"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=all&period=bad",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/insights/long-term?period=all&period=bad"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term?period=bad",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/api/v1/insights/long-term?period=bad"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "nope"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 형식이 올바르지 않습니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "GET /api/v1/insights/long-term",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/insights/long-term"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"period\":{\"from\":\"2026-11-28\",\"to\":\"2026-12-04\"},\"feedbackStatus\":\"PENDING\",\"dataSufficient\":false,\"trendSummary\":null,\"recommendation\":null,\"generatedAt\":null,\"stale\":false,\"staleReason\":null},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  }
+}

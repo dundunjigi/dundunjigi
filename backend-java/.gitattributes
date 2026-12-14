@@ -1,0 +1,7 @@
+/gradlew text eol=lf
+*.bat text eol=crlf
+*.jar binary
+# Flyway checksum 이 체크아웃마다 같아야 한다
+src/main/resources/db/migration/*.sql text eol=lf
+# 녹화 파일은 테스트 지원 코드가 LF 로 쓴다
+src/test/resources/recordings/** text eol=lf

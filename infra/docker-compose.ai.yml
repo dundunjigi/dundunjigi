@@ -2,7 +2,7 @@
 #
 #   docker compose -f docker-compose.ai.yml up -d --build
 #
-# ai-stub 과 같은 compose 프로젝트(infra)에 속해 같은 네트워크에 붙는다.
+# 같은 `-f` 묶음(또는 같은 compose 프로젝트)의 컨테이너와 한 네트워크에 붙는다.
 # 호스트 포트는 8002 — BE 8000 · ai-stub 8001 과 겹치지 않아 셋을 함께 띄울 수 있다.
 # 컨테이너끼리는 호스트 포트가 아니라 서비스 이름 + 내부 8000 으로 붙는다.
 #
@@ -10,7 +10,7 @@
 #   cp ../ai/.env.example ../ai/.env   # LLM_API_KEY 등을 채운다
 #
 # BE 를 실제 AI 에 붙이려면 (기본은 ai-stub):
-#   BE_AI_SERVICE_BASE_URL=http://ai:8000 docker compose -f docker-compose.be.yml up -d
+#   BE_AI_SERVICE_BASE_URL=http://ai:8000 docker compose -f docker-compose.java-only.yml -f docker-compose.ai.yml up -d --build
 
 services:
   ai:

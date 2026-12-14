@@ -1,5 +1,5 @@
 # 로컬 개발용 PostgreSQL.
-# api·worker 컨테이너는 각 담당 티켓에서 추가한다.
+# BE 를 호스트에서 bootRun 할 때 쓴다. api · worker 까지 컨테이너로 띄우려면 docker-compose.java-only.yml.
 services:
   db:
     image: postgres:17-alpine

@@ -1,17 +1,14 @@
 """HTTP boundary tests for the opt-in live runner; these never call a model."""
 
-import ast
 from datetime import date
 from decimal import Decimal
-import enum
 import json
-from typing import Final
 
 import httpx
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
 import pytest
 
 from evals import live_food_matching_eval as evaluation
+from tests import be_rules
 
 
 USER_ID = "92dd0b0b-c638-4e0a-a5a7-63c85ab6b0ea"
@@ -36,46 +33,18 @@ def ok(data, status=200):
     return httpx.Response(status, json={"success": True, "data": data, "error": None})
 
 
-def backend_medication_contract():
-    """Execute the real schema/rule definitions without importing BE's DB stack.
-
-    AI's dependencies intentionally exclude SQLAlchemy. Like test_eval_be_sync,
-    read the repository's actual definitions, fail when missing, and never copy
-    the enum values or stage boundaries into a test double.
-    """
-    selected = {
-        "models/enums.py": {"DrugName", "MedicationStage"},
-        "schemas/base.py": {"to_camel", "CamelModel"},
-        "schemas/medication.py": {"MedicationRegisterRequest"},
-        "services/medication.py": {"DOSE_LADDERS", "ESCALATION_DOSES", "MAINTENANCE_STREAK",
-                                  "judge_stage"},
-    }
-    namespace = {"enum": enum, "BaseModel": BaseModel, "ConfigDict": ConfigDict,
-                 "Field": Field, "Decimal": Decimal, "date": date, "Final": Final}
-    for relative, names in selected.items():
-        path = evaluation.ROOT / "backend/app" / relative
-        nodes = []
-        for node in ast.parse(path.read_text()).body:
-            name = (node.name if isinstance(node, (ast.ClassDef, ast.FunctionDef)) else
-                    node.target.id if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
-                    else None)
-            if name in names:
-                nodes.append(node)
-        assert len(nodes) == len(names), f"Missing BE definitions: {relative}"
-        exec(compile(ast.Module(body=nodes, type_ignores=[]), str(path), "exec"), namespace)
-    return namespace["MedicationRegisterRequest"], namespace["judge_stage"]
+def assert_synthetic_medication(body):
+    """보내는 투약 정보가 기준값 파일과 같은지. BE 가 받아서 같은 단계로 판정하는지는 `BeRulesFileTest` 가 본다."""
+    rules = be_rules.load()
+    assert set(body) == {"drugName", "doseMg", "startedAt"}
+    assert body["drugName"] == be_rules.text(rules, "syntheticMedication", "drugName")
+    assert Decimal(str(body["doseMg"])) == be_rules.decimal(rules, "syntheticMedication", "doseMg")
+    date.fromisoformat(body["startedAt"])
+    assert be_rules.text(rules, "syntheticMedication", "expectedStage") == "MAINTENANCE"
 
 
 def test_synthetic_medication_uses_actual_be_schema_and_first_dose_stage():
-    schema, judge_stage = backend_medication_contract()
-    body = {**evaluation.SYNTHETIC_MEDICATION, "startedAt": "2026-11-09"}
-    parsed = schema.model_validate(body)
-    assert parsed.drug_name.value == body["drugName"]
-    assert judge_stage(parsed.drug_name, parsed.dose_mg,
-                       previous_different_dose_mg=None, same_dose_streak=1).value == "MAINTENANCE"
-    # run1 failed before any model call because the enum member name is not a wire value.
-    with pytest.raises(ValidationError):
-        schema.model_validate({**body, "drugName": parsed.drug_name.name})
+    assert_synthetic_medication({**evaluation.SYNTHETIC_MEDICATION, "startedAt": "2026-11-09"})
 
 
 class Clock:
@@ -262,10 +231,7 @@ def test_live_flow_uses_actual_upload_fields_and_keeps_missing_nutrients(tmp_pat
             return ok({"userId": USER_ID}, 201)
         assert request.headers["X-User-Id"] == USER_ID
         if request.url.path == "/api/v1/medications":
-            schema, judge_stage = backend_medication_contract()
-            parsed = schema.model_validate_json(request.content)
-            assert judge_stage(parsed.drug_name, parsed.dose_mg,
-                               previous_different_dose_mg=None, same_dose_streak=1).value == "MAINTENANCE"
+            assert_synthetic_medication(json.loads(request.content))
             return ok({"stage": "MAINTENANCE"})
         if request.method == "POST":
             assert request.url.path == "/api/v1/meals"

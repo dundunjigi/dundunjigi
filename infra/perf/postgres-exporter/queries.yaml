@@ -1,0 +1,33 @@
+# 대기열 관측. worker 코드 없이 task_queue 만 읽는다. 라벨은 type · status 뿐 — payload · 사용자 값을 넣지 않는다.
+task_queue:
+  query: |
+    SELECT type, status::text AS status, count(*)::float AS depth
+    FROM public.task_queue
+    GROUP BY type, status
+  metrics:
+    - type:   {usage: LABEL, description: "작업 종류"}
+    - status: {usage: LABEL, description: "작업 상태"}
+    - depth:  {usage: GAUGE, description: "종류 · 상태별 건수"}
+
+task_queue_oldest:
+  query: |
+    SELECT type, COALESCE(EXTRACT(EPOCH FROM now() - min(created_at)), 0)::float AS pending_seconds
+    FROM public.task_queue
+    WHERE status = 'PENDING'
+    GROUP BY type
+  metrics:
+    - type:            {usage: LABEL, description: "작업 종류"}
+    - pending_seconds: {usage: GAUGE, description: "가장 오래 기다린 PENDING 의 대기 시간"}
+
+task_queue_e2e:
+  query: |
+    SELECT type,
+           avg(EXTRACT(EPOCH FROM finished_at - created_at))::float AS seconds_avg,
+           max(EXTRACT(EPOCH FROM finished_at - created_at))::float AS seconds_max
+    FROM public.task_queue
+    WHERE finished_at > now() - interval '1 minute'
+    GROUP BY type
+  metrics:
+    - type:        {usage: LABEL, description: "작업 종류"}
+    - seconds_avg: {usage: GAUGE, description: "최근 1분 완료 작업의 생성→완료 평균"}
+    - seconds_max: {usage: GAUGE, description: "최근 1분 완료 작업의 생성→완료 최대"}

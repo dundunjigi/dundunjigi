@@ -1,0 +1,2529 @@
+{
+  "(class)" : {
+    "at" : "2026-12-04T11:27:50.424480100Z",
+    "calls" : [ ]
+  },
+  "[method:get_hides_other_users_and_checks_auth_before_path()]" : {
+    "at" : "2026-12-04T11:28:58.189704700Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"c4bdc2dc-c9ba-496e-a9d7-4b6bfab46df2\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:28:58.239513Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"62c495e1-3051-4e21-8095-aa7e5c0ae8d0\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"d559b52c-f9de-4d51-b9ab-26c1f089a393\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:28:58.431513Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/chat/conversations/{chat}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"conversation 62c495e1-3051-4e21-8095-aa7e5c0ae8d0 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "GET /api/v1/chat/conversations/<uuid>",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/<uuid>"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"conversation 00000000-0000-4000-8000-000000000000 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "GET /api/v1/chat/conversations/not-a-uuid",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/not-a-uuid"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "GET /api/v1/chat/conversations/not-a-uuid",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/api/v1/chat/conversations/not-a-uuid"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "GET /api/v1/chat/conversations",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"BAD_REQUEST\",\"message\":\"Method Not Allowed\"}}",
+          "status" : 405
+        }
+      }
+    ]
+  },
+  "[method:get_masks_unsafe_replies_orders_cards_and_flags_blocked_last_message()]" : {
+    "at" : "2026-12-04T11:28:46.847030800Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"45ce5c3d-7f3e-4246-accc-5438b746cd3c\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:28:46.877719Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"skipped\":true}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"a7072f36-1ee1-42d4-b8e3-01fbe0207fb7\",\"status\":\"EVALUATED\",\"steps\":[],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":\"{meal}\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"ce896486-49f5-409b-956c-dab9e1d3e754\",\"mealId\":\"a7072f36-1ee1-42d4-b8e3-01fbe0207fb7\",\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/chat/conversations/{chat}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"ce896486-49f5-409b-956c-dab9e1d3e754\",\"mealId\":\"a7072f36-1ee1-42d4-b8e3-01fbe0207fb7\",\"messages\":[{\"messageId\":\"62a15d46-af07-4ec8-8932-352bc879e3ed\",\"role\":\"USER\",\"status\":\"READY\",\"text\":\"질문\",\"foodCards\":[],\"safetyStatus\":null,\"createdAt\":\"2026-12-04T20:28:47.509761+09:00\"},{\"messageId\":\"b36c7f2c-e71a-4504-80ac-048012041d5d\",\"role\":\"ASSISTANT\",\"status\":\"READY\",\"text\":\"답\",\"foodCards\":[{\"foodCardId\":\"f3f75491-703b-47fd-be8d-c15a3dc25be3\",\"foodName\":\"첫번째\",\"effects\":[{\"code\":\"CALORIE\",\"amount\":75.0,\"unit\":\"kcal\"},{\"code\":\"PROTEIN\",\"amount\":5.0,\"unit\":\"g\"},{\"code\":\"FAT\",\"amount\":4.0,\"unit\":\"g\"},{\"code\":\"CARB\",\"amount\":2.5,\"unit\":\"g\"},{\"code\":\"FIBER\",\"amount\":0.25,\"unit\":\"g\"},{\"code\":\"SODIUM\",\"amount\":150.0,\"unit\":\"mg\"}]},{\"foodCardId\":\"04f31acc-e81a-42a3-98b6-51390a9ba1df\",\"foodName\":\"두번째\",\"effects\":[]}],\"safetyStatus\":\"SAFE\",\"createdAt\":\"2026-12-04T20:28:47.518493+09:00\"},{\"messageId\":\"fc98e0cb-dbfd-42c1-89f1-0a9abd272f4d\",\"role\":\"ASSISTANT\",\"status\":\"READY\",\"text\":null,\"foodCards\":[],\"safetyStatus\":\"REVIEW_REQUIRED\",\"createdAt\":\"2026-12-04T20:28:47.544933+09:00\"},{\"messageId\":\"8a431467-3863-416c-b6b0-d3d02ca4de17\",\"role\":\"ASSISTANT\",\"status\":\"FAILED\",\"text\":null,\"foodCards\":[],\"safetyStatus\":null,\"createdAt\":\"2026-12-04T20:28:47.565538+09:00\"},{\"messageId\":\"d959cf21-5c61-44b5-8aea-05b67b4e024f\",\"role\":\"ASSISTANT\",\"status\":\"READY\",\"text\":null,\"foodCards\":[],\"safetyStatus\":\"BLOCKED\",\"createdAt\":\"2026-12-04T20:28:47.573918+09:00\"}]},\"error\":{\"code\":\"MEDICAL_QUESTION_DETECTED\",\"message\":\"의료 판단이 필요한 질문이라 답변 대신 상담을 안내해요.\"}}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/chat/conversations/latest",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/latest"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"ce896486-49f5-409b-956c-dab9e1d3e754\",\"mealId\":\"a7072f36-1ee1-42d4-b8e3-01fbe0207fb7\",\"messages\":[{\"messageId\":\"62a15d46-af07-4ec8-8932-352bc879e3ed\",\"role\":\"USER\",\"status\":\"READY\",\"text\":\"질문\",\"foodCards\":[],\"safetyStatus\":null,\"createdAt\":\"2026-12-04T20:28:47.509761+09:00\"},{\"messageId\":\"b36c7f2c-e71a-4504-80ac-048012041d5d\",\"role\":\"ASSISTANT\",\"status\":\"READY\",\"text\":\"답\",\"foodCards\":[{\"foodCardId\":\"f3f75491-703b-47fd-be8d-c15a3dc25be3\",\"foodName\":\"첫번째\",\"effects\":[{\"code\":\"CALORIE\",\"amount\":75.0,\"unit\":\"kcal\"},{\"code\":\"PROTEIN\",\"amount\":5.0,\"unit\":\"g\"},{\"code\":\"FAT\",\"amount\":4.0,\"unit\":\"g\"},{\"code\":\"CARB\",\"amount\":2.5,\"unit\":\"g\"},{\"code\":\"FIBER\",\"amount\":0.25,\"unit\":\"g\"},{\"code\":\"SODIUM\",\"amount\":150.0,\"unit\":\"mg\"}]},{\"foodCardId\":\"04f31acc-e81a-42a3-98b6-51390a9ba1df\",\"foodName\":\"두번째\",\"effects\":[]}],\"safetyStatus\":\"SAFE\",\"createdAt\":\"2026-12-04T20:28:47.518493+09:00\"},{\"messageId\":\"fc98e0cb-dbfd-42c1-89f1-0a9abd272f4d\",\"role\":\"ASSISTANT\",\"status\":\"READY\",\"text\":null,\"foodCards\":[],\"safetyStatus\":\"REVIEW_REQUIRED\",\"createdAt\":\"2026-12-04T20:28:47.544933+09:00\"},{\"messageId\":\"8a431467-3863-416c-b6b0-d3d02ca4de17\",\"role\":\"ASSISTANT\",\"status\":\"FAILED\",\"text\":null,\"foodCards\":[],\"safetyStatus\":null,\"createdAt\":\"2026-12-04T20:28:47.565538+09:00\"},{\"messageId\":\"d959cf21-5c61-44b5-8aea-05b67b4e024f\",\"role\":\"ASSISTANT\",\"status\":\"READY\",\"text\":null,\"foodCards\":[],\"safetyStatus\":\"BLOCKED\",\"createdAt\":\"2026-12-04T20:28:47.573918+09:00\"}]},\"error\":{\"code\":\"MEDICAL_QUESTION_DETECTED\",\"message\":\"의료 판단이 필요한 질문이라 답변 대신 상담을 안내해요.\"}}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/chat/conversations/{chat}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"ce896486-49f5-409b-956c-dab9e1d3e754\",\"mealId\":\"a7072f36-1ee1-42d4-b8e3-01fbe0207fb7\",\"messages\":[{\"messageId\":\"62a15d46-af07-4ec8-8932-352bc879e3ed\",\"role\":\"USER\",\"status\":\"READY\",\"text\":\"질문\",\"foodCards\":[],\"safetyStatus\":null,\"createdAt\":\"2026-12-04T20:28:47.509761+09:00\"},{\"messageId\":\"b36c7f2c-e71a-4504-80ac-048012041d5d\",\"role\":\"ASSISTANT\",\"status\":\"READY\",\"text\":\"답\",\"foodCards\":[{\"foodCardId\":\"f3f75491-703b-47fd-be8d-c15a3dc25be3\",\"foodName\":\"첫번째\",\"effects\":[{\"code\":\"CALORIE\",\"amount\":75.0,\"unit\":\"kcal\"},{\"code\":\"PROTEIN\",\"amount\":5.0,\"unit\":\"g\"},{\"code\":\"FAT\",\"amount\":4.0,\"unit\":\"g\"},{\"code\":\"CARB\",\"amount\":2.5,\"unit\":\"g\"},{\"code\":\"FIBER\",\"amount\":0.25,\"unit\":\"g\"},{\"code\":\"SODIUM\",\"amount\":150.0,\"unit\":\"mg\"}]},{\"foodCardId\":\"04f31acc-e81a-42a3-98b6-51390a9ba1df\",\"foodName\":\"두번째\",\"effects\":[]}],\"safetyStatus\":\"SAFE\",\"createdAt\":\"2026-12-04T20:28:47.518493+09:00\"},{\"messageId\":\"fc98e0cb-dbfd-42c1-89f1-0a9abd272f4d\",\"role\":\"ASSISTANT\",\"status\":\"READY\",\"text\":null,\"foodCards\":[],\"safetyStatus\":\"REVIEW_REQUIRED\",\"createdAt\":\"2026-12-04T20:28:47.544933+09:00\"},{\"messageId\":\"8a431467-3863-416c-b6b0-d3d02ca4de17\",\"role\":\"ASSISTANT\",\"status\":\"FAILED\",\"text\":null,\"foodCards\":[],\"safetyStatus\":null,\"createdAt\":\"2026-12-04T20:28:47.565538+09:00\"},{\"messageId\":\"d959cf21-5c61-44b5-8aea-05b67b4e024f\",\"role\":\"ASSISTANT\",\"status\":\"READY\",\"text\":null,\"foodCards\":[],\"safetyStatus\":\"BLOCKED\",\"createdAt\":\"2026-12-04T20:28:47.573918+09:00\"},{\"messageId\":\"4afb15d2-ef7d-44e4-ac2e-e034654b1bee\",\"role\":\"ASSISTANT\",\"status\":\"GENERATING\",\"text\":null,\"foodCards\":[],\"safetyStatus\":null,\"createdAt\":\"2026-12-04T20:28:47.908988+09:00\"}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/chat/conversations/{chat}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"ce896486-49f5-409b-956c-dab9e1d3e754\",\"mealId\":null,\"messages\":[{\"messageId\":\"62a15d46-af07-4ec8-8932-352bc879e3ed\",\"role\":\"USER\",\"status\":\"READY\",\"text\":\"질문\",\"foodCards\":[],\"safetyStatus\":null,\"createdAt\":\"2026-12-04T20:28:47.509761+09:00\"},{\"messageId\":\"b36c7f2c-e71a-4504-80ac-048012041d5d\",\"role\":\"ASSISTANT\",\"status\":\"READY\",\"text\":\"답\",\"foodCards\":[{\"foodCardId\":\"f3f75491-703b-47fd-be8d-c15a3dc25be3\",\"foodName\":\"첫번째\",\"effects\":[{\"code\":\"CALORIE\",\"amount\":75.0,\"unit\":\"kcal\"},{\"code\":\"PROTEIN\",\"amount\":5.0,\"unit\":\"g\"},{\"code\":\"FAT\",\"amount\":4.0,\"unit\":\"g\"},{\"code\":\"CARB\",\"amount\":2.5,\"unit\":\"g\"},{\"code\":\"FIBER\",\"amount\":0.25,\"unit\":\"g\"},{\"code\":\"SODIUM\",\"amount\":150.0,\"unit\":\"mg\"}]},{\"foodCardId\":\"04f31acc-e81a-42a3-98b6-51390a9ba1df\",\"foodName\":\"두번째\",\"effects\":[]}],\"safetyStatus\":\"SAFE\",\"createdAt\":\"2026-12-04T20:28:47.518493+09:00\"},{\"messageId\":\"fc98e0cb-dbfd-42c1-89f1-0a9abd272f4d\",\"role\":\"ASSISTANT\",\"status\":\"READY\",\"text\":null,\"foodCards\":[],\"safetyStatus\":\"REVIEW_REQUIRED\",\"createdAt\":\"2026-12-04T20:28:47.544933+09:00\"},{\"messageId\":\"8a431467-3863-416c-b6b0-d3d02ca4de17\",\"role\":\"ASSISTANT\",\"status\":\"FAILED\",\"text\":null,\"foodCards\":[],\"safetyStatus\":null,\"createdAt\":\"2026-12-04T20:28:47.565538+09:00\"},{\"messageId\":\"d959cf21-5c61-44b5-8aea-05b67b4e024f\",\"role\":\"ASSISTANT\",\"status\":\"READY\",\"text\":null,\"foodCards\":[],\"safetyStatus\":\"BLOCKED\",\"createdAt\":\"2026-12-04T20:28:47.573918+09:00\"},{\"messageId\":\"4afb15d2-ef7d-44e4-ac2e-e034654b1bee\",\"role\":\"ASSISTANT\",\"status\":\"GENERATING\",\"text\":null,\"foodCards\":[],\"safetyStatus\":null,\"createdAt\":\"2026-12-04T20:28:47.908988+09:00\"}]},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:latest_without_conversation_is_null_and_ignores_closed()]" : {
+    "at" : "2026-12-04T11:28:30.971065400Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"3306aca6-52a4-41a2-8201-b973447db62b\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:28:44.100647Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/chat/conversations/latest",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/latest"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":null,\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"8653ecad-0f68-4386-a136-3cc7fbc7f911\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/chat/conversations/latest",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/latest"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":null,\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/chat/conversations/{chat}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"8653ecad-0f68-4386-a136-3cc7fbc7f911\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/chat/conversations/latest",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/chat/conversations/latest"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":null,\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/chat/conversations/latest",
+        "input" : {
+          "body" : null,
+          "headers" : { },
+          "path" : "/api/v1/chat/conversations/latest"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      }
+    ]
+  },
+  "[method:send_accepts_question_and_enqueues_reply_then_conflicts_until_stale()]" : {
+    "at" : "2026-12-04T11:28:51.210917500Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"fe02d429-55c8-488e-aee1-70364db13242\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:28:51.238319Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"63cd485c-10ed-4f74-95d2-475b290af506\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":\"  저녁 뭐 먹지  \"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userMessage\":{\"messageId\":\"666c26af-979c-4266-8301-8c16ef9d9064\",\"role\":\"USER\",\"status\":\"READY\",\"text\":\"저녁 뭐 먹지\",\"foodCards\":[],\"safetyStatus\":null,\"createdAt\":\"2026-12-04T20:28:51.410816+09:00\"},\"assistantMessageId\":\"6471a7d2-ac8d-49d8-a088-f9f83527c9f4\",\"pollIntervalMs\":1000,\"timeoutMs\":30000},\"error\":null}",
+          "status" : 202
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":\"again\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"CONFLICT\",\"message\":\"이전 답변을 아직 만들고 있습니다.\"}}",
+          "status" : 409
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":\"again\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"CONFLICT\",\"message\":\"이전 답변을 아직 만들고 있습니다.\"}}",
+          "status" : 409
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":\"again\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userMessage\":{\"messageId\":\"2f8d57a2-31b9-400e-8528-03b62f63c788\",\"role\":\"USER\",\"status\":\"READY\",\"text\":\"again\",\"foodCards\":[],\"safetyStatus\":null,\"createdAt\":\"2026-12-04T20:28:51.686774+09:00\"},\"assistantMessageId\":\"01f22d75-3922-45dc-8255-253135c7d98e\",\"pollIntervalMs\":1000,\"timeoutMs\":30000},\"error\":null}",
+          "status" : 202
+        }
+      },
+      {
+        "label" : "GET /api/v1/chat/conversations/{chat}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"63cd485c-10ed-4f74-95d2-475b290af506\",\"mealId\":null,\"messages\":[{\"messageId\":\"6471a7d2-ac8d-49d8-a088-f9f83527c9f4\",\"role\":\"ASSISTANT\",\"status\":\"FAILED\",\"text\":null,\"foodCards\":[],\"safetyStatus\":null,\"createdAt\":\"2026-12-04T20:26:41.653656+09:00\"},{\"messageId\":\"666c26af-979c-4266-8301-8c16ef9d9064\",\"role\":\"USER\",\"status\":\"READY\",\"text\":\"저녁 뭐 먹지\",\"foodCards\":[],\"safetyStatus\":null,\"createdAt\":\"2026-12-04T20:28:51.410816+09:00\"},{\"messageId\":\"2f8d57a2-31b9-400e-8528-03b62f63c788\",\"role\":\"USER\",\"status\":\"READY\",\"text\":\"again\",\"foodCards\":[],\"safetyStatus\":null,\"createdAt\":\"2026-12-04T20:28:51.686774+09:00\"},{\"messageId\":\"01f22d75-3922-45dc-8255-253135c7d98e\",\"role\":\"ASSISTANT\",\"status\":\"GENERATING\",\"text\":null,\"foodCards\":[],\"safetyStatus\":null,\"createdAt\":\"2026-12-04T20:28:51.688156+09:00\"}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "chat rows",
+        "input" : { },
+        "output" : [
+          "conversation|t|t",
+          "message|ASSISTANT|FAILED|<null>|<null>",
+          "message|USER|READY|저녁 뭐 먹지|<null>",
+          "message|USER|READY|again|<null>",
+          "message|ASSISTANT|GENERATING|<null>|<null>",
+          "task|chat.reply|PENDING|{}|0|ASSISTANT|FAILED",
+          "task|chat.reply|PENDING|{}|0|ASSISTANT|GENERATING"
+        ]
+      }
+    ]
+  },
+  "[method:send_body_variants()]" : {
+    "at" : "2026-12-04T11:28:49.519143300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"93d48421-541e-4a0a-aca2-d948e885c136\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:28:49.563138Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"18d620ce-787a-40c8-adaf-6efe77c6ddf2\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "null",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "[]",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":null}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":1}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":true}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":\"\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":\" \\u3000\\u0085\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":\"\\u001c\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userMessage\":{\"messageId\":\"bddff708-ca15-498c-beba-1055b68e3911\",\"role\":\"USER\",\"status\":\"READY\",\"text\":\"\\u001c\",\"foodCards\":[],\"safetyStatus\":null,\"createdAt\":\"2026-12-04T20:28:50.399220+09:00\"},\"assistantMessageId\":\"bde23ddc-db02-4e6c-a879-1f57a26f388a\",\"pollIntervalMs\":1000,\"timeoutMs\":30000},\"error\":null}",
+          "status" : 202
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"message\":\"a\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":\"a\",\"extra\":1}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":\"\\ud800\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":\"a\\u0000b\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"서버 오류가 발생했습니다.\"}}",
+          "status" : 500
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":\" 😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀 \"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userMessage\":{\"messageId\":\"daa3b8f0-2a6d-4bf1-b190-689461df049d\",\"role\":\"USER\",\"status\":\"READY\",\"text\":\"😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀\",\"foodCards\":[],\"safetyStatus\":null,\"createdAt\":\"2026-12-04T20:28:50.967629+09:00\"},\"assistantMessageId\":\"91013bbb-7983-494b-a595-35baf27a0942\",\"pollIntervalMs\":1000,\"timeoutMs\":30000},\"error\":null}",
+          "status" : 202
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":\"a\"}",
+          "headers" : {
+            "Content-Type" : "text/plain",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":\"a\"}",
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "chat rows",
+        "input" : { },
+        "output" : [
+          "conversation|t|t",
+          "message|USER|READY|\u001C|<null>",
+          "message|ASSISTANT|FAILED|<null>|<null>",
+          "message|USER|READY|😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀|<null>",
+          "message|ASSISTANT|FAILED|<null>|<null>",
+          "task|chat.reply|PENDING|{}|0|ASSISTANT|FAILED",
+          "task|chat.reply|PENDING|{}|0|ASSISTANT|FAILED"
+        ]
+      }
+    ]
+  },
+  "[method:send_checks_order_ownership_and_closed_conversation()]" : {
+    "at" : "2026-12-04T11:28:48.651123100Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"ee9f1f4f-595c-4521-a4c7-ad7d1b68877d\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:28:48.676727Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"ca1095a6-94b6-4610-ab2a-0b7429f25069\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/bad/messages",
+        "input" : {
+          "body" : "{}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/chat/conversations/bad/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/bad/messages",
+        "input" : {
+          "body" : "{}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/bad/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/bad/messages",
+        "input" : {
+          "body" : "{\"text\":\"a\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/bad/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/latest/messages",
+        "input" : {
+          "body" : "{\"text\":\"a\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/latest/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/<uuid>/messages",
+        "input" : {
+          "body" : "{\"text\":\"a\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/<uuid>/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"conversation 00000000-0000-4000-8000-000000000000 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"9b73f256-77da-4919-95ba-fdbe0733f325\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:28:49.184093Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":\"a\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"conversation ca1095a6-94b6-4610-ab2a-0b7429f25069 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"6a9a83a6-2008-4441-be1a-e1d51629654e\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations/{chat}/messages",
+        "input" : {
+          "body" : "{\"text\":\"a\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}/messages"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"conversation ca1095a6-94b6-4610-ab2a-0b7429f25069 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "chat rows",
+        "input" : { },
+        "output" : [
+          "conversation|t|f",
+          "conversation|t|t"
+        ]
+      }
+    ]
+  },
+  "[method:start_body_variants()]" : {
+    "at" : "2026-12-04T11:28:53.047166300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"7908fe2a-9777-403b-b8c8-68158639037a\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:28:53.070412Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"4c0118b3-e0b7-4a6a-81a1-9069529021b1\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "text/plain",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"c9e82609-8238-4e5a-bc6f-481323a39245\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/merge-patch+json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"228d34cb-d71e-4b76-9768-f85256f984b3\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"e7807f77-77fc-4bca-bda6-8fbf3a8d9c7f\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"2cf2b327-32f6-4f1c-be82-5d169845e990\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "",
+          "headers" : {
+            "Content-Type" : "text/plain",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"f59e8f00-2382-4d60-a317-b5d7fa7e5a08\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "",
+          "headers" : {
+            "Content-Type" : "application/merge-patch+json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"b49b4d72-dbc5-41be-8dee-515e52ecfb56\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "",
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"7794d467-498e-4930-91af-67d571153267\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "null",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"4c8fb836-deff-40ef-b463-77ef641bf2d5\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "null",
+          "headers" : {
+            "Content-Type" : "text/plain",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "null",
+          "headers" : {
+            "Content-Type" : "application/merge-patch+json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"ace905fa-bc7a-43d3-8d11-0afbe49bb4dd\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "null",
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"2b8e81c6-ce49-435f-8b3c-d5ab3bdd4c9e\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{}",
+          "headers" : {
+            "Content-Type" : "text/plain",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{}",
+          "headers" : {
+            "Content-Type" : "application/merge-patch+json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"1bfeb1a9-394a-4565-9e3b-b1e6c0d359f3\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{}",
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":null}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"31668a31-c7de-484f-be59-9089cd1cfe73\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":null}",
+          "headers" : {
+            "Content-Type" : "text/plain",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":null}",
+          "headers" : {
+            "Content-Type" : "application/merge-patch+json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"9f35efb6-73c4-4a2f-b3fd-c3d5e148077b\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":null}",
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"meal_id\":null}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"27e4337c-6579-4dc8-bc6c-552a12c2e41b\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"meal_id\":null}",
+          "headers" : {
+            "Content-Type" : "text/plain",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"meal_id\":null}",
+          "headers" : {
+            "Content-Type" : "application/merge-patch+json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"f0020f12-56ce-4292-876c-5de6bd1e1af0\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"meal_id\":null}",
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealID\":null}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealID\":null}",
+          "headers" : {
+            "Content-Type" : "text/plain",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealID\":null}",
+          "headers" : {
+            "Content-Type" : "application/merge-patch+json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealID\":null}",
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":null,\"meal_id\":null}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":null,\"meal_id\":null}",
+          "headers" : {
+            "Content-Type" : "text/plain",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":null,\"meal_id\":null}",
+          "headers" : {
+            "Content-Type" : "application/merge-patch+json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":null,\"meal_id\":null}",
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":1}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":1}",
+          "headers" : {
+            "Content-Type" : "text/plain",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":1}",
+          "headers" : {
+            "Content-Type" : "application/merge-patch+json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":1}",
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":\"x\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":\"x\"}",
+          "headers" : {
+            "Content-Type" : "text/plain",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":\"x\"}",
+          "headers" : {
+            "Content-Type" : "application/merge-patch+json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":\"x\"}",
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "[]",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "[]",
+          "headers" : {
+            "Content-Type" : "text/plain",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "[]",
+          "headers" : {
+            "Content-Type" : "application/merge-patch+json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "[]",
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "\"a\"",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "\"a\"",
+          "headers" : {
+            "Content-Type" : "text/plain",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "\"a\"",
+          "headers" : {
+            "Content-Type" : "application/merge-patch+json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "\"a\"",
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"x\":NaN}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"x\":NaN}",
+          "headers" : {
+            "Content-Type" : "text/plain",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"x\":NaN}",
+          "headers" : {
+            "Content-Type" : "application/merge-patch+json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"x\":NaN}",
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{",
+          "headers" : {
+            "Content-Type" : "text/plain",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{",
+          "headers" : {
+            "Content-Type" : "application/merge-patch+json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{",
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "   ",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "   ",
+          "headers" : {
+            "Content-Type" : "text/plain",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "   ",
+          "headers" : {
+            "Content-Type" : "application/merge-patch+json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "   ",
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "chat rows",
+        "input" : { },
+        "output" : [
+          "conversation|t|f",
+          "conversation|t|f",
+          "conversation|t|f",
+          "conversation|t|f",
+          "conversation|t|f",
+          "conversation|t|f",
+          "conversation|t|f",
+          "conversation|t|f",
+          "conversation|t|f",
+          "conversation|t|f",
+          "conversation|t|f",
+          "conversation|t|f",
+          "conversation|t|f",
+          "conversation|t|f",
+          "conversation|t|f",
+          "conversation|t|t"
+        ]
+      }
+    ]
+  },
+  "[method:start_checks_json_then_auth_then_body_then_user()]" : {
+    "at" : "2026-12-04T11:28:48.236111800Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealID\":1}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"UNAUTHORIZED\",\"message\":\"X-User-Id 헤더가 필요합니다.\"}}",
+          "status" : 401
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"USER_NOT_FOUND\",\"message\":\"user 00000000-0000-4000-8000-000000000000 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealID\":1}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"요청 형식이 올바르지 않습니다.\"}}",
+          "status" : 422
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":\"<uuid>\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "<uuid>"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"USER_NOT_FOUND\",\"message\":\"user 00000000-0000-4000-8000-000000000000 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      }
+    ]
+  },
+  "[method:start_has_no_intro_when_feedback_is_not_showable_or_meal_unconfirmed()]" : {
+    "at" : "2026-12-04T11:28:51.946644700Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"34e61df8-f3ff-4834-8ed4-c3436917003e\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:28:51.977736Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"skipped\":true}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"fb65a6a5-677f-4ded-9803-fb5dd24e49fe\",\"status\":\"EVALUATED\",\"steps\":[],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":\"{meal}\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"1ff05660-9afc-4e96-99e8-6bf55b1c4738\",\"mealId\":\"fb65a6a5-677f-4ded-9803-fb5dd24e49fe\",\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":\"{meal}\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"df811467-c28e-4d60-8a4d-c690310f38b0\",\"mealId\":\"fb65a6a5-677f-4ded-9803-fb5dd24e49fe\",\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":\"{meal}\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"9d9c10db-65a6-4773-9bdc-ce332db174c3\",\"mealId\":\"fb65a6a5-677f-4ded-9803-fb5dd24e49fe\",\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":\"{meal}\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"7129dcd7-031c-4cc2-9d35-26727fdeb6c9\",\"mealId\":\"fb65a6a5-677f-4ded-9803-fb5dd24e49fe\",\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"f89c47d1-3d4d-4d1a-b020-213a5e100af3\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":\"{draft}\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"2fe60c4b-9287-47d4-970e-179e4b731fd8\",\"mealId\":\"f89c47d1-3d4d-4d1a-b020-213a5e100af3\",\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "chat rows",
+        "input" : { },
+        "output" : [
+          "conversation|f|2026-10-24 12:30:00+09|f",
+          "conversation|f|2026-10-24 12:30:00+09|f",
+          "conversation|f|2026-10-24 12:30:00+09|f",
+          "conversation|f|2026-10-24 12:30:00+09|f",
+          "conversation|f|2026-10-24 12:30:00+09|t"
+        ]
+      }
+    ]
+  },
+  "[method:start_rejects_missing_deleted_and_other_users_meal()]" : {
+    "at" : "2026-12-04T11:28:58.973624Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"846750fe-300b-44ff-9c80-a3ed6b87d11c\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:28:58.996823Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"skipped\":true}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"290487bc-c226-43c0-9a89-c1428ddd4e49\",\"status\":\"EVALUATED\",\"steps\":[],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"28982d0d-ef80-4ca9-94ad-c850f3deb941\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:28:59.163254Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"skipped\":true}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"7b1d53eb-0cf6-4cac-8989-8013584ca1a1\",\"status\":\"EVALUATED\",\"steps\":[],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":\"<uuid>\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal 00000000-0000-4000-8000-000000000000 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":\"{other}\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal 7b1d53eb-0cf6-4cac-8989-8013584ca1a1 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{\"mealId\":\"{meal}\"}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"meal 290487bc-c226-43c0-9a89-c1428ddd4e49 를 찾을 수 없습니다.\"}}",
+          "status" : 404
+        }
+      },
+      {
+        "label" : "chat rows",
+        "input" : { },
+        "output" : [ ]
+      }
+    ]
+  },
+  "[method:start_uses_latest_confirmed_meal_and_copies_safe_suggestions()]" : {
+    "at" : "2026-12-04T11:28:57.353103100Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"91a31d86-3f91-4d5a-ac84-53a782e44b6a\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:28:57.384387Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T08:00:00+09:00\",\"skipped\":true}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"2caf157e-48b5-4334-98e6-139c1d753705\",\"status\":\"EVALUATED\",\"steps\":[],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"skipped\":true}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"486e6fb3-7934-4b55-a4c5-4bc743e1e88d\",\"status\":\"EVALUATED\",\"steps\":[],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"8fbb358f-8008-4690-9c9f-a7457e3aa1e6\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"80427b11-f62b-446c-ae65-9af8c70b9d20\",\"mealId\":\"486e6fb3-7934-4b55-a4c5-4bc743e1e88d\",\"messages\":[{\"messageId\":\"4a0bfeec-bd44-4114-a613-336b958d167e\",\"role\":\"ASSISTANT\",\"status\":\"READY\",\"text\":\"다음 끼니로 이 음식은 어떤가요?\",\"foodCards\":[{\"foodCardId\":\"1fe2fd41-7382-421f-ab09-641a043aacd5\",\"foodName\":\"soup\",\"effects\":[{\"code\":\"CALORIE\",\"amount\":75.0,\"unit\":\"kcal\"},{\"code\":\"PROTEIN\",\"amount\":5.0,\"unit\":\"g\"},{\"code\":\"FAT\",\"amount\":4.0,\"unit\":\"g\"},{\"code\":\"CARB\",\"amount\":2.5,\"unit\":\"g\"},{\"code\":\"FIBER\",\"amount\":0.25,\"unit\":\"g\"},{\"code\":\"SODIUM\",\"amount\":150.0,\"unit\":\"mg\"}]},{\"foodCardId\":\"9ebd712b-d471-4214-a8bb-d2167af5a0b8\",\"foodName\":\"fruit\",\"effects\":[]},{\"foodCardId\":\"277c0833-a8c7-4706-98aa-53363fcab2eb\",\"foodName\":\"plain\",\"effects\":[]}],\"safetyStatus\":\"SAFE\",\"createdAt\":\"2026-12-04T20:28:57.808908+09:00\"}]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/chat/conversations/{chat}",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/{chat}"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"80427b11-f62b-446c-ae65-9af8c70b9d20\",\"mealId\":\"486e6fb3-7934-4b55-a4c5-4bc743e1e88d\",\"messages\":[{\"messageId\":\"4a0bfeec-bd44-4114-a613-336b958d167e\",\"role\":\"ASSISTANT\",\"status\":\"READY\",\"text\":\"다음 끼니로 이 음식은 어떤가요?\",\"foodCards\":[{\"foodCardId\":\"1fe2fd41-7382-421f-ab09-641a043aacd5\",\"foodName\":\"soup\",\"effects\":[{\"code\":\"CALORIE\",\"amount\":75.0,\"unit\":\"kcal\"},{\"code\":\"PROTEIN\",\"amount\":5.0,\"unit\":\"g\"},{\"code\":\"FAT\",\"amount\":4.0,\"unit\":\"g\"},{\"code\":\"CARB\",\"amount\":2.5,\"unit\":\"g\"},{\"code\":\"FIBER\",\"amount\":0.25,\"unit\":\"g\"},{\"code\":\"SODIUM\",\"amount\":150.0,\"unit\":\"mg\"}]},{\"foodCardId\":\"9ebd712b-d471-4214-a8bb-d2167af5a0b8\",\"foodName\":\"fruit\",\"effects\":[]},{\"foodCardId\":\"277c0833-a8c7-4706-98aa-53363fcab2eb\",\"foodName\":\"plain\",\"effects\":[]}],\"safetyStatus\":\"SAFE\",\"createdAt\":\"2026-12-04T20:28:57.808908+09:00\"}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/chat/conversations/latest",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/latest"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"80427b11-f62b-446c-ae65-9af8c70b9d20\",\"mealId\":\"486e6fb3-7934-4b55-a4c5-4bc743e1e88d\",\"messages\":[{\"messageId\":\"4a0bfeec-bd44-4114-a613-336b958d167e\",\"role\":\"ASSISTANT\",\"status\":\"READY\",\"text\":\"다음 끼니로 이 음식은 어떤가요?\",\"foodCards\":[{\"foodCardId\":\"1fe2fd41-7382-421f-ab09-641a043aacd5\",\"foodName\":\"soup\",\"effects\":[{\"code\":\"CALORIE\",\"amount\":75.0,\"unit\":\"kcal\"},{\"code\":\"PROTEIN\",\"amount\":5.0,\"unit\":\"g\"},{\"code\":\"FAT\",\"amount\":4.0,\"unit\":\"g\"},{\"code\":\"CARB\",\"amount\":2.5,\"unit\":\"g\"},{\"code\":\"FIBER\",\"amount\":0.25,\"unit\":\"g\"},{\"code\":\"SODIUM\",\"amount\":150.0,\"unit\":\"mg\"}]},{\"foodCardId\":\"9ebd712b-d471-4214-a8bb-d2167af5a0b8\",\"foodName\":\"fruit\",\"effects\":[]},{\"foodCardId\":\"277c0833-a8c7-4706-98aa-53363fcab2eb\",\"foodName\":\"plain\",\"effects\":[]}],\"safetyStatus\":\"SAFE\",\"createdAt\":\"2026-12-04T20:28:57.808908+09:00\"}]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "chat rows",
+        "input" : { },
+        "output" : [
+          "conversation|f|2026-10-24 12:30:00+09|t",
+          "message|ASSISTANT|READY|다음 끼니로 이 음식은 어떤가요?|SAFE",
+          "card|0|soup|some soup|MCT_SOUP",
+          "card|1|fruit|some fruit|missing",
+          "card|2|plain|plain advice|<null>"
+        ]
+      }
+    ]
+  },
+  "[method:start_with_oversized_suggestion_name_is_same_failure()]" : {
+    "at" : "2026-12-04T11:28:56.822864300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"5a20bb18-fefb-482d-9597-2f31d2beb7f5\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:28:56.850117Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"skipped\":true}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"cc6f0083-7369-4496-a35f-1befd5aa48a7\",\"status\":\"EVALUATED\",\"steps\":[],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"ff1793d0-2536-4f5f-b685-ab7d214aea04\",\"mealId\":\"cc6f0083-7369-4496-a35f-1befd5aa48a7\",\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":false,\"data\":null,\"error\":{\"code\":\"INTERNAL_ERROR\",\"message\":\"서버 오류가 발생했습니다.\"}}",
+          "status" : 500
+        }
+      },
+      {
+        "label" : "GET /api/v1/chat/conversations/latest",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations/latest"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"ff1793d0-2536-4f5f-b685-ab7d214aea04\",\"mealId\":\"cc6f0083-7369-4496-a35f-1befd5aa48a7\",\"messages\":[]},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "chat rows",
+        "input" : { },
+        "output" : [
+          "conversation|f|2026-10-24 12:30:00+09|t"
+        ]
+      }
+    ]
+  },
+  "[method:start_without_meals_opens_empty_conversation_and_closes_previous()]" : {
+    "at" : "2026-12-04T11:28:58.737919300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"430ff803-ebe6-4947-9dd2-fa316746c0d4\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:28:58.759306Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"57644a59-9167-479a-9546-0d8d9aef18dd\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/chat/conversations",
+        "input" : {
+          "body" : "{}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/chat/conversations"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"conversationId\":\"d1902c2f-b602-446c-add5-b0c7a66793fc\",\"mealId\":null,\"messages\":[]},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "chat rows",
+        "input" : { },
+        "output" : [
+          "conversation|t|f",
+          "conversation|t|t"
+        ]
+      }
+    ]
+  }
+}

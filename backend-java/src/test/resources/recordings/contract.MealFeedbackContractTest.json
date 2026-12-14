@@ -1,0 +1,344 @@
+{
+  "(class)" : {
+    "at" : "2026-12-04T11:29:22.704927300Z",
+    "calls" : [ ]
+  },
+  "[method:checkin_replaces_same_offset_and_preserves_hunger_return()]" : {
+    "at" : "2026-12-04T11:29:24.230770800Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"6e941d87-ae15-485d-b5dd-20b8eb61594b\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:24.256373Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"items\":[{\"foodRefId\":\"MCT_EGGROLL\",\"amount\":120,\"unit\":\"g\"},{\"foodRefId\":\"MCT_BANANA\",\"amount\":100,\"unit\":\"g\"}]}",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"c5b037c6-ec34-4803-be41-e59fcf4f020a\",\"status\":\"REVIEW_REQUIRED\",\"steps\":[{\"key\":\"FOOD_RECOGNITION\",\"state\":\"DONE\"},{\"key\":\"DB_MATCHING\",\"state\":\"RUNNING\"},{\"key\":\"STAGE_RULE_APPLY\",\"state\":\"PENDING\"}],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/satiety-checkins",
+        "input" : {
+          "body" : "{\"checkinOffsetHours\":3,\"satietyPct\":62,\"hungerReturnMinutes\":90,\"comment\":\"still full\"}\n",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/satiety-checkins"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"checkinId\":\"e074e9cd-f46d-4594-94a5-18f06fa167f2\",\"mealId\":\"c5b037c6-ec34-4803-be41-e59fcf4f020a\",\"checkinOffsetHours\":3,\"satietyPct\":62,\"hungerReturnMinutes\":90},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/satiety-checkins",
+        "input" : {
+          "body" : "{\"checkin_offset_hours\":3,\"satiety_pct\":31,\"comment\":\" \"}\n",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/satiety-checkins"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"checkinId\":\"e074e9cd-f46d-4594-94a5-18f06fa167f2\",\"mealId\":\"c5b037c6-ec34-4803-be41-e59fcf4f020a\",\"checkinOffsetHours\":3,\"satietyPct\":31,\"hungerReturnMinutes\":90},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "checkins",
+        "input" : { },
+        "output" : [
+          31
+        ]
+      },
+      {
+        "label" : "checkin comment",
+        "input" : { },
+        "output" : "still full"
+      }
+    ]
+  },
+  "[method:pending_generating_failed_and_retry_follow_latest_task()]" : {
+    "at" : "2026-12-04T11:29:23.131622900Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"2e5cb2e9-70dd-4e3a-934c-8346f98aab57\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:23.165330Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"skipped\":true}\n",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"4e3b3e81-c530-4c68-927c-b5a7a8d3ef78\",\"status\":\"EVALUATED\",\"steps\":[],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/{meal}/feedback",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/feedback"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"PENDING\",\"summary\":null,\"reasoning\":null,\"suggestions\":[],\"expectedSatietyPct\":null,\"safetyStatus\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/{meal}/feedback",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/feedback"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"GENERATING\",\"summary\":null,\"reasoning\":null,\"suggestions\":[],\"expectedSatietyPct\":null,\"safetyStatus\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/{meal}/feedback",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/feedback"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"FAILED\",\"summary\":null,\"reasoning\":null,\"suggestions\":[],\"expectedSatietyPct\":null,\"safetyStatus\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/feedback/retry",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/feedback/retry"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"PENDING\",\"summary\":null,\"reasoning\":null,\"suggestions\":[],\"expectedSatietyPct\":null,\"safetyStatus\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals/{meal}/feedback/retry",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/feedback/retry"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"PENDING\",\"summary\":null,\"reasoning\":null,\"suggestions\":[],\"expectedSatietyPct\":null,\"safetyStatus\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/{meal}/feedback",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/feedback"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"PENDING\",\"summary\":null,\"reasoning\":null,\"suggestions\":[],\"expectedSatietyPct\":null,\"safetyStatus\":null},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "queued feedback",
+        "input" : { },
+        "output" : 2
+      }
+    ]
+  },
+  "[method:safe_chat_card_replaces_all_suggestions_and_hydrates_from_current_food_ref()]" : {
+    "at" : "2026-12-04T11:29:23.749416Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"0797ffa1-9d14-4547-b741-7fc6aa804d3c\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:23.767132Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"skipped\":true}\n",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"e37d089b-cc4f-4471-864c-f4696f6f16c6\",\"status\":\"EVALUATED\",\"steps\":[],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/{meal}/feedback",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/feedback"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"READY\",\"summary\":\"keep this summary\",\"reasoning\":\"keep this reasoning\",\"suggestions\":[{\"foodName\":\"soup\",\"nutrients\":[{\"code\":\"CALORIE\",\"amount\":75.0,\"unit\":\"kcal\"},{\"code\":\"PROTEIN\",\"amount\":5.0,\"unit\":\"g\"},{\"code\":\"FAT\",\"amount\":4.0,\"unit\":\"g\"},{\"code\":\"CARB\",\"amount\":2.5,\"unit\":\"g\"},{\"code\":\"FIBER\",\"amount\":0.25,\"unit\":\"g\"},{\"code\":\"SODIUM\",\"amount\":150.0,\"unit\":\"mg\"}],\"advice\":\"some soup\"},{\"foodName\":\"fruit\",\"nutrients\":[],\"advice\":\"some fruit\"}],\"expectedSatietyPct\":null,\"safetyStatus\":\"SAFE\"},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "PUT /api/v1/meals/{meal}/feedback/suggestions",
+        "input" : {
+          "body" : "{\"food_card_id\":\"{card}\"}\n",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/feedback/suggestions"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"READY\",\"summary\":\"keep this summary\",\"reasoning\":\"keep this reasoning\",\"suggestions\":[{\"foodName\":\"replacement\",\"nutrients\":[{\"code\":\"CALORIE\",\"amount\":150.0,\"unit\":\"kcal\"},{\"code\":\"PROTEIN\",\"amount\":10.0,\"unit\":\"g\"},{\"code\":\"FAT\",\"amount\":8.0,\"unit\":\"g\"},{\"code\":\"CARB\",\"amount\":5.0,\"unit\":\"g\"},{\"code\":\"FIBER\",\"amount\":0.5,\"unit\":\"g\"},{\"code\":\"SODIUM\",\"amount\":300.0,\"unit\":\"mg\"}],\"advice\":\"replacement advice\"}],\"expectedSatietyPct\":null,\"safetyStatus\":\"SAFE\"},\"error\":null}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/{meal}/feedback",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/feedback"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"READY\",\"summary\":\"keep this summary\",\"reasoning\":\"keep this reasoning\",\"suggestions\":[{\"foodName\":\"replacement\",\"nutrients\":[{\"code\":\"CALORIE\",\"amount\":150.0,\"unit\":\"kcal\"},{\"code\":\"PROTEIN\",\"amount\":10.0,\"unit\":\"g\"},{\"code\":\"FAT\",\"amount\":8.0,\"unit\":\"g\"},{\"code\":\"CARB\",\"amount\":5.0,\"unit\":\"g\"},{\"code\":\"FIBER\",\"amount\":0.5,\"unit\":\"g\"},{\"code\":\"SODIUM\",\"amount\":300.0,\"unit\":\"mg\"}],\"advice\":\"replacement advice\"}],\"expectedSatietyPct\":null,\"safetyStatus\":\"SAFE\"},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  },
+  "[method:unsafe_feedback_masks_content_and_returns_medical_code_for_blocked_only()]" : {
+    "at" : "2026-12-04T11:29:22.711902300Z",
+    "calls" : [
+      {
+        "label" : "POST /api/v1/users/profile",
+        "input" : {
+          "body" : "{\"nickname\":\"m\",\"heightCm\":170,\"weightKg\":80,\"baselineIntake\":600}",
+          "headers" : {
+            "Content-Type" : "application/json"
+          },
+          "path" : "/api/v1/users/profile"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"userId\":\"43a95857-348e-4519-86b8-16ca1fd25a0b\",\"nickname\":\"m\",\"heightCm\":170.0,\"weightKg\":80.0,\"baselineIntake\":600.0,\"onboardingStatus\":\"MEDICATION_REQUIRED\",\"createdAt\":\"2026-12-04T11:29:22.757127Z\"},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "POST /api/v1/meals",
+        "input" : {
+          "body" : "{\"mealType\":\"LUNCH\",\"eatenAt\":\"2026-10-24T12:30:00+09:00\",\"skipped\":true}\n",
+          "headers" : {
+            "Content-Type" : "application/json",
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"mealId\":\"a7451190-c979-473f-8c91-855a5bf8d513\",\"status\":\"EVALUATED\",\"steps\":[],\"pollIntervalMs\":null,\"timeoutMs\":null},\"error\":null}",
+          "status" : 201
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/{meal}/feedback",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/feedback"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"READY\",\"summary\":null,\"reasoning\":null,\"suggestions\":[],\"expectedSatietyPct\":null,\"safetyStatus\":\"BLOCKED\"},\"error\":{\"code\":\"MEDICAL_QUESTION_DETECTED\",\"message\":\"의료 판단이 필요한 내용이라 피드백 대신 상담을 안내해요.\"}}",
+          "status" : 200
+        }
+      },
+      {
+        "label" : "GET /api/v1/meals/{meal}/feedback",
+        "input" : {
+          "body" : null,
+          "headers" : {
+            "X-User-Id" : "{user}"
+          },
+          "path" : "/api/v1/meals/{meal}/feedback"
+        },
+        "output" : {
+          "raw" : "{\"success\":true,\"data\":{\"feedbackStatus\":\"PENDING\",\"summary\":null,\"reasoning\":null,\"suggestions\":[],\"expectedSatietyPct\":null,\"safetyStatus\":\"REVIEW_REQUIRED\"},\"error\":null}",
+          "status" : 200
+        }
+      }
+    ]
+  }
+}
