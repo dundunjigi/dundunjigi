@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>성능테스트 해부도</title>
+<meta name="claude:search" content="JMeter, Prometheus, Grafana로 만든 웹 서비스 성능테스트를 안에서부터 설명하는 해설 페이지. 움직이는 시스템 지도, 테스트 계획 트리 탐색기, 부하 모양 차트, 리틀의 법칙 계산기, PromQL 원리 그림, 실제 측정 결과표가 있다. 부하 테스트 입문서, 성능 측정 교재, 모니터링 구조도.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;600&family=Noto+Sans+KR:wght@400;600;800&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE 기술 해설서: 차분하고 정확하게, 그림이 설명을 끌고 간다
+   IDEA 관제실의 계기판 — 강철색 패널 위에 요청은 빨강, 지표는 파랑으로 흐른다
+   PICTURE 맨 위에 요청과 지표가 실제로 흘러가는 움직이는 시스템 지도, 섹션마다 동작하는 그림
+   COLOUR 흰 바탕, 강철 #d5dbe0 패널, 검정 잉크, 경보 빨강 #e8251a(요청 · 부하), 파랑(지표); 밤 #16191c
+   TYPE Inter Tight 800 + Inter / Noto Sans KR, 코드는 JetBrains Mono
+   LAYOUT 노트북: 강철 띠 안에 제목과 큰 지도, 아래로 섹션 띠. 폰: 지도는 옆으로 밀어 보기, 나머지는 한 줄로 쌓기 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--ink:light-dark(#101315,#e9edf0);--mute:light-dark(#4a5258,#a6afb6);--panel:light-dark(#d5dbe0,#22282d);--soft:light-dark(#eef1f3,#1c2125);--line:light-dark(#b3bdc5,#3c464e);--red:light-dark(#d81f14,#ff5a4c);--blue:light-dark(#1d52cc,#79a2ff);--ok:light-dark(#12784a,#52c98f);--code:light-dark(#f4f6f7,#101316)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.steel{background:var(--panel)}
+.soft{background:var(--soft)}
+h1,h2,h3{font-family:"Inter Tight","Noto Sans KR",sans-serif;letter-spacing:-.02em;line-height:1.12;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3.2vw,36px);font-weight:800}
+h3{font-size:20px;font-weight:800;margin-top:1.6em}
+p{margin:0 0 1em;max-width:70ch}
+.lead{font-size:18px;max-width:62ch}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;overflow-wrap:anywhere}
+pre{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:14px 16px;font:13.5px/1.6 "JetBrains Mono",ui-monospace,monospace;overflow-x:auto;margin:0 0 1em}
+.scroll,pre{overflow-x:auto}
+.red{color:var(--red)}.blue{color:var(--blue)}.okc{color:var(--ok)}
+nav.toc{position:static;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+nav.toc .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav.toc a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:10px 12px;border-radius:6px;white-space:nowrap}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel);outline:none}
+@media(min-width:900px){nav.toc{position:sticky;top:0}}
+.map{min-width:760px;width:100%;height:auto;display:block}
+.map text{font-size:15px;fill:currentColor;paint-order:stroke;stroke:var(--panel);stroke-width:5px}
+.map .nd{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}
+.map .nm{font-weight:800;font-size:17px}
+.map .sub{font-size:13px;fill:var(--mute)}
+.map .req{stroke:var(--red);stroke-width:3;fill:none}
+.map .met{stroke:var(--blue);stroke-width:2;fill:none;stroke-dasharray:6 5}
+.map .lbr{fill:var(--red);font-size:13px}
+.map .lbb{fill:var(--blue);font-size:13px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:18px 28px;margin-top:22px}
+.fg b{display:block;font:800 clamp(28px,3.4vw,40px)/1.05 "Inter Tight",sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.fg span{font-size:14px;color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+svg text{font-family:Inter,"Noto Sans KR",sans-serif}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+button{font:600 15px/1 Inter,"Noto Sans KR",sans-serif;min-height:44px;padding:0 16px;border-radius:6px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+input[type=number]{font:16px Inter,sans-serif;width:100%;min-height:44px;padding:0 10px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13.5px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 실행 순서 */
+.order{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}
+.order div{background:var(--soft);border:1.5px solid var(--line);border-radius:6px;padding:10px 8px;font-size:14px;line-height:1.35;transition:background .25s,border-color .25s,color .25s}
+.order div b{display:block;font-size:12.5px;color:var(--mute);font-weight:600;margin-bottom:3px}
+.order div.on{background:var(--red);border-color:var(--red);color:#fff}
+.order div.on b{color:#fff}
+@media(max-width:760px){.order{grid-template-columns:minmax(0,1fr)}}
+/* 탐색기 */
+.ex{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden}
+@media(max-width:860px){.ex{grid-template-columns:minmax(0,1fr)}}
+.tree{background:var(--soft);padding:8px 0;max-height:640px;overflow:auto}
+.tree button{display:flex;align-items:center;gap:8px;width:100%;min-height:36px;border:0;border-radius:0;background:transparent;text-align:left;font:400 14.5px/1.3 Inter,"Noto Sans KR",sans-serif;padding:4px 12px}
+.tree button:hover{background:var(--panel)}
+.tree button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.tag{flex:none;font-size:11.5px;font-weight:600;padding:2px 6px;border-radius:4px;color:#fff;white-space:nowrap}
+.k-plan{background:#4a5258}.k-cfg{background:#6b5b2a}.k-tg{background:var(--red)}.k-ctl{background:#5b4a8a}.k-smp{background:var(--blue)}.k-pre{background:#2f6f73}.k-post{background:#2f6f73}.k-asr{background:#12784a}.k-tmr{background:#9a5b12}.k-lis{background:#7a2f5b}.k-act{background:#9a5b12}
+.det{padding:18px 20px}
+.det h4{font:800 20px/1.2 "Inter Tight","Noto Sans KR",sans-serif;margin:6px 0 10px}
+.det dl{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0 0 14px;font-size:14px;border-top:1px solid var(--line)}
+.det dt{font-weight:600;padding-top:9px}
+.det dd{margin:0;padding-bottom:9px;border-bottom:1px solid var(--line)}
+.det dd .v{display:block;font-family:"JetBrains Mono",monospace;font-size:13px;overflow-wrap:anywhere;color:var(--blue)}
+.det dd .fx{display:block;font-size:13.5px;line-height:1.55;color:var(--mute);margin-top:2px}
+/* 타임라인 */
+.tl{position:relative;margin:10px 0 4px}
+.tl .row{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;align-items:center;margin:6px 0}
+.tl .row>span{font-size:14px;white-space:nowrap}
+.tl .trk{position:relative;height:28px;background:var(--soft);border-radius:4px}
+.tl .seg{position:absolute;top:0;bottom:0;border-radius:3px}
+.tl .ax{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;font-size:13px;color:var(--mute)}
+.tl .ax div{display:flex;justify-content:space-between}
+.ph{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--ink);left:0;animation:ph 9s linear infinite}
+@keyframes ph{from{left:0}to{left:100%}}
+.ph-wrap{position:absolute;top:0;bottom:22px;left:calc(8.5em + 10px);right:0;pointer-events:none}
+.stack{display:flex;height:40px;border-radius:5px;overflow:hidden;margin:10px 0}
+.stack div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;white-space:nowrap;overflow:hidden}
+.bars .r{display:grid;grid-template-columns:9em minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:5px 0;font-size:14px}
+.bars .t{height:18px;background:var(--soft);border-radius:3px;position:relative}
+.bars .t i{position:absolute;inset:0 auto 0 0;border-radius:3px}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pulse{animation:pl 2.5s ease-out infinite}
+@keyframes pl{0%{opacity:1}60%{opacity:.25}100%{opacity:1}}
+.dots{display:flex;flex-wrap:wrap;gap:4px;max-width:520px}
+.dots i{width:16px;height:16px;border-radius:50%;background:var(--line);transition:transform .6s,background .6s}
+.callout{border-left:4px solid var(--red);padding:4px 0 4px 16px;margin:16px 0}
+.callout.b{border-color:var(--blue)}
+ol.steps{padding-left:1.3em}ol.steps li{margin:0 0 12px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.st thead{display:none}.st tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.st td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.st td::before{content:attr(data-l);color:var(--mute);flex:none}.bars .r{grid-template-columns:6.5em minmax(0,1fr) 4.8em}.tl .row,.tl .ax{grid-template-columns:6.5em minmax(0,1fr)}.ph-wrap{left:calc(6.5em + 10px)}}
+@media(prefers-reduced-motion:reduce){.ph,.pulse{animation:none}.order div,.dots i{transition:none}}
+</style>
+</head>
+<body>
+
+<header class="band steel">
+<div class="wrap">
+<h1>성능테스트 해부도</h1>
+<p class="lead">가상 사용자 20명이 끼니를 기록하고 화면을 여는 동안, 요청(빨강)은 api와 DB와 worker를 지나고, 지표(파랑)는 5초마다 Prometheus로 모입니다. 이 페이지는 그 흐름을 부품 하나하나까지 뜯어 봅니다.</p>
+<div class="scroll">
+<svg class="map" viewBox="0 0 1000 410" role="img" aria-label="JMeter가 api로 요청을 보내고, api는 DB의 작업 대기열에 작업을 넣고, worker가 작업을 집어 ai-stub을 부른다. Prometheus는 JMeter, api, postgres-exporter에서 5초마다 지표를 가져가고 Grafana가 이를 질의한다.">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+<!-- 지표 수집선 -->
+<path id="m1" class="met" d="M300,62 H115 V172"/>
+<path id="m2" class="met" d="M385,104 V172"/>
+<path id="m3" class="met" d="M470,92 H520 V140 H900 V172"/>
+<path id="m4" class="met" d="M740,218 H820"/>
+<path class="met" d="M470,50 H568" style="stroke-dasharray:none"/>
+<!-- 요청 경로 -->
+<path id="r1" class="req" d="M200,218 H570"/>
+<path id="r2" class="req" d="M655,266 V350 H820"/>
+<!-- 노드 -->
+<g><rect class="nd" x="30" y="172" width="170" height="92" rx="8"/><text class="nm" x="46" y="206">JMeter</text><text class="sub" x="46" y="230">가상 사용자 스레드</text><text class="sub" x="46" y="250">지표 :9270</text></g>
+<g><rect class="nd" x="300" y="172" width="170" height="92" rx="8"/><text class="nm" x="316" y="206">api</text><text class="sub" x="316" y="230">Spring · 앱 :8000</text><text class="sub" x="316" y="250">지표 :8081</text></g>
+<g><rect class="nd" x="570" y="172" width="170" height="92" rx="8"/><text class="nm" x="586" y="206">Postgres</text><text class="sub" x="586" y="230">끼니 · 사용자</text><text class="sub" x="586" y="250">task_queue 표</text></g>
+<g><rect class="nd" x="570" y="310" width="170" height="84" rx="8"/><text class="nm" x="586" y="342">worker</text><text class="sub" x="586" y="366">스레드 4개 · 비면 1초 쉼</text></g>
+<g><rect class="nd" x="820" y="310" width="160" height="84" rx="8"/><text class="nm" x="836" y="342">ai-stub</text><text class="sub" x="836" y="366">분석 5초 · 피드백 3초</text></g>
+<g><rect class="nd" x="820" y="172" width="160" height="92" rx="8"/><text class="nm" x="836" y="206">pg-exporter</text><text class="sub" x="836" y="230">SQL → 지표</text><text class="sub" x="836" y="250">:9187</text></g>
+<g><rect class="nd" x="300" y="20" width="170" height="84" rx="8" style="stroke:var(--blue);stroke-width:2.5"/><text class="nm" x="316" y="54">Prometheus</text><text class="sub" x="316" y="78">5초마다 긁어 가기</text></g>
+<g><rect class="nd" x="570" y="20" width="170" height="84" rx="8" style="stroke:var(--blue);stroke-width:2.5"/><text class="nm" x="586" y="54">Grafana</text><text class="sub" x="586" y="78">PromQL로 묻고 그리기</text></g>
+<!-- 라벨 -->
+<text class="lbr" x="212" y="206">HTTP 요청</text>
+<text class="lbr" x="480" y="206">작업 INSERT</text>
+<text class="lbr" x="664" y="296">SKIP LOCKED</text>
+<text class="lbr" x="748" y="340">호출</text>
+<text class="lbb" x="124" y="150">수집</text>
+<text class="lbb" x="394" y="150">수집</text>
+<text class="lbb" x="752" y="132">수집</text>
+<text class="lbb" x="748" y="210">SQL</text>
+<text class="lbb" x="484" y="42">질의</text>
+<!-- 움직이는 점 -->
+<g class="tok">
+<circle r="7" fill="var(--red)"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#r1"/></animateMotion></circle>
+<circle r="7" fill="var(--red)"><animateMotion dur="2.2s" begin="1.1s" repeatCount="indefinite"><mpath href="#r1"/></animateMotion></circle>
+<circle r="7" fill="var(--red)"><animateMotion dur="2.6s" begin=".6s" repeatCount="indefinite"><mpath href="#r2"/></animateMotion></circle>
+<circle r="5" fill="var(--blue)"><animateMotion dur="2.5s" repeatCount="indefinite" keyPoints="1;0;0" keyTimes="0;.5;1" calcMode="linear"><mpath href="#m1"/></animateMotion></circle>
+<circle r="5" fill="var(--blue)"><animateMotion dur="2.5s" repeatCount="indefinite" keyPoints="1;0;0" keyTimes="0;.3;1" calcMode="linear"><mpath href="#m2"/></animateMotion></circle>
+<circle r="5" fill="var(--blue)"><animateMotion dur="2.5s" repeatCount="indefinite" keyPoints="1;0;0" keyTimes="0;.6;1" calcMode="linear"><mpath href="#m3"/></animateMotion></circle>
+</g>
+</svg>
+</div>
+<p class="small mute" style="margin-top:8px">빨간 점은 요청, 파란 점은 지표가 Prometheus로 돌아오는 모습입니다. 실제 수집 주기는 5초이고, 그림은 2배속입니다.</p>
+<div class="figs">
+<div class="fg"><b>20명</b><span>최대 동시 가상 사용자 (끼니 4 + 조회 16)</span></div>
+<div class="fg"><b>6,351</b><span>15분 동안 보낸 요청</span></div>
+<div class="fg"><b class="okc">0%</b><span>오류율</span></div>
+<div class="fg"><b class="red">1.08초</b><span>사진 업로드 p95 (기준 1초)</span></div>
+</div>
+</div>
+</header>
+
+<nav class="toc" aria-label="목차"><div class="scroll">
+<a href="#basics">기본 개념</a><a href="#jmeter">JMeter 원리</a><a href="#plans">계획 해부</a><a href="#meal">끼니 한 바퀴</a><a href="#shape">부하 모양</a><a href="#run">실행 과정</a><a href="#prom">Prometheus 원리</a><a href="#grafana">대시보드</a><a href="#result">결과 읽기</a><a href="#traps">함정</a>
+</div></nav>
+
+<section class="band" id="basics"><div class="wrap">
+<h2>숫자 세 개만 알면 됩니다: 동시 사용자, 처리량, 응답시간</h2>
+<div class="two">
+<div>
+<p><b>동시 사용자</b>는 지금 앱을 쓰고 있는 사람 수입니다. 성능테스트에서는 JMeter 안의 <b>스레드</b> 하나가 사람 하나를 흉내 냅니다. 스레드는 요청을 보내고, 응답을 기다리고, 잠깐 쉬고, 다시 보냅니다.</p>
+<p><b>처리량</b>은 서버가 1초에 처리한 요청 수(req/s)입니다. <b>응답시간</b>은 요청 하나가 돌아오기까지 걸린 시간입니다.</p>
+<p>이 셋은 따로 놀지 않습니다. <b>리틀의 법칙</b>으로 묶여 있습니다.</p>
+<pre>처리량 = 동시 사용자 ÷ (응답시간 + 생각시간)</pre>
+<p>생각시간은 사람이 화면을 보는 시간입니다. 사용자를 늘렸는데 처리량이 따라 오르지 않는다면, 늘어난 몫이 응답시간으로 새고 있다는 뜻입니다. 이때 서버 어딘가가 줄을 세우고 있고, 그곳이 <b>병목</b>입니다.</p>
+<p>오른쪽 계산기에 이번 측정값을 넣으면, JMeter가 실제로 잰 처리량과 거의 똑같이 나옵니다.</p>
+</div>
+<div class="soft" style="padding:20px;border-radius:8px">
+<div class="btns" role="group" aria-label="예시 고르기"><button id="lpB" aria-pressed="true">B 조회 그룹</button><button id="lpA" aria-pressed="false">A 끼니 그룹</button></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+<label class="f">평균 동시 사용자<input id="lN" type="number" step="0.1" min="0" value="11.2"></label>
+<label class="f">응답시간 (초)<input id="lR" type="number" step="0.001" min="0" value="0.008"></label>
+<label class="f">생각시간 (초)<input id="lZ" type="number" step="0.1" min="0" value="2"></label>
+</div>
+<p style="margin:16px 0 2px" class="small mute">계산한 처리량</p>
+<div style="font:800 clamp(40px,6vw,60px)/1 'Inter Tight',sans-serif;letter-spacing:-.02em" id="lX">5.58</div>
+<p class="small" id="lU" style="margin-top:6px">req/s · JMeter 실측 5.61 req/s (조회 4종 합)</p>
+<p class="small mute" id="lW">조회 그룹은 요청마다 1~3초(평균 2초)를 쉽니다. 4계단(4·8·12·16명, 마지막 16명은 3분 더 유지)의 평균 인원은 11.2명, 조회 4종의 평균 응답시간은 약 8ms입니다.</p>
+</div>
+</div>
+
+<h3>평균 대신 p95를 보는 이유</h3>
+<div class="two">
+<div>
+<p>응답시간 100개를 빠른 순으로 줄 세웠을 때 <b>95번째 값이 p95</b>입니다. "100명 중 95명은 이 시간 안에 응답을 받았다"는 뜻입니다.</p>
+<p>평균은 대부분의 빠른 요청이 가끔 나오는 아주 느린 요청을 덮어 버립니다. 사용자가 느끼는 "가끔 멈춘다"는 바로 그 꼬리에서 나오기 때문에, 성능 기준은 보통 p95나 p99로 정합니다.</p>
+<p>이번 업로드가 좋은 예입니다. 평균은 0.42초인데, p95는 1.08초, p99는 3.9초입니다. 평균만 보면 아무 문제가 없어 보입니다.</p>
+<p class="small mute">오른쪽 점 100개는 예시 데이터입니다. 버튼을 누르면 줄을 세워 p95를 찾습니다.</p>
+</div>
+<figure>
+<div class="btns"><button id="dotSort" aria-pressed="false">빠른 순으로 줄 세우기</button></div>
+<div class="dots" id="dots" aria-label="응답시간 예시 100개"></div>
+<figcaption id="dotCap">회색 점 하나가 요청 하나입니다. 진할수록 느린 요청입니다.</figcaption>
+</figure>
+</div>
+</div></section>
+
+<section class="band soft" id="jmeter"><div class="wrap">
+<h2>JMeter는 트리를 위에서 아래로 읽는 스레드 묶음입니다</h2>
+<div class="two">
+<div>
+<p>JMeter는 자바 프로그램 하나입니다. <code>.jmx</code> 파일은 XML로 저장된 <b>트리</b>이고, GUI에서 보신 그 나무 모양 그대로입니다. 실행하면 Thread Group마다 정해진 수의 스레드가 생기고, 각 스레드는 자기 그룹 아래 트리를 위에서 아래로 한 줄씩 실행합니다. 끝까지 가면 처음으로 돌아갑니다(한 바퀴 = iteration).</p>
+<p>중요한 성질이 하나 있습니다. 스레드는 <b>응답이 올 때까지 다음 요청을 보내지 않습니다</b>. 그래서 서버가 느려지면 JMeter가 보내는 요청 수도 저절로 줄어듭니다. "20명이 쓰는 앱"을 흉내 내기에는 맞는 방식입니다. 대신 "초당 100건을 무조건 밀어 넣는" 시험은 아닙니다.</p>
+<p>트리에 놓인 부품은 성격에 따라 <b>적용 범위(scope)</b>가 다릅니다.</p>
+<ul>
+<li><b>Sampler</b>(HTTP Request 등)는 실제로 요청을 보내는 부품입니다. 놓인 자리에서 한 번 실행됩니다.</li>
+<li><b>Config · Timer · Pre/Post Processor · Assertion</b>은 혼자 실행되지 않습니다. <b>같은 가지와 그 아래에 있는 Sampler 모두</b>에 붙습니다.</li>
+</ul>
+<p>그래서 Header Manager를 계획 맨 위에 두면 모든 요청에 붙고, confirm 밑에 두면 confirm에만 붙습니다.</p>
+</div>
+<div>
+<p style="margin-bottom:6px"><b>요청 하나가 실행될 때의 순서</b></p>
+<p class="small mute">Sampler 하나에 붙은 부품들이 이 순서로 돕니다. 자동으로 넘어가고, 단계를 누르면 그 단계에서 멈춥니다.</p>
+<div class="order" id="order">
+<div><b>1 설정</b>Config<br>주소 · 헤더 · CSV 한 줄</div>
+<div><b>2 전처리</b>Pre Processor<br>보낼 값 계산</div>
+<div><b>3 대기</b>Timer<br>보내기 전 쉬기</div>
+<div><b>4 요청</b>Sampler<br>HTTP 보내고 기다림</div>
+<div><b>5 후처리</b>Post Processor<br>응답에서 값 꺼내기</div>
+<div><b>6 검사</b>Assertion<br>성공 · 실패 판정</div>
+<div><b>7 기록</b>Listener<br>결과 파일 · 지표</div>
+</div>
+<p class="small" id="orderTxt"></p>
+<div class="callout b"><p style="margin:0"><b>Timer는 "요청 사이"가 아니라 "요청 앞"에 붙습니다.</b> 그래서 범위 안에 요청이 4개 있으면 4번 쉽니다. 끼니 흐름의 쉬는 시간(think)을 Timer가 아니라 Flow Control Action으로 만든 이유가 이것입니다.</p></div>
+</div>
+</div>
+<h3>GUI는 설계용, 실행은 명령행으로</h3>
+<p>GUI에서 ▶를 누르면 화면 그리기에 CPU를 써서 측정이 흐려집니다. 그래서 실행은 컨테이너 안에서 <code>jmeter -n</code>(non-GUI)으로 합니다. 이때 <code>-Jmeal.users=4</code>처럼 넘긴 값을 계획 안의 <code>${__P(meal.users,8)}</code>가 받습니다. 값을 넘기지 않으면 뒤의 8을 씁니다. 같은 <code>.jmx</code> 하나로 smoke, step, fixed를 다 돌릴 수 있는 것은 이 함수 덕분입니다.</p>
+</div></section>
+
+<section class="band" id="plans"><div class="wrap">
+<h2>두 계획의 부품을 하나씩 눌러 보세요</h2>
+<p>왼쪽은 실제 <code>.jmx</code>에서 그대로 뽑은 트리입니다. 항목을 누르면 오른쪽에 GUI의 각 필드 이름과 설정값, 그 필드가 하는 일, 그렇게 둔 이유가 나옵니다. 들여쓰기가 곧 적용 범위입니다.</p>
+<div class="btns" role="group" aria-label="계획 고르기"><button id="pGlp1" aria-pressed="true">glp1.jmx · 본 측정</button><button id="pSeed" aria-pressed="false">seed.jmx · 사용자 준비</button></div>
+<div class="ex">
+<div class="tree" id="tree" role="list"></div>
+<div class="det" id="det" aria-live="polite"></div>
+</div>
+<p class="small mute" style="margin-top:10px">색 표시: <span class="tag k-tg">그룹</span> <span class="tag k-ctl">컨트롤러</span> <span class="tag k-smp">요청</span> <span class="tag k-cfg">설정</span> <span class="tag k-post">전 · 후처리</span> <span class="tag k-asr">검사</span> <span class="tag k-tmr">대기</span> <span class="tag k-lis">리스너</span></p>
+</div></section>
+
+<section class="band soft" id="meal"><div class="wrap">
+<h2>끼니 한 바퀴는 평균 10.6초, 그중 8초는 일부러 기다린 시간입니다</h2>
+<p>A 그룹 스레드 하나가 도는 한 바퀴를 실측 평균으로 그렸습니다. 확인 요청 횟수도 실측값입니다(poll_meal 655건 ÷ 끼니 107건 = 평균 6.1번, poll_feedback은 평균 4.0번). 검은 세로선이 흘러가며 지금 스레드가 어디에 있는지 보여 줍니다.</p>
+<div class="tl" id="tl"></div>
+<div class="two" style="margin-top:22px">
+<div>
+<h3 style="margin-top:0">meal_e2e는 무엇을 재나</h3>
+<p>Transaction Controller <code>meal_e2e</code>는 안에 든 요청 시간과 그 사이에 쉰 시간(Constant Timer 1초)을 모두 합쳐 <b>샘플 하나</b>로 기록합니다. "사진을 올리고 피드백을 받기까지 사용자가 기다린 시간"이 그대로 나오는 셈입니다.</p>
+<p>오른쪽 막대처럼 나눠 보면, 분석 대기 6.1초 중 5초는 ai-stub에 일부러 넣은 지연입니다. 나머지 1.1초는 두 간격이 겹쳐 생긴 시간입니다. 대기열이 비어 있던 worker는 1초를 쉬었다가 다시 보고(평균 0.5초 늦게 집음), JMeter는 1초마다 확인합니다(평균 0.5초 늦게 알아챔). 피드백 대기 4.0초도 같은 구조입니다(지연 3초 + 간격 약 1초). 정리하면 10.6초 = 일부러 넣은 지연 8초 + 확인 · 대기 간격 약 2.2초 + <b>우리 서버가 요청을 처리한 시간 약 0.5초</b>(업로드 0.42초, confirm 0.03초, 확인 요청 10번 × 약 0.01초)입니다.</p>
+</div>
+<div>
+<p style="margin-bottom:4px"><b>평균 10.6초를 쪼개면</b></p>
+<div class="stack" id="dec"></div>
+<p class="small mute" id="decTxt"></p>
+<h3>실패하면 바로 다음 바퀴로</h3>
+<p>예전 설정(Continue)에서는 업로드가 실패해도 없는 끼니를 60번 확인하고, confirm을 보내고, 피드백을 또 60번 확인했습니다. 원인은 하나인데 실패가 120건으로 불어났습니다.</p>
+<div class="bars">
+<div class="r"><span>예전 · Continue</span><div class="t"><i style="width:100%;background:var(--red)"></i></div><span class="v">약 122건</span></div>
+<div class="r"><span>지금 · 다음 바퀴</span><div class="t"><i style="width:1.2%;background:var(--ok)"></i></div><span class="v">1건</span></div>
+</div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="shape"><div class="wrap">
+<h2>부하 모양: 계단을 올라가며 꺾이는 지점을 찾습니다</h2>
+<div class="two">
+<div>
+<p>두 그룹은 플러그인 <b>Concurrency Thread Group</b>으로 만들었습니다. 이 그룹은 "스레드 몇 개를 만들어라"가 아니라 <b>"지금 몇 명이 동시에 돌고 있어야 한다"</b>를 목표로 합니다. 누가 끝나면 바로 새로 채워서 목표 인원을 유지합니다.</p>
+<table class="small">
+<tr><th>설정</th><th>뜻</th></tr>
+<tr><td><code>TargetLevel</code></td><td>최종 목표 인원 (<code>meal.users</code> · <code>read.users</code>)</td></tr>
+<tr><td><code>RampUp</code></td><td>목표 인원까지 올라가는 데 쓰는 시간(초)</td></tr>
+<tr><td><code>Steps</code></td><td>RampUp을 몇 계단으로 나눌지</td></tr>
+<tr><td><code>Hold</code></td><td>다 올라간 뒤 유지하는 시간(초)</td></tr>
+</table>
+<p style="margin-top:14px">계단마다 3분씩 머무는 이유는, 서버가 새 인원에 적응해 숫자가 안정된 구간을 얻기 위해서입니다. 계단마다 처리량이 인원에 비례해 오르면 아직 여유가 있는 것이고, 응답시간만 오르면 한계에 닿은 것입니다.</p>
+<div class="callout"><p style="margin:0"><b>직접 재서 확인한 것.</b> <code>Steps=1</code>은 계단 하나라서 RampUp 동안 오르지 않고 <b>처음부터 목표 인원으로 시작</b>합니다(실측: 50초 내내 5명). 계단 없이 고르게 올리려면 <code>Steps=0</code>을 씁니다(실측: 5초마다 0 → 1 → 2 → … → 10, 60초). 그래서 <code>fixed</code> 프로필을 <code>Steps=0</code>으로 고쳤습니다.</p></div>
+</div>
+<div>
+<div class="btns" role="group" aria-label="프로필"><button data-p="smoke" aria-pressed="false">smoke</button><button data-p="step" aria-pressed="true">step</button><button data-p="fixed" aria-pressed="false">fixed</button></div>
+<div class="btns" role="group" aria-label="규모"><button data-s="20" aria-pressed="true">4 + 16명 (이번)</button><button data-s="40" aria-pressed="false">8 + 32명 (기본값)</button><button data-s="80" aria-pressed="false">16 + 64명</button></div>
+<div class="fig" style="min-height:320px"><svg id="shapeSvg" role="img" aria-label="시간에 따른 동시 사용자 수"></svg></div>
+<p class="small mute" id="shapeCap"></p>
+</div>
+</div>
+</div></section>
+
+<section class="band soft" id="run"><div class="wrap">
+<h2>명령 한 줄을 치면 일어나는 일</h2>
+<div class="two">
+<ol class="steps">
+<li><code>docker compose … --profile load run --rm --use-aliases jmeter glp1 -Jprofile=step …</code><br><span class="small mute">평소에는 뜨지 않는 jmeter 서비스를 한 번만 띄웁니다. <code>--use-aliases</code>가 있어야 같은 네트워크에서 <code>jmeter</code>라는 이름이 붙어, Prometheus가 <code>jmeter:9270</code>으로 찾아올 수 있습니다.</span></li>
+<li><b>run.sh</b>가 profile을 <code>-Jsteps</code> · <code>-Jrampup</code> · <code>-Jhold</code>로 바꿉니다.<br><span class="small mute">smoke는 인원을 1 + 1로 정해 둡니다. 다만 내가 준 <code>-J</code>가 명령 뒤쪽에 붙기 때문에, 같은 이름을 주면 내 값이 이깁니다(예: smoke에 <code>-Jmeal.users=2</code>를 주면 2명).</span></li>
+<li><code>run.json</code>을 먼저 씁니다.<br><span class="small mute">계획, 프로필, git 커밋, ai-stub 지연, 시작 시각을 남깁니다. 나중에 "그 숫자는 어떤 조건에서 나왔나"를 답하기 위한 기록입니다.</span></li>
+<li><code>jmeter -n -t glp1.jmx -l results.jtl -e -o report</code><br><span class="small mute">요청마다 한 줄씩 <code>results.jtl</code>(CSV)에 적고, 동시에 <code>:9270</code>에서 지표를 내놓습니다.</span></li>
+<li>끝나면 JTL 전체로 <b>HTML 보고서</b>를 만듭니다. 마지막 수집을 놓치지 않도록 지표 서버는 15초 더 살아 있습니다(<code>prometheus.delay=15</code>). 그 뒤 <code>finishedAt</code>을 적습니다.</li>
+</ol>
+<div>
+<p style="margin-bottom:6px"><b>남는 파일</b></p>
+<pre>infra/perf/results/
+├─ seed/                     ← 시드가 만든 사용자 목록
+│  ├─ meal.csv               meal,&lt;userId&gt;
+│  └─ read.csv               read,&lt;userId&gt;
+└─ 20261209-071029-readme-check/
+   ├─ run.json               조건 기록
+   ├─ results.jtl            6,458줄 (요청 6,351 + meal_e2e 107)
+   ├─ jmeter.log
+   └─ report/index.html      ← 최종 숫자는 여기</pre>
+<p class="small mute">results/는 git에 올리지 않습니다. 발표에 쓸 숫자는 report의 Statistics 표에서 가져옵니다. Grafana는 "왜 그랬는지"를 볼 때 씁니다.</p>
+<div class="callout b"><p style="margin:0"><b>시드는 지연 0초로.</b> README의 시드 명령(<code>-Jmeal.users=40 -Jread.users=160</code>)은 사용자 200명과 과거 끼니 4,800개(160명 × 30개)를 만듭니다. 과거 끼니는 사진 분석을 거치지 않지만, confirm을 보낼 때마다 피드백 작업이 하나씩 대기열에 들어갑니다. 피드백 지연 3초 그대로라면 4,800건 × 3초 ÷ worker 스레드 4개 = 약 1시간이 걸립니다. 그래서 시드는 지연 0으로 돌리고, 대기열에 PENDING이 남지 않은 것을 확인한 뒤 지연을 5초 · 3초로 되돌리고 본 측정을 시작합니다. 시드가 남긴 작업이 측정을 오염시키지 않게 하려는 것입니다.</p></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="prom"><div class="wrap">
+<h2>Prometheus는 기다리지 않고 직접 가져갑니다</h2>
+<div class="two">
+<div>
+<p>Prometheus는 <b>pull 방식</b>입니다. 서버가 지표를 보내 주는 것이 아니라, Prometheus가 5초마다 각 대상의 주소를 HTTP로 열어 텍스트를 읽어 갑니다(scrape). 대상은 숫자를 들고 있기만 하면 됩니다.</p>
+<table class="small">
+<tr><th>대상</th><th>주소</th><th>숫자를 만드는 쪽</th></tr>
+<tr><td>api</td><td><code>api:8081/actuator/prometheus</code></td><td>Spring actuator + Micrometer</td></tr>
+<tr><td>DB</td><td><code>postgres-exporter:9187</code></td><td>scrape 때마다 SQL을 돌려 만든 값</td></tr>
+<tr><td>JMeter</td><td><code>jmeter:9270</code></td><td>Prometheus Listener 플러그인</td></tr>
+</table>
+<p style="margin-top:14px">읽어 간 텍스트는 이런 모양입니다. 한 줄이 시계열 하나의 현재 값입니다.</p>
+<pre><span class="mute"># api :8081 에서 (일부)</span>
+http_server_requests_seconds_count{method="GET",status="200",uri="/api/v1/home"} 1260
+http_server_requests_seconds_bucket{uri="/api/v1/home",le="0.025"} 1213
+hikaricp_connections_active{pool="HikariPool-1"} 2
+tomcat_threads_busy_threads{name="http-nio-8000"} 3
+<span class="mute"># postgres-exporter 에서 (우리가 쓴 SQL)</span>
+task_queue_depth{type="meal.analyze",status="PENDING"} 1
+<span class="mute"># JMeter 에서</span>
+jmeter_rt{label="upload",quantile="0.95"} 1077.0</pre>
+<p class="small mute">숫자와 구간 경계(<code>le</code>)는 설명용 예시이고, 실제 줄에는 라벨이 더 붙습니다. 형식은 실제와 같습니다.</p>
+</div>
+<div>
+<p><b>이름 + 라벨 = 시계열 하나</b>. 같은 이름이라도 <code>uri</code> 라벨 값마다 따로 저장됩니다. 그래서 라벨에 끼니 id나 이미지 키처럼 끝없이 바뀌는 값을 넣으면 시계열이 폭발하고, 개인 정보도 지표에 남습니다. api가 <code>/api/v1/meals/{mealId}</code>처럼 <b>경로 틀</b>을 라벨로 쓰는지 테스트로 확인한 이유가 이것입니다.</p>
+<h3 style="margin-top:12px">지표의 네 가지 종류</h3>
+<table class="st">
+<thead><tr><th>종류</th><th>성질</th><th>이번에 쓴 곳</th></tr></thead>
+<tr><td data-l="종류"><b>Counter</b></td><td data-l="성질">계속 늘기만 한다. 그 자체보다 <code>rate()</code>로 "초당 몇 개"를 본다</td><td data-l="쓴 곳"><code>jmeter_requests_total</code>, <code>pg_stat_database_xact_commit</code></td></tr>
+<tr><td data-l="종류"><b>Gauge</b></td><td data-l="성질">오르내리는 현재 값</td><td data-l="쓴 곳">커넥션 수, 힙, 대기열 건수</td></tr>
+<tr><td data-l="종류"><b>Summary</b></td><td data-l="성질">p95를 <b>보내는 쪽이</b> 계산해서 준다. 여러 대를 합칠 수 없다</td><td data-l="쓴 곳"><code>jmeter_rt</code></td></tr>
+<tr><td data-l="종류"><b>Histogram</b></td><td data-l="성질">"0.025초 이하 몇 개"처럼 구간 개수만 준다. p95는 Prometheus가 계산한다</td><td data-l="쓴 곳"><code>http_server_requests_seconds_bucket</code></td></tr>
+</table>
+</div>
+</div>
+
+<h3>rate(): 늘기만 하는 숫자를 속도로 바꾸기</h3>
+<div class="two">
+<div>
+<p>Counter는 실행 내내 쌓이기만 해서 그래프가 오른쪽 위로 올라가기만 합니다. <code>rate(x[30s])</code>는 최근 30초 동안 늘어난 양을 30으로 나눠 <b>초당 증가량</b>으로 바꿉니다. 수집 간격이 5초라서 창 30초 안에 점이 6개쯤 들어갑니다. 창이 너무 짧으면 점이 부족해 그래프가 끊깁니다.</p>
+<p>Grafana의 처리량 패널은 <code>sum by (label) (rate(jmeter_requests_total[30s]))</code>입니다. 요청 이름별로 초당 몇 건인지를 그립니다.</p>
+<p class="small mute">오른쪽 그래프는 계단식 부하를 흉내 낸 예시입니다. 위는 쌓이는 Counter, 아래는 그것에 rate를 씌운 결과입니다. 계단 모양이 아래 그래프에서 선명하게 드러납니다.</p>
+</div>
+<div class="fig" style="min-height:340px"><svg id="rateSvg" role="img" aria-label="쌓이기만 하는 카운터와 그 rate"></svg></div>
+</div>
+
+<h3>histogram_quantile(): 구간 개수로 p95 추정하기</h3>
+<div class="two">
+<div>
+<p>api는 요청이 끝날 때마다 "몇 초 걸렸나"를 정해진 구간(<code>le</code> = 이하)에 하나씩 셉니다. 응답시간 하나하나를 저장하지 않고 구간 개수만 저장하니 가볍습니다.</p>
+<p>p95를 구할 때 Prometheus는 전체의 95%째가 들어 있는 구간을 찾고, 그 구간 안에서는 <b>고르게 퍼져 있다고 가정</b>해 직선으로 끼워 넣습니다. 그래서 구간이 넓으면 오차도 커집니다. 실제 값이 아니라 추정값이라는 점을 알고 읽으면 됩니다.</p>
+<pre>histogram_quantile(0.95,
+  sum by (le, method, uri) (
+    rate(http_server_requests_seconds_bucket[1m])))</pre>
+<p class="small"><code>sum by</code>에 <code>le</code>를 꼭 남겨야 합니다. 구간 정보를 지우면 계산할 재료가 사라집니다.</p>
+</div>
+<div>
+<div class="bars" id="hist"></div>
+<p class="small" id="histTxt"></p>
+<p class="small mute">구간 경계와 개수는 예시입니다. 실제 api는 1ms부터 수십 초까지 훨씬 촘촘한 구간을 씁니다(Micrometer 기본값).</p>
+</div>
+</div>
+
+<h3>worker는 코드를 건드리지 않고 DB로 봅니다</h3>
+<p>worker는 스레드 4개로 돕니다. 스레드마다 <code>task_queue</code> 표에서 <code>FOR UPDATE SKIP LOCKED</code>로 PENDING 작업을 하나씩 집고, 다른 스레드가 잡은 행은 건너뜁니다. 집을 작업이 없을 때만 1초 쉬었다가 다시 봅니다. postgres-exporter는 scrape마다 우리가 쓴 SQL 세 개를 돌립니다. 종류 · 상태별 건수, 가장 오래 기다린 PENDING의 대기 시간, 최근 1분에 끝난 작업의 생성 → 완료 시간입니다. 라벨은 <code>type</code>과 <code>status</code>뿐이라 내용(payload)이나 사용자 값은 지표에 남지 않습니다.</p>
+<p>대기열이 비어 있으면 SQL 결과가 0행이라 시계열 자체가 없고, 그래프가 "No data"로 끊깁니다. 그래서 대시보드 식 끝에 <code>or vector(0)</code>을 붙여 0을 그리게 했습니다.</p>
+</div></section>
+
+<section class="band soft" id="grafana"><div class="wrap">
+<h2>대시보드는 한 시간축 위의 네 줄입니다</h2>
+<p>Grafana는 숫자를 저장하지 않습니다. 패널마다 PromQL을 Prometheus에 묻고 그 답을 그립니다. 데이터 소스와 대시보드는 <code>infra/perf/grafana/</code>의 파일로 자동 등록되므로(provisioning) 띄우기만 하면 바로 보입니다. 네 줄이 같은 시간축이라 "사용자가 늘어난 순간 → 무엇이 차오름 → 응답시간 상승"을 위에서 아래로 따라 읽으면 됩니다.</p>
+<div class="scroll">
+<table class="st">
+<thead><tr><th>줄</th><th>패널</th><th>읽는 법</th><th>병목 신호</th></tr></thead>
+<tbody id="panels"></tbody>
+</table>
+</div>
+</div></section>
+
+<section class="band" id="result"><div class="wrap">
+<h2>첫 측정: 업로드만 기준선을 살짝 넘었습니다</h2>
+<p>계단식 15분(끼니 4명 + 조회 16명)의 HTML 보고서 Statistics 값입니다. 조회는 p95가 0.011~0.021초라 기준(0.5초)과 거리가 멉니다. 업로드는 p95 1.08초로 기준을 근소하게 넘었고, p99는 3.9초까지 늘어집니다.</p>
+<div class="scroll">
+<table class="st">
+<thead><tr><th>요청</th><th class="n">건수</th><th class="n">평균</th><th class="n">p90</th><th class="n">p95</th><th class="n">p99</th><th>기준 (p95)</th><th>판정</th></tr></thead>
+<tbody id="stats"></tbody>
+</table>
+</div>
+<p class="small mute" style="margin-top:8px">단위 ms. 오류는 모든 요청에서 0건입니다. <code>statistics.json</code>의 <code>pct1 · pct2 · pct3</code>은 각각 p90 · p95 · p99입니다(JMeter 기본값). 이름만 보고 헷갈리기 쉽습니다. Total 행은 meal_e2e를 빼고 실제 요청 6,351건만 셉니다.</p>
+<div class="two" style="margin-top:20px">
+<div>
+<h3 style="margin-top:0">p95로 비교한 그림</h3>
+<div class="bars" id="p95bars"></div>
+<p class="small mute">막대는 로그 눈금입니다. 한 칸이 10배입니다.</p>
+</div>
+<div>
+<h3 style="margin-top:0">업로드 꼬리는 무엇 때문인가 (가설)</h3>
+<p>업로드는 장당 약 3MB 사진을 multipart로 받아 저장하고, 끼니 행과 분석 작업을 만드는 요청입니다. 메모리 512MB 컨테이너에서 큰 본문을 동시에 받으면 힙이 차고 GC가 멈추는 순간 꼬리가 길어질 수 있습니다. 확인하는 순서는 이렇습니다.</p>
+<ol class="steps small">
+<li>같은 시간대의 <b>GC 멈춤</b>과 <b>힙</b> 패널에서 업로드 p95가 튄 순간과 겹치는지 봅니다.</li>
+<li><b>Tomcat 바쁜 스레드</b>와 <b>Hikari 대기</b>가 0이면 줄 서기가 아니라 처리 자체가 느린 것입니다.</li>
+<li>고친 뒤 <b>같은 프로필, 같은 인원</b>으로 다시 재서 run.json끼리 비교합니다.</li>
+</ol>
+<p class="small mute">아직 확인하지 않은 가설입니다. 측정 → 원인 → 개선 → 재측정 한 바퀴가 다음 작업입니다.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band soft" id="traps"><div class="wrap">
+<h2>만들면서 실제로 빠졌던 함정 열두 가지</h2>
+<div class="scroll">
+<table class="st">
+<thead><tr><th>증상</th><th>원인</th><th>해결</th></tr></thead>
+<tbody id="traps-b"></tbody>
+</table>
+</div>
+<h3>다음에 할 일</h3>
+<ul>
+<li><b>업로드 꼬리의 원인 찾기</b>: 위의 확인 순서대로 보고, 고친 뒤 재측정합니다.</li>
+<li><b>한계 인원 찾기</b>: 8 + 32, 16 + 64로 계단을 올려 처리량이 꺾이는 인원을 찾습니다. 그 숫자가 "이 구성으로 몇 명까지"의 답입니다.</li>
+<li><b>PC 2대</b>: JMeter를 다른 PC로 옮겨, 부하를 만드는 쪽과 받는 쪽이 CPU를 나눠 쓰지 않게 합니다. 아직 돌려 보지 않은 절차입니다.</li></ul>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce){$$('.tok').forEach(t=>t.remove());}
+const css=n=>getComputedStyle(document.body).getPropertyValue(n).trim();
+
+/* 리틀의 법칙 */
+const LP={B:{N:11.2,R:0.008,Z:2,u:'req/s',m:'JMeter 실측 5.61 req/s (조회 4종 합)',w:'조회 그룹은 요청마다 1~3초(평균 2초)를 쉽니다. 4계단(4·8·12·16명, 마지막 16명은 3분 더 유지)의 평균 인원은 11.2명, 조회 4종의 평균 응답시간은 약 8ms입니다.'},
+A:{N:2.8,R:10.6,Z:12.5,u:'바퀴/s',m:'JMeter 실측 0.12 바퀴/s (meal_e2e 처리량)',w:'끼니 그룹은 한 바퀴(평균 10.6초) 뒤 5~20초(평균 12.5초)를 쉽니다. 평균 인원은 1·2·3·4·4명의 평균 2.8명입니다.'}};
+const lcalc=()=>{const N=+$('#lN').value||0,R=+$('#lR').value||0,Z=+$('#lZ').value||0;$('#lX').textContent=(R+Z)>0?(N/(R+Z)).toFixed(N/(R+Z)<1?3:2):'—';};
+const lset=k=>{const p=LP[k];$('#lN').value=p.N;$('#lR').value=p.R;$('#lZ').value=p.Z;$('#lU').textContent=p.u+' · '+p.m;$('#lW').textContent=p.w;$('#lpA').setAttribute('aria-pressed',k==='A');$('#lpB').setAttribute('aria-pressed',k==='B');lcalc();};
+$('#lpA').onclick=()=>lset('A');$('#lpB').onclick=()=>lset('B');
+['#lN','#lR','#lZ'].forEach(i=>$(i).addEventListener('input',lcalc));
+lset('B');
+
+/* p95 점 */
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const times=Array.from({length:100},()=>{const u=rnd();return Math.round(400*Math.exp(1.1*(u+rnd()+rnd()-1.5)))+(rnd()<.05?2500*rnd():0);});
+const dotsEl=$('#dots');
+const shade=v=>{const t=Math.min(1,Math.log(v/100)/Math.log(40));return `color-mix(in srgb, var(--ink) ${Math.round(15+t*70)}%, transparent)`;};
+const renderDots=sorted=>{const arr=sorted?[...times].sort((a,b)=>a-b):times;dotsEl.innerHTML=arr.map((v,i)=>`<i title="${v} ms" style="background:${sorted&&i===94?'var(--red)':shade(v)};${sorted&&i===94?'transform:scale(1.45)':''}"></i>`).join('');
+const s=[...times].sort((a,b)=>a-b),avg=Math.round(times.reduce((a,b)=>a+b,0)/100);
+$('#dotCap').textContent=sorted?`빨간 점이 95번째, p95 = ${s[94]} ms입니다. 평균은 ${avg} ms이지만 가장 느린 다섯 개는 ${s[95]}~${s[99]} ms입니다.`:'회색 점 하나가 요청 하나입니다. 진할수록 느린 요청입니다.';};
+let sorted=false;$('#dotSort').onclick=e=>{sorted=!sorted;e.currentTarget.setAttribute('aria-pressed',sorted);e.currentTarget.textContent=sorted?'섞인 순서로 되돌리기':'빠른 순으로 줄 세우기';renderDots(sorted);};
+renderDots(false);
+
+/* 실행 순서 */
+const OT=['HTTP Request Defaults, Header Manager, CSV Data Set이 이 요청에 붙습니다. CSV는 바퀴마다 다음 줄을 읽어 ${userId}를 채웁니다.','JSR223 PreProcessor가 보낼 값을 계산합니다. 예: 시드의 eatenAt이 몇 번째 끼니인지로 날짜를 정합니다.','범위 안의 모든 Timer 시간을 더해 그만큼 쉽니다. 예: wait analysis 안의 Constant Timer 1초.','실제 HTTP 요청을 보내고 응답이 올 때까지 기다립니다. 이 시간이 응답시간입니다.','JSON Extractor가 응답에서 mealId · status 같은 값을 꺼내 변수에 넣습니다. 다음 요청이 이 변수를 씁니다.','Response Assertion(응답 코드)과 JSR223 Assertion(상태 값)이 성공 · 실패를 정합니다. 실패하면 오류로 셉니다.','결과를 results.jtl에 한 줄 쓰고, Prometheus Listener가 jmeter_rt · jmeter_requests를 갱신합니다.'];
+const od=$$('#order div');let oi=0,ot=null;
+const oshow=i=>{od.forEach((d,j)=>d.classList.toggle('on',j===i));$('#orderTxt').textContent=OT[i];};
+const oplay=()=>{if(reduce)return;ot=setInterval(()=>{oi=(oi+1)%7;oshow(oi);},1800);};
+od.forEach((d,i)=>{d.tabIndex=0;d.style.cursor='pointer';d.onclick=()=>{clearInterval(ot);oi=i;oshow(i);};});
+oshow(0);oplay();
+
+/* 계획 탐색기 */
+const ASR=c=>[['Field to Test','Response Code','응답의 어느 부분을 볼지 정합니다. 본문이 아니라 HTTP 상태 코드를 봅니다.'],['Pattern Matching Rules','Equals','패턴과 완전히 같아야 통과합니다. Contains였다면 "2002"도 통과할 수 있습니다.'],['Patterns to Test',c,'기대하는 상태 코드입니다.'],['Ignore Status','꺼짐','켜면 JMeter가 먼저 매긴 성공 · 실패를 무시하고 이 검사로만 판정합니다. 끈 상태라 4xx · 5xx는 이 검사와 상관없이 이미 실패입니다.']];
+const CACHE=['Cache compiled script','켜짐','Groovy 코드를 처음 한 번만 컴파일하고 다음부터 재사용합니다. 부하 중에 매번 컴파일하면 JMeter 쪽 CPU가 측정을 흐립니다.'];
+const LANG=['Language','groovy','JSR223 부품의 스크립트 언어입니다. JMeter에서 가장 빠르고 권장되는 언어입니다.'];
+const KEEP=['Use KeepAlive','켜짐','한 번 맺은 TCP 연결을 다음 요청에 다시 씁니다. 실제 앱처럼 동작하고, 요청마다 연결을 새로 맺는 비용이 측정에 섞이지 않습니다.'];
+const FOLLOW=['Follow Redirects','켜짐','서버가 3xx로 다른 주소를 알려 주면 따라갑니다. 이 API는 리다이렉트를 쓰지 않아 영향은 없습니다.'];
+const GET=p=>[['Method','GET','조회 요청입니다.'],['Path',p,'Server · Port는 비워 두어 HTTP Request Defaults 값을 씁니다.'],KEEP];
+const P={glp1:[
+[0,'plan','glp1 (Test Plan)',[
+ ['HOST','${__P(target.host,api)}','요청을 보낼 서버 이름입니다. -Jtarget.host가 있으면 그 값, 없으면 api(compose 안의 서비스 이름)를 씁니다.'],
+ ['PORT','${__P(target.port,8000)}','api 앱 포트입니다. 지표 포트(8081)와 다릅니다.'],
+ ['Run Thread Groups consecutively','꺼짐','켜면 A가 끝난 뒤 B가 돕니다. 꺼져 있어 A · B 그룹이 동시에 출발합니다(섞인 부하).'],
+ ['Functional Test Mode','꺼짐','켜면 응답 본문까지 결과 파일에 저장해 디스크와 CPU를 많이 씁니다. 부하 테스트에서는 끕니다.']],
+ '계획 전체에 공통인 변수입니다. __P는 명령행의 -J 값을 읽고, 없으면 기본값을 씁니다. run.sh가 환경변수 TARGET_HOST · TARGET_PORT를 -Jtarget.host · -Jtarget.port로 넘기므로, PC 2대 구성에서도 계획은 고치지 않고 TARGET_HOST에 대상 PC 주소만 주면 됩니다.'],
+[1,'cfg','HTTP Request Defaults',[
+ ['Protocol','http','요청 방식입니다. 로컬 compose 안이라 TLS를 쓰지 않습니다.'],
+ ['Server Name or IP','${HOST}','Test Plan의 HOST 변수입니다.'],
+ ['Port Number','${PORT}','Test Plan의 PORT 변수입니다.'],
+ ['Content encoding','UTF-8','본문 문자열을 바이트로 바꿀 때 쓰는 인코딩입니다. 비워 두면 한글이 깨집니다.'],
+ ['Connect timeout','5000 ms','TCP 연결을 맺는 데 5초가 넘으면 실패로 기록합니다.'],
+ ['Response timeout','30000 ms','연결 뒤 응답을 30초 넘게 기다리면 실패로 기록합니다.'],
+ ['Implementation','HttpClient4','JMeter가 HTTP를 보낼 때 쓰는 라이브러리입니다. 5.6의 기본값이고 KeepAlive · multipart를 제대로 지원합니다.']],
+ '모든 요청의 기본 주소입니다. 각 HTTP Request에서 이 칸들을 비워 두면 여기 값을 물려받습니다. 타임아웃을 두면 서버가 멈췄을 때 스레드가 영원히 기다리지 않고 실패로 기록됩니다. 인코딩을 비우면 한글 본문이 깨져 422가 납니다(실제로 겪음).'],
+[1,'lis','Prometheus Listener',[
+ ['jmeter_rt','SUMMARY · labels: label · 0.5,0.01 | 0.95,0.005 | 0.99,0.001','응답시간(ms)의 분위수입니다. 분위수마다 "값,허용 순위 오차"를 | 로 나눠 적습니다. p50은 ±1%p, p95는 ±0.5%p, p99는 ±0.1%p 안에서 구합니다.'],
+ ['jmeter_requests','COUNTER · labels: label · CountTotal','샘플이 하나 끝날 때마다 1씩 올립니다. Prometheus에는 _total이 붙어 jmeter_requests_total로 보입니다.'],
+ ['jmeter_failures','COUNTER · labels: label · FailureTotal','실패한 샘플만 셉니다. 오류율 패널의 분자입니다.'],
+ ['labels: label','요청 이름','라벨 값이 upload · home · meal_e2e 같은 샘플 이름이 됩니다. 사용자 id나 끼니 id는 넣지 않습니다.'],
+ ['prometheus.port · ip','9270 · 0.0.0.0','run.sh가 -J로 넘깁니다. 컨테이너 밖(Prometheus)에서 접속할 수 있게 모든 주소에서 받습니다.'],
+ ['prometheus.delay','15 (초)','테스트가 끝나도 지표 서버를 15초 더 살려, Prometheus가 마지막 값을 긁어 갈 시간을 줍니다.'],
+ ['prometheus.save.threads','true','활성 스레드 수(jmeter_threads)도 내놓습니다. 대시보드의 활성 가상 사용자 패널이 이 값입니다.']],
+ '요청 하나가 끝날 때마다 숫자를 갱신해 :9270에 내놓습니다. 응답시간을 다 저장하지 않고 근사하므로, p95로 돌려주는 값은 94.5번째~95.5번째 백분위 사이의 어떤 값입니다. 계획 맨 위에 있어 모든 요청과 meal_e2e를 셉니다.'],
+[1,'tg','A meal (Concurrency Thread Group)',[
+ ['Target Concurrency','${__P(meal.users,8)}','최종적으로 동시에 돌고 있어야 할 스레드(가상 사용자) 수입니다.'],
+ ['Ramp Up Time','${__P(rampup,60)}','목표 인원까지 올라가는 데 쓰는 시간입니다. 프로필이 step이면 720, fixed면 60, smoke면 0입니다.'],
+ ['Ramp-Up Steps Count','${__P(steps,1)}','올라가는 구간을 몇 계단으로 나눌지입니다. 0은 계단 없이 고르게, 1은 처음부터 목표 인원, 4는 4계단입니다.'],
+ ['Hold Target Rate Time','${__P(hold,600)}','목표 인원에 닿은 뒤 그대로 유지하는 시간입니다. 끝나면 스레드를 멈춥니다.'],
+ ['Time Unit','seconds','위 시간 값의 단위입니다. minutes로 두면 600이 600분이 됩니다.'],
+ ['Thread Iterations Limit','비움','스레드 하나가 몇 바퀴만 돌지 제한합니다. 비워서 시간이 끝날 때까지 계속 돕니다.'],
+ ['Log Threads Status into File','비움','스레드 시작 · 종료를 파일로 남기는 기능입니다. 쓰지 않습니다.'],
+ ['Action after Sampler error','Start Next Thread Loop','요청이 실패하면 이번 바퀴의 남은 단계를 건너뛰고 다음 바퀴를 시작합니다.']],
+ '끼니 기록 사용자입니다. 오류가 나면 남은 단계를 건너뛰고 다음 바퀴로 넘어갑니다. 실패 하나가 확인 요청 120건의 실패로 번지는 것을 막습니다. Time Unit을 minutes로 두면 600분이 되어 끝나지 않습니다(실제로 겪음).'],
+[2,'cfg','CSV Data Set Config',[
+ ['Filename','${__P(results.dir,/results)}/seed/meal.csv','읽을 파일입니다. 컨테이너 안 /results는 호스트의 infra/perf/results입니다.'],
+ ['File encoding','UTF-8','파일의 문자 인코딩입니다.'],
+ ['Variable Names','role,userId','한 줄 "meal,<id>"의 첫 칸을 role, 둘째 칸을 userId 변수에 넣습니다.'],
+ ['Ignore first line','False','첫 줄이 제목 줄이면 True로 둡니다. 시드 CSV에는 제목 줄이 없습니다.'],
+ ['Delimiter',',','칸을 나누는 문자입니다.'],
+ ['Allow quoted data?','False','값을 따옴표로 감싸는 형식을 해석할지입니다. id에는 쉼표가 없어 필요 없습니다.'],
+ ['Recycle on EOF?','True','파일 끝에 닿으면 처음 줄로 돌아갑니다.'],
+ ['Stop thread on EOF?','False','True면 파일 끝에서 스레드를 멈춥니다. Recycle이 켜져 있어 의미 없습니다.'],
+ ['Sharing mode','Current thread group','같은 그룹의 스레드끼리 읽는 위치를 하나로 공유합니다. All threads였다면 다른 그룹과도 공유합니다.']],
+ '시드가 만든 사용자 목록입니다. 스레드가 바퀴를 새로 시작할 때마다 다음 줄을 읽습니다. 시드 사용자 수가 부하 인원 이상이면 동시에 도는 스레드들이 서로 다른 사용자가 됩니다.'],
+[2,'cfg','HTTP Header Manager',[['X-User-Id','${userId}','헤더 이름과 값입니다. 값은 CSV에서 읽은 userId입니다.']],'개발용 인증 헤더입니다. 서버는 이 헤더 값을 로그인한 사용자 id로 봅니다. 이 그룹의 모든 요청에 붙습니다.'],
+[2,'ctl','meal_e2e (Transaction Controller)',[
+ ['Generate parent sample','꺼짐','켜면 안의 요청들이 meal_e2e 하나의 하위 결과로 들어가 보고서에서 따로 보이지 않습니다.'],
+ ['Include duration of timer and pre-post processors','켜짐','켜면 Timer로 쉰 시간과 전 · 후처리 시간까지 meal_e2e에 더합니다. 사용자가 실제로 기다린 시간이 됩니다.']],
+ '안의 요청 시간과 그 사이 Timer 시간을 합쳐 "meal_e2e" 샘플을 하나 더 기록합니다. 부모 샘플을 꺼 두어 upload · poll의 숫자도 따로 볼 수 있습니다.'],
+[3,'smp','upload · POST /api/v1/meals',[
+ ['Method · Path','POST · /api/v1/meals','끼니 사진을 올리는 주소입니다.'],
+ ['Use multipart/form-data','켜짐','파일과 일반 값을 한 본문에 나눠 담는 형식입니다. 파일 업로드에 필요합니다.'],
+ ['Files: File Path','${__P(data.dir,/perf/data)}/meal-${__Random(1,3)}.jpg','meal-1 · 2 · 3.jpg(각 3~4MB) 중 하나를 무작위로 고릅니다.'],
+ ['Files: Parameter Name','image','서버가 받는 multipart 필드 이름입니다.'],
+ ['Files: MIME Type','image/jpeg','파일 부분의 Content-Type입니다.'],
+ ['Parameters: mealType','LUNCH','끼니 종류입니다.'],
+ ['Parameters: eatenAt','${__groovy(…KST 지금, 초 단위…)}','먹은 시각을 2026-12-09T16:10:29+09:00 같은 형식으로 만듭니다.'],
+ KEEP,FOLLOW],
+ '사진 3장 중 하나를 무작위로 올립니다. Content-Type 헤더를 손으로 넣지 않는 것이 중요합니다. multipart는 JMeter가 경계(boundary) 문자열을 붙여 줘야 하기 때문입니다. eatenAt 끝에 공백이 있으면 422가 납니다(실제로 겪음).'],
+[4,'post','JSON Extractor',[
+ ['Names of created variables','mealId','꺼낸 값을 넣을 변수 이름입니다.'],
+ ['JSON Path expressions','$.data.mealId','응답 JSON에서 꺼낼 위치입니다. $는 맨 바깥, .data.mealId는 data 안의 mealId입니다.'],
+ ['Match No.','비움','결과가 여러 개일 때 몇 번째를 쓸지입니다. 결과가 하나뿐이라 비워 둡니다.'],
+ ['Default Values','NOT_FOUND','값을 못 찾았을 때 넣을 값입니다. 빈 값 대신 눈에 띄는 값을 넣어 실패를 알아보기 쉽게 합니다.']],
+ '응답에서 끼니 id를 꺼내 mealId 변수에 넣습니다. 아래 poll_meal · confirm · poll_feedback 주소의 ${mealId}가 이 값입니다.'],
+[4,'post','reset poll (JSR223)',[LANG,['Script','vars.put("mealStatus", "") · vars.put("pollN", "0")','vars는 이 스레드의 변수 저장소입니다. 상태를 비우고 확인 횟수를 0으로 되돌립니다.'],CACHE],'지난 바퀴의 상태 값이 남아 있으면 아래 While이 시작하자마자 끝납니다. 그래서 바퀴마다 초기화합니다.'],
+[4,'asr','Response Assertion',ASR('202'),'분석은 나중에 하므로 "접수됨"(202)이 정상입니다.'],
+[3,'ctl','wait analysis (While Controller)',[['Condition','${__groovy(mealStatus != "REVIEW_REQUIRED" && mealStatus != "FAILED" && pollN < 60)}','true인 동안 안쪽을 반복합니다. 바퀴를 돌기 전마다 다시 계산합니다.']],'상태가 REVIEW_REQUIRED(분석 끝)나 FAILED가 되거나, 확인을 60번 채울 때까지(약 1분) 반복합니다. __groovy 안에서 쉼표는 함수 인자를 나누는 기호로 읽히기 때문에, 쉼표가 없는 식으로 썼습니다.'],
+[4,'tmr','Constant Timer',[['Thread Delay','1000 ms','범위 안의 요청을 보내기 전에 매번 1초를 쉽니다.']],'While 안에 있으므로 poll_meal 앞에만 1초를 쉽니다. 실제 앱은 서버가 알려 주는 간격(pollIntervalMs = 1.5초)으로 확인하므로, 이 계획은 앱보다 조금 더 자주 확인합니다. 그만큼 확인 요청 수는 실제보다 많고, 완료를 알아채는 지연은 조금 짧습니다.'],
+[4,'smp','poll_meal · GET /api/v1/meals/${mealId}',GET('/api/v1/meals/${mealId}'),'끼니 상태를 확인합니다. 평균 6.1번 만에 REVIEW_REQUIRED가 됩니다. URI 지표에는 ${mealId} 값이 아니라 /api/v1/meals/{mealId} 틀이 라벨로 남습니다.'],
+[5,'post','JSON Extractor',[['Names of created variables','mealStatus','꺼낸 값을 넣을 변수입니다.'],['JSON Path expressions','$.data.status','응답의 data 안 status 값입니다.'],['Default Values','NOT_FOUND','못 찾으면 넣을 값입니다.']],'응답에서 끼니 상태(ANALYZING · REVIEW_REQUIRED · FAILED 등)를 꺼내 mealStatus에 넣습니다. While 조건과 아래 검사가 이 값을 봅니다.'],
+[5,'post','count (JSR223)',[LANG,['Script','pollN = pollN + 1','변수는 문자열로 저장되므로 숫자로 바꿔 1을 더한 뒤 다시 문자열로 넣습니다.'],CACHE],'확인한 횟수를 하나 올립니다. While이 60번에서 멈추고, 검사가 60번째에 실패로 판정하는 기준입니다.'],
+[5,'asr','analysis done (JSR223 Assertion)',[LANG,['Script','FAILED이거나, 60번째인데 REVIEW_REQUIRED가 아니면 AssertionResult.setFailure(true)','실패로 표시하고 "분석 미완료: <상태>" 메시지를 남깁니다.'],CACHE],'아직 ANALYZING인 중간 확인은 정상으로 둡니다. 실패했거나 끝내 못 받았을 때만 실패로 셉니다. 실패하면 그룹 설정(Start Next Thread Loop) 때문에 남은 confirm · 피드백 확인을 건너뛰고 다음 바퀴로 갑니다.'],
+[3,'smp','confirm · POST /api/v1/meals/${mealId}/confirm',[
+ ['Method · Path','POST · /api/v1/meals/${mealId}/confirm','끼니 확정 주소입니다.'],
+ ['Body Data','{"satiety_after_pct":70}','Body Data 탭에 쓴 값은 이름 없이 본문 그대로 나갑니다. 식후 포만감 70%라는 뜻이고, 서버는 satietyAfterPct와 satiety_after_pct 둘 다 받습니다.'],
+ KEEP],
+ '인식된 음식을 확정합니다. 이때 피드백 생성 작업이 대기열에 들어갑니다.'],
+[4,'cfg','HTTP Header Manager',[['Content-Type','application/json','본문이 JSON이라고 알려 줍니다. 없으면 서버가 본문을 JSON으로 읽지 않습니다.']],'JSON을 보내는 요청은 이것 하나뿐이라 여기에만 둡니다. 계획 전체에 두면 업로드의 multipart가 깨집니다.'],
+[4,'post','reset poll (JSR223)',[LANG,['Script','vars.put("feedbackStatus", "") · vars.put("pollF", "0")','피드백 상태를 비우고 피드백 확인 횟수를 0으로 되돌립니다.'],CACHE],'위 upload의 reset poll과 같은 이유입니다. 지난 바퀴의 READY가 남아 있으면 wait feedback이 한 번도 돌지 않고 끝납니다.'],
+[4,'asr','Response Assertion',ASR('200'),'확정은 바로 처리되므로 200이 정상입니다. 피드백 생성은 대기열에서 따로 진행됩니다.'],
+[3,'ctl','wait feedback (While Controller)',[['Condition','${__groovy(feedbackStatus != "READY" && feedbackStatus != "FAILED" && pollF < 60)}','true인 동안 반복합니다.']],'wait analysis와 같은 방식으로, 피드백이 READY나 FAILED가 되거나 60번을 채울 때까지 확인합니다.'],
+[4,'tmr','Constant Timer',[['Thread Delay','1000 ms','poll_feedback 앞에 1초를 쉽니다.']],'wait analysis의 Timer와 같습니다.'],
+[4,'smp','poll_feedback · GET /api/v1/meals/${mealId}/feedback',GET('/api/v1/meals/${mealId}/feedback'),'피드백 상태를 확인합니다. 평균 4.0번 만에 READY가 됩니다(지연 3초 + 확인 간격).'],
+[5,'post','JSON Extractor',[['Names of created variables','feedbackStatus','꺼낸 값을 넣을 변수입니다.'],['JSON Path expressions','$.data.feedbackStatus','응답의 data 안 feedbackStatus 값입니다.'],['Default Values','NOT_FOUND','못 찾으면 넣을 값입니다.']],'응답에서 피드백 상태(PENDING · GENERATING · READY · FAILED)를 꺼내 feedbackStatus에 넣습니다.'],
+[5,'post','count (JSR223)',[LANG,['Script','pollF = pollF + 1','피드백 확인 횟수를 하나 올립니다.'],CACHE],'wait feedback의 60번 제한에 쓰입니다.'],
+[5,'asr','feedback done (JSR223 Assertion)',[LANG,['Script','FAILED이거나, 60번째인데 READY가 아니면 실패','"피드백 미완료: <상태>" 메시지를 남깁니다.'],CACHE],'analysis done과 같은 규칙입니다. 중간 확인(PENDING · GENERATING)은 정상이고, 실패했거나 끝내 READY가 안 되면 실패로 셉니다.'],
+[2,'act','think (Flow Control Action)',[
+ ['Logical Action on Thread','Pause','스레드를 잠시 멈춥니다. 다른 선택지는 다음 바퀴로 건너뛰기, 스레드 멈추기 등입니다.'],
+ ['Target','Current Thread','이 스레드만 멈춥니다. All Threads면 모든 스레드에 영향을 줍니다.'],
+ ['Duration (ms)','${__Random(5000,20000)}','5~20초 중 무작위로 쉽니다(평균 12.5초).']],
+ '사용자가 피드백을 읽는 시간입니다. 트랜잭션 밖에 있어 meal_e2e에 들어가지 않습니다. Timer로 만들면 범위 안의 모든 요청 앞에 붙기 때문에 독립된 동작으로 만들었습니다.'],
+[1,'tg','B read (Concurrency Thread Group)',[
+ ['Target Concurrency','${__P(read.users,32)}','동시에 조회하는 가상 사용자 수입니다.'],
+ ['Ramp Up Time · Steps · Hold','${__P(rampup,60)} · ${__P(steps,1)} · ${__P(hold,600)}','A와 같은 속성을 읽으므로 두 그룹이 같은 모양으로 오릅니다.'],
+ ['Time Unit','seconds','A와 같습니다.'],
+ ['Action after Sampler error','Continue','요청 하나가 실패해도 다음 요청을 계속 보냅니다.']],
+ '조회 사용자입니다. 요청끼리 서로 의존하지 않으므로 하나가 실패해도 계속 갑니다.'],
+[2,'cfg','CSV Data Set Config',[['Filename','${__P(results.dir,/results)}/seed/read.csv','조회용 사용자 목록입니다.'],['Variable Names','role,userId','A와 같습니다.'],['Recycle · Stop · Sharing','True · False · Current thread group','A와 같습니다. 파일이 달라 A와 B는 다른 사용자를 씁니다.']],'과거 끼니 30개를 가진 사용자들입니다. 빈 계정으로 조회하면 너무 가벼워서 실제와 달라집니다.'],
+[2,'cfg','HTTP Header Manager',[['X-User-Id','${userId}','read.csv에서 읽은 사용자 id입니다.']],'A 그룹과 같습니다. 이 그룹의 네 요청에 모두 붙습니다.'],
+[2,'ctl','Random Order Controller',[],'설정 칸이 없는 컨트롤러입니다. 아래 네 요청을 바퀴마다 섞인 순서로 한 번씩 실행합니다. 늘 같은 순서로 부르면 캐시 효과가 실제와 달라질 수 있습니다.'],
+[3,'tmr','Uniform Random Timer',[['Constant Delay Offset','1000 ms','무조건 쉬는 시간입니다.'],['Random Delay Maximum','2000 ms','여기에 0~2000ms 중 고르게 무작위인 시간을 더합니다. 그래서 실제로는 1~3초를 쉽니다.']],'범위 안의 네 요청 앞에 각각 1~3초(평균 2초)를 쉽니다. 화면을 보는 사람을 흉내 냅니다.'],
+[3,'smp','home · GET /api/v1/home',GET('/api/v1/home').concat([['검사','200','아래 Response Assertion이 응답 코드 200을 확인합니다.']]),'홈 화면 데이터입니다.'],
+[3,'smp','dashboard · GET /api/v1/dashboard',GET('/api/v1/dashboard').concat([['검사','200','응답 코드 200을 확인합니다.']]),'대시보드 화면 데이터입니다. 과거 끼니가 많을수록 집계할 양이 늘어납니다.'],
+[3,'smp','meals · GET /api/v1/meals?limit=20',GET('/api/v1/meals?limit=20').concat([['검사','200','응답 코드 200을 확인합니다.']]),'끼니 목록에서 최근 20개를 가져옵니다. limit은 한 번에 받을 개수입니다.'],
+[3,'smp','calendar · GET /api/v1/meals/calendar?month=…',GET('/api/v1/meals/calendar?month=${__groovy(…)}').concat([['month','${__groovy(YearMonth.now(Asia/Seoul))}','요청할 때마다 한국 시간 기준 이번 달(예: 2026-12)을 계산합니다.'],['검사','200','응답 코드 200을 확인합니다.']]),'이번 달 달력입니다.']],
+seed:[
+[0,'plan','seed (Test Plan)',[
+ ['HOST · PORT','${__P(target.host,api)} · ${__P(target.port,8000)}','glp1과 같습니다.'],
+ ['FOOD_1','D301-022000000-0001','food_refs(공공 영양 DB)에 있는 음식 id입니다. 과거 끼니의 첫 음식입니다.'],
+ ['FOOD_2','D315-670000000-0001','과거 끼니의 둘째 음식입니다. 파일 속 값 끝에 공백이 있지만 서버가 떼어 내 문제는 없습니다.'],
+ ['FOOD_3','D109-416000000-0001','정의만 해 두었고 지금은 쓰지 않습니다.'],
+ ['Run Thread Groups consecutively','꺼짐','meal users와 read users가 동시에 출발합니다. setUp 그룹은 이 설정과 상관없이 항상 먼저 돕니다.']],
+ 'FOOD는 food_refs에 실제로 있는 음식 id입니다. 과거 끼니에 이 음식을 넣습니다. food_refs를 먼저 복원해야 하는 이유입니다.'],
+[1,'cfg','HTTP Request Defaults',[['Server · Port','${HOST} · ${PORT}','Test Plan 변수입니다.'],['Content encoding','UTF-8','한글 본문(닉네임, 약 이름)이 깨지지 않게 합니다.'],['Timeouts','비움','타임아웃 없이 기다립니다. 시드는 부하를 재는 게 아니라서 두지 않았습니다.'],['Implementation','HttpClient4','glp1과 같습니다.']],'glp1의 것과 같은 역할입니다.'],
+[1,'cfg','HTTP Header Manager',[['Content-Type','application/json','모든 요청 본문이 JSON이라고 알려 줍니다.']],'시드의 요청은 모두 JSON이라 계획 맨 위에 둬도 됩니다.'],
+[1,'tg','reset (setUp Thread Group)',[['Number of Threads','1','스레드 하나만 씁니다.'],['Ramp-up period','1 s','스레드가 하나라 의미 없습니다.'],['Loop Count','1','한 번만 돕니다.'],['Action after Sampler error','Continue','실패해도 계속합니다.']],'setUp 그룹은 일반 그룹(meal users · read users)이 출발하기 전에 먼저 돌고 끝납니다. 그래야 다시 시드해도 사용자가 CSV에 겹쳐 쌓이지 않습니다.'],
+[2,'smp','clear csv (JSR223 Sampler)',[LANG,['Script','/results/seed 폴더를 만들고 meal.csv · read.csv 내용을 비움','props.get("results.dir")로 -Jresults.dir 값을 읽고, 없으면 /results를 씁니다.'],CACHE],'HTTP 요청 대신 Groovy 코드를 실행하는 Sampler입니다.'],
+[1,'tg','meal users (Thread Group)',[
+ ['Number of Threads','${__P(meal.users,8)}','출발시킬 스레드의 총 개수입니다. 처음부터 이만큼 동시에 시작하는 게 아닙니다.'],
+ ['Ramp-up period','10 s','스레드를 10초에 걸쳐 고른 간격으로 하나씩 출발시킵니다.'],
+ ['Loop Count','1','스레드마다 아래를 한 번만 돌고 끝냅니다.'],
+ ['Same user on each iteration','켜짐','반복 사이에 쿠키 등 사용자 상태를 유지할지입니다. 반복이 1이라 영향이 없습니다.'],
+ ['Action after Sampler error','Continue','실패해도 다음 단계로 갑니다. write csv의 가드가 실패한 사용자를 거릅니다.']],
+ '스레드 N개(meal.users, 기본 8)가 10초에 걸쳐 차례로 출발합니다(N=8이면 1.25초 간격, 첫 스레드는 0초). 각 스레드는 사용자 하나를 만들고 끝나므로, 결과는 사용자 N명, meal.csv N줄입니다. 스레드가 금방 끝나서 동시에 살아 있는 스레드는 대개 1~2개입니다.'],
+[2,'smp','profile · POST /api/v1/users/profile',[
+ ['Method · Path','POST · /api/v1/users/profile','사용자 프로필을 만드는 주소입니다.'],
+ ['Body: nickname','perfm${__threadNum}','__threadNum은 그룹 안의 스레드 번호(1, 2, …)라 perfm1, perfm2처럼 구분됩니다.'],
+ ['Body: heightCm · weightKg','170 · 70','키(cm)와 몸무게(kg)입니다.'],
+ ['Body: baselineIntake','650','투약 전 평소 한 끼 열량(kcal)입니다. "평소 대비 얼마나 먹었나"를 계산하는 기준이 됩니다.']],
+ '사용자 프로필을 만들고, 성공하면 201을 받습니다.'],
+[3,'post','JSON Extractor',[['Names of created variables','userId','꺼낸 값을 넣을 변수입니다.'],['JSON Path expressions','$.data.userId','응답 JSON의 data 안 userId(새 사용자 id)입니다.'],['Match No.','비움','결과가 하나뿐이라 비워 둡니다.'],['Default Values','NOT_FOUND','못 찾으면 넣을 값입니다. write csv가 이 값을 보고 CSV에 적지 않습니다.']],'profile 응답에서 새 사용자 id를 꺼냅니다. 이어지는 X-User-Id 헤더와 write csv가 이 값을 씁니다.'],
+[3,'asr','Response Assertion',ASR('201'),'새로 만들어졌다는 201이 아니면 실패로 셉니다.'],
+[2,'ctl','as user (Simple Controller)',[],'설정 칸이 없는 컨트롤러입니다. 아무 동작도 하지 않는 묶음으로, 아래 X-User-Id 헤더를 이 안의 요청에만 적용하려고 둔 칸막이입니다. profile 요청에는 아직 userId가 없기 때문입니다.'],
+[3,'cfg','HTTP Header Manager',[['X-User-Id','${userId}','방금 꺼낸 새 사용자 id입니다.']],'as user 안의 요청에만 붙어, 방금 만든 사용자로서 요청하게 합니다. 계획 맨 위의 Content-Type 헤더와 합쳐져 두 헤더가 함께 나갑니다.'],
+[3,'smp','medication · POST /api/v1/medications',[
+ ['Method · Path','POST · /api/v1/medications','투약 정보를 등록하는 주소입니다.'],
+ ['Body: drugName · doseMg','고정값','약 이름과 용량입니다. 모든 시드 사용자에게 같은 값을 넣습니다.'],
+ ['Body: startedAt','${__timeShift(yyyy-MM-dd,,-P30D,,)}','오늘에서 30일(-P30D)을 뺀 날짜를 yyyy-MM-dd 형식으로 만듭니다.']],
+ '30일 전에 투약을 시작한 것으로 등록합니다. 투약 단계가 있어야 끼니 점수를 계산할 수 있습니다. 약제 · 용량 값은 기록이나 지표에 남기지 않습니다.'],
+[4,'asr','Response Assertion',ASR('200'),'투약 등록이 200이 아니면 실패로 셉니다.'],
+[4,'post','write csv (JSR223 PostProcessor)',[
+ LANG,
+ ['Parameters','meal,${userId}','스크립트에 넘기는 문자열입니다. 스크립트 안에서 Parameters로 읽고, 쉼표 앞(meal)이 파일 이름이 됩니다. 이 문자열이 그대로 CSV 한 줄이 됩니다.'],
+ ['Script','가드 → 파일 열기 → synchronized로 한 줄 덧붙임','prev는 바로 앞 요청(medication)의 결과입니다. 실패했거나 userId가 NOT_FOUND면 return으로 아무것도 쓰지 않습니다.'],
+ CACHE],
+ '여러 스레드가 같은 파일에 동시에 쓰므로 synchronized로 한 번에 하나씩 씁니다. 주의: Post Processor는 Assertion보다 먼저 돌기 때문에, prev.isSuccessful()은 위 200 검사 결과가 아니라 HTTP 수준의 성공(4xx · 5xx가 아님)입니다.'],
+[1,'tg','read users (Thread Group)',[['Number of Threads','${__P(read.users,32)}','출발시킬 스레드 총 개수입니다.'],['Ramp-up period','10 s','meal users와 같습니다.'],['Loop Count','1','스레드마다 한 번만 돕니다. 과거 끼니 30개는 안쪽 Loop Controller가 만듭니다.']],'구조와 출발 방식은 meal users와 같고, 사용자마다 과거 끼니를 더 만듭니다.'],
+[2,'smp','profile (+ Extractor · Assertion)',[['Body: nickname','perfr${__threadNum}','닉네임 앞글자만 perfr입니다. 나머지 본문은 meal users와 같습니다.']],'meal users의 profile과 같습니다.'],
+[2,'ctl','as user (Simple Controller)',[],'meal users와 같은 칸막이입니다. 안에 X-User-Id 헤더가 있습니다.'],
+[3,'smp','medication (+ Assertion · write csv)',[['write csv: Parameters','read,${userId}','쉼표 앞이 read라 read.csv에 적힙니다.']],'meal users와 같습니다.'],
+[3,'ctl','past meals (Loop Controller)',[['Loop Count','${__P(seed.meals,30)}','안쪽을 몇 번 반복할지입니다. 기본 30번이고 -Jseed.meals로 바꿀 수 있습니다.']],'사용자마다 과거 끼니 30개(열흘치, 하루 3끼)를 만듭니다.'],
+[4,'cfg','Counter',[
+ ['Starting value','0','첫 값입니다.'],
+ ['Increment','1','반복마다 더하는 값입니다.'],
+ ['Maximum value','비움','상한이 없습니다. 상한이 있으면 넘을 때 시작값으로 돌아갑니다.'],
+ ['Exported Variable Name','i','값을 넣을 변수 이름입니다. 아래 eatenAt 스크립트가 읽습니다.'],
+ ['Number format','비움','0을 채운 형식(예: 000) 없이 숫자 그대로 씁니다.'],
+ ['Track counter independently for each user','켜짐','스레드마다 따로 셉니다. 끄면 모든 스레드가 카운터 하나를 나눠 써서 사용자마다 0~29가 나오지 않습니다.']],
+ '몇 번째 끼니인지 셉니다.'],
+[4,'smp','meal · POST /api/v1/meals (JSON)',[
+ ['Method · Path','POST · /api/v1/meals','upload와 같은 주소지만 사진 대신 JSON 본문을 보냅니다.'],
+ ['Body: mealType · eatenAt','${mealType} · ${eatenAt}','아래 eatenAt 전처리가 요청 직전에 채운 변수입니다.'],
+ ['Body: items','FOOD_1 150g · FOOD_2 100g','음식 id(foodRefId)와 양(amount), 단위(unit)입니다.']],
+ '사진 없이 음식을 직접 지정하는 기록 경로입니다. 사진 분석(AI)을 거치지 않고 바로 확인 대기(REVIEW_REQUIRED) 상태가 되어 빠르게 많이 만들 수 있습니다.'],
+[5,'pre','eatenAt (JSR223 PreProcessor)',[LANG,['Script','day = 오늘 - (1 + i ÷ 3의 몫)일 · slot = i ÷ 3의 나머지로 [8:30 아침, 12:30 점심, 19:30 저녁]','mealType과 eatenAt(한국 시간, +09:00) 변수를 채웁니다.'],CACHE],'i = 0, 1, 2는 어제의 아침 · 점심 · 저녁, 3, 4, 5는 그제의 세 끼, … 29는 열흘 전 저녁입니다. 달력과 대시보드에 열흘치 기록이 고르게 보이게 합니다.'],
+[5,'post','JSON Extractor',[['Names of created variables','mealId','새 끼니 id를 넣을 변수입니다.'],['JSON Path expressions','$.data.mealId','응답의 data 안 mealId입니다.'],['Default Values','NOT_FOUND','못 찾으면 넣을 값입니다.']],'새 끼니의 id를 꺼내 아래 confirm 주소에 씁니다.'],
+[5,'asr','Response Assertion',ASR('201'),'끼니가 만들어졌다는 201이 아니면 실패로 셉니다.'],
+[4,'smp','confirm · POST /api/v1/meals/${mealId}/confirm',[['Body Data','{"satiety_after_pct":70}','식후 포만감 70%입니다.'],['검사','200','Response Assertion이 200을 확인합니다.']],'끼니를 확정해 점수를 매기게 합니다. 이때 피드백 생성 작업이 대기열에 들어갑니다. 시드를 ai-stub 지연 0으로 돌리는 이유입니다.']]};
+const KN={plan:'계획',cfg:'설정',tg:'그룹',ctl:'컨트롤러',smp:'요청',pre:'전처리',post:'후처리',asr:'검사',tmr:'대기',lis:'리스너',act:'동작'};
+let plan='glp1',sel=3;
+const renderTree=()=>{const L=P[plan];$('#tree').innerHTML=L.map((n,i)=>`<button role="listitem" aria-pressed="${i===sel}" data-i="${i}" style="padding-left:${12+n[0]*18}px"><span class="tag k-${n[1]}">${KN[n[1]]}</span><span>${esc(n[2])}</span></button>`).join('');
+const n=L[sel];$('#det').innerHTML=`<span class="tag k-${n[1]}">${KN[n[1]]}</span><h4>${esc(n[2])}</h4>${n[3].length?`<dl>${n[3].map(([k,v,m])=>`<dt>${esc(k)}</dt><dd><span class="v">${esc(v)}</span>${m?`<span class="fx">${esc(m)}</span>`:''}</dd>`).join('')}</dl>`:'<p class="small mute">설정할 칸이 없는 부품입니다.</p>'}<p>${esc(n[4])}</p>`;};
+$('#tree').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sel=+b.dataset.i;renderTree();});
+const pick=k=>{plan=k;sel=k==='glp1'?3:5;$('#pGlp1').setAttribute('aria-pressed',k==='glp1');$('#pSeed').setAttribute('aria-pressed',k==='seed');renderTree();};
+$('#pGlp1').onclick=()=>pick('glp1');$('#pSeed').onclick=()=>pick('seed');
+renderTree();
+
+/* 끼니 타임라인 (실측 평균) */
+const up=.415,pm=1.007,nm=6.1,cf=.029,pf=1.007,nf=4.0,think=12.5;
+const e2e=up+pm*nm+cf+pf*nf,total=e2e+think;
+const pct=v=>(v/total*100).toFixed(2)+'%';
+const segs=[['upload',[[0,up,'var(--red)']]],['wait analysis',Array.from({length:6},(_,k)=>[up+k*pm,.95,'color-mix(in srgb,var(--blue) 35%,transparent)']).concat(Array.from({length:6},(_,k)=>[up+k*pm+.993,.014,'var(--blue)']))],['confirm',[[up+pm*nm,.12,'var(--red)']]],['wait feedback',Array.from({length:4},(_,k)=>[up+pm*nm+cf+k*pf,.95,'color-mix(in srgb,var(--blue) 35%,transparent)'])],['think',[[e2e,think,'color-mix(in srgb,var(--ink) 18%,transparent)']]]];
+$('#tl').innerHTML=segs.map(([n,ss])=>`<div class="row"><span>${n}</span><div class="trk">${ss.map(([s,w,c])=>`<div class="seg" style="left:${pct(s)};width:${pct(Math.max(w,.06))};background:${c}"></div>`).join('')}</div></div>`).join('')+
+`<div class="row"><span>meal_e2e</span><div class="trk"><div class="seg" style="left:0;width:${pct(e2e)};background:none;border:2px solid var(--red)"></div><div class="seg" style="left:${pct(e2e/2-1.6)};background:none;color:var(--red);font-size:13px;line-height:28px;white-space:nowrap">${e2e.toFixed(1)}초</div></div></div>`+
+`<div class="ax"><span></span><div><span>0초</span><span>${(total/2).toFixed(0)}초</span><span>${total.toFixed(0)}초</span></div></div>`+(reduce?'':`<div class="ph-wrap"><div class="ph"></div></div>`);
+const dec=[['업로드',up,'var(--red)'],['ai-stub 분석 5초',5,'var(--blue)'],['대기열 · 확인 간격',up+pm*nm-up-5,'color-mix(in srgb,var(--blue) 45%,var(--bg))'],['confirm',cf,'var(--red)'],['ai-stub 피드백 3초',3,'var(--blue)'],['확인 간격',pf*nf-3,'color-mix(in srgb,var(--blue) 45%,var(--bg))']];
+$('#dec').innerHTML=dec.map(([n,v,c])=>`<div style="flex:${v};background:${c}" title="${n} ${v.toFixed(2)}초">${v>1.5?n:''}</div>`).join('');
+$('#decTxt').textContent=dec.map(([n,v])=>`${n} ${v.toFixed(1)}초`).join(' · ');
+
+/* 부하 모양 */
+const PROF={smoke:{S:1,R:0,H:60,forced:[1,1]},step:{S:4,R:720,H:180},fixed:{S:0,R:60,H:600}};
+let prof='step',scale=20;
+const lvl=(T,p,t)=>{if(t>p.R+p.H)return 0;if(p.S>0&&t<p.R){const k=Math.floor(t/(p.R/p.S));return Math.round(T*(k+1)/p.S);}if(p.S===0&&t<p.R)return Math.round(T*t/p.R);return T;};
+const sv=$('#shapeSvg');
+const drawShape=()=>{const W=sv.clientWidth,H=sv.clientHeight;if(!W)return;const p=PROF[prof];const mu=p.forced?p.forced[0]:scale/5,ru=p.forced?p.forced[1]:scale*4/5;const end=p.R+p.H;const m={l:44,r:16,t:16,b:34};const iw=W-m.l-m.r,ih=H-m.t-m.b;const ymax=Math.max(mu+ru,2)*1.3;
+const x=t=>m.l+t/end*iw,y=v=>m.t+ih-v/ymax*ih;const N=240;let a=[],b=[];for(let i=0;i<=N;i++){const t=i/N*end*0.9999;const lm=lvl(mu,p,t),lr=lvl(ru,p,t);a.push([x(t),y(lm)]);b.push([x(t),y(lm+lr)]);}
+const area=(top,bot)=>'M'+top.map(q=>q.join(',')).join('L')+'L'+bot.slice().reverse().map(q=>q.join(',')).join('L')+'Z';const base=a.map(q=>[q[0],y(0)]);
+const ticks=[];const stepT=end>600?180:end>100?60:15;for(let t=0;t<=end;t+=stepT)ticks.push(t);
+const yt=[];const ys=ymax>60?20:ymax>24?10:ymax>8?5:1;for(let v=0;v<=ymax;v+=ys)yt.push(v);
+let lab='';if(p.S>1){for(let k=0;k<p.S;k++){const t=(k+.5)*p.R/p.S;const v=lvl(mu,p,t)+lvl(ru,p,t);lab+=`<text x="${x(t)}" y="${y(v)-8}" text-anchor="middle" font-size="13" fill="currentColor">${v}명</text>`;}}
+lab+=`<text x="${x(p.R+p.H/2)}" y="${y(mu+ru)-8}" text-anchor="middle" font-size="13" fill="currentColor">${mu+ru}명 유지</text>`;
+sv.innerHTML=`<g style="color:var(--ink)">${yt.map(v=>`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${m.l-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${v}</text>`).join('')}
+${ticks.filter((t,i)=>W>520||i%2===0).map(t=>`<text x="${x(t)}" y="${H-12}" text-anchor="middle" font-size="12" fill="var(--mute)">${t>=60?(t/60)+'분':t+'초'}</text>`).join('')}
+<path d="${area(a,base)}" fill="var(--red)" opacity=".85"/><path d="${area(b,a)}" fill="var(--blue)" opacity=".75"/>${lab}
+<text x="${m.l+8}" y="${m.t+10}" font-size="13"><tspan fill="var(--red)">■ 끼니 ${mu}명</tspan><tspan dx="12" fill="var(--blue)">■ 조회 ${ru}명</tspan></text>
+${reduce?'':`<line y1="${m.t}" y2="${m.t+ih}" stroke="var(--ink)" stroke-width="2"><animate attributeName="x1" from="${m.l}" to="${m.l+iw}" dur="8s" repeatCount="indefinite"/><animate attributeName="x2" from="${m.l}" to="${m.l+iw}" dur="8s" repeatCount="indefinite"/></line>`}</g>`;
+const cap={smoke:'smoke: 끼니 1명 + 조회 1명, 60초. 규모 버튼과 상관없이 인원이 고정됩니다. 시나리오가 도는지만 봅니다.',step:`step: RampUp 720초를 4계단으로 나눠 3분마다 인원이 늘고, 마지막 인원으로 3분 더 유지합니다. 약 15분입니다. 그룹마다 따로 계단을 오릅니다(끼니 ${mu/4}명씩, 조회 ${ru/4}명씩).`,fixed:'fixed: Steps=0이라 계단 없이 60초 동안 고르게 목표 인원까지 오른 뒤 600초(10분) 유지합니다. 개선 전후를 같은 조건으로 비교할 때 씁니다.'};$('#shapeCap').textContent=cap[prof];};
+const shapeRO=new ResizeObserver(drawShape);shapeRO.observe(sv);
+$$('[data-p]').forEach(b=>b.onclick=()=>{prof=b.dataset.p;$$('[data-p]').forEach(c=>c.setAttribute('aria-pressed',c===b));drawShape();});
+$$('[data-s]').forEach(b=>b.onclick=()=>{scale=+b.dataset.s;$$('[data-s]').forEach(c=>c.setAttribute('aria-pressed',c===b));drawShape();});
+
+/* rate 예시 */
+const rs=$('#rateSvg');
+const cnt=[];let c=0;for(let t=0;t<=240;t+=5){const users=t<60?5:t<120?10:t<180?15:20;c+=users*0.5*5*(0.85+0.3*rnd());cnt.push([t,c]);}
+const rate=cnt.map(([t],i)=>{const j=Math.max(0,i-6);return [t,i===0?0:(cnt[i][1]-cnt[j][1])/(cnt[i][0]-cnt[j][0])];});
+const drawRate=()=>{const W=rs.clientWidth,H=rs.clientHeight;if(!W)return;const m={l:48,r:12,t:22,b:26},gap=34,ph=(H-m.t-m.b-gap)/2,iw=W-m.l-m.r;
+const panel=(data,y0,max,col,title,unit)=>{const x=t=>m.l+t/240*iw,y=v=>y0+ph-v/max*ph;return `<text x="${m.l}" y="${y0-8}" font-size="13" fill="currentColor">${title}</text><line x1="${m.l}" x2="${W-m.r}" y1="${y0+ph}" y2="${y0+ph}" stroke="var(--line)"/><text x="${m.l-6}" y="${y0+8}" text-anchor="end" font-size="12" fill="var(--mute)">${Math.round(max)}</text><text x="${m.l-6}" y="${y0+ph}" text-anchor="end" font-size="12" fill="var(--mute)">0</text><polyline fill="none" stroke="${col}" stroke-width="2.5" points="${data.map(([t,v])=>x(t)+','+y(v)).join(' ')}"/>${data.map(([t,v])=>`<circle cx="${x(t)}" cy="${y(v)}" r="2.2" fill="${col}"/>`).join('')}`;};
+const cm=cnt[cnt.length-1][1]*1.05,rm=12;
+rs.innerHTML=`<g style="color:var(--ink)">${panel(cnt,m.t,cm,'var(--ink)','jmeter_requests_total (Counter, 5초마다 한 점)')}${panel(rate,m.t+ph+gap,rm,'var(--blue)','rate(…[30s]) = 초당 요청')}<text x="${m.l}" y="${H-6}" font-size="12" fill="var(--mute)">0초</text><text x="${W-m.r}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mute)">240초</text></g>`;};
+const rateRO=new ResizeObserver(drawRate);rateRO.observe(rs);
+
+/* 히스토그램 예시 */
+const B=[[0.005,120],[0.01,520],[0.025,880],[0.05,935],[0.1,962],[0.25,990],[0.5,998],[1,1000],['+Inf',1000]];
+const tgt=950;let bi=B.findIndex(b=>b[1]>=tgt);const lo=bi?B[bi-1]:[0,0],hi=B[bi];const est=lo[0]+(hi[0]-lo[0])*(tgt-lo[1])/(hi[1]-lo[1]);
+$('#hist').innerHTML=B.map((b,i)=>`<div class="r"><span>le="${b[0]}"</span><div class="t"><i style="width:${b[1]/10}%;background:${i===bi?'var(--red)':'var(--blue)'}"></i></div><span class="v">${b[1]}</span></div>`).join('')+`<div class="r"><span></span><div class="t" style="background:none"><i style="left:95%;width:2px;background:var(--ink)"></i></div><span class="v">95% = 950</span></div>`;
+$('#histTxt').innerHTML=`1,000건 중 950번째는 <b>le="${lo[0]}"</b>(${lo[1]}건)과 <b>le="${hi[0]}"</b>(${hi[1]}건) 사이에 있습니다. 구간 안에서 고르게 퍼져 있다고 보고 끼워 넣으면 p95 ≈ <b>${(est*1000).toFixed(0)} ms</b>입니다.`;
+
+/* 대시보드 패널 */
+const PN=[['① JMeter','처리량 (req/s)','요청 이름별 초당 건수. 계단마다 비례해 올라야 정상','인원은 늘었는데 평평해짐'],['① JMeter','p95 응답시간 (ms)','JMeter가 잰 p95(Summary)','계단을 오를 때마다 계속 오름'],['① JMeter','오류율','실패 ÷ 전체. 실패가 없으면 0','0에서 떠오름'],['① JMeter','활성 가상 사용자','지금 도는 스레드 수. 계단 모양이어야 함','목표보다 낮음(JMeter 쪽 문제)'],
+['② api','URI별 p95 (s)','서버가 잰 p95(Histogram). JMeter 값과의 차이는 네트워크 · 대기 시간','특정 URI만 튐'],['② api','Hikari 커넥션','사용 중 · 대기 중 커넥션, 얻는 데 걸린 시간','pending이 0보다 큼 → DB 커넥션 부족'],['② api','Tomcat 바쁜 스레드','요청을 처리 중인 스레드 수(최대 200)','최대치 근처에 붙음'],['② api','힙 사용량','JVM 메모리','톱니가 위로 쌓임 → 메모리 부족'],['② api','GC 멈춤 (s/s)','1초 중 GC로 멈춘 시간','응답시간이 튄 순간과 겹침'],['② api','프로세스 CPU','api 프로세스의 CPU 비율','100%에 가까움 → CPU 병목'],
+['③ 대기열','종류별 대기 · 처리 중','PENDING · PROCESSING 건수','PENDING이 계단 내내 늘기만 함 → worker 부족'],['③ 대기열','가장 오래 기다린 작업 (s)','가장 오래된 PENDING의 나이','계속 커짐'],['③ 대기열','생성→완료 (최근 1분, s)','작업 하나가 끝나기까지 걸린 시간','ai-stub 지연(5초 · 3초)보다 한참 큼'],
+['④ DB','커넥션 수','DB에 붙은 접속 수','풀 최대치에 붙음'],['④ DB','TPS','초당 commit + rollback','인원은 늘었는데 평평해짐'],['④ DB','잠금','모드별 잠금 수','배타 잠금이 쌓임']];
+$('#panels').innerHTML=PN.map(r=>`<tr><td data-l="줄">${r[0]}</td><td data-l="패널"><b>${r[1]}</b></td><td data-l="읽는 법">${r[2]}</td><td data-l="병목 신호">${r[3]}</td></tr>`).join('');
+
+/* 결과표 (statistics.json, readme-check) */
+const ST=[['home',1260,11,16,21,38,500],['dashboard',1265,10,14,18,38,500],['meals',1263,6,9,11,34,500],['calendar',1262,6,9,11,27,500],['poll_meal',655,7,11,14,32,500],['poll_feedback',430,7,10,15,34,500],['confirm',108,29,39,48,244,null],['upload',108,415,760,1077,3912,1000],['meal_e2e',107,10621,11296,11365,16791,30000],['Total',6351,15,14,23,259,null]];
+const fmt=v=>v.toLocaleString('ko-KR');
+$('#stats').innerHTML=ST.map(r=>{const ok=r[6]==null?'—':r[4]<r[6]?'<span class="okc">통과</span>':'<span class="red">초과</span>';const lim=r[6]==null?'—':r[6]>=1000?`< ${r[6]/1000}초`:`< ${r[6]} ms`;return `<tr><td data-l="요청"><b>${r[0]}</b></td><td class="n" data-l="건수">${fmt(r[1])}</td><td class="n" data-l="평균">${fmt(r[2])}</td><td class="n" data-l="p90">${fmt(r[3])}</td><td class="n" data-l="p95"><b>${fmt(r[4])}</b></td><td class="n" data-l="p99">${fmt(r[5])}</td><td data-l="기준">${lim}</td><td data-l="판정">${ok}</td></tr>`;}).join('');
+const lg=v=>Math.log10(v);const lmin=lg(5),lmax=lg(40000);
+$('#p95bars').innerHTML=ST.filter(r=>r[0]!=='Total').map(r=>{const w=((lg(r[4])-lmin)/(lmax-lmin)*100).toFixed(1);const c=r[6]&&r[4]>=r[6]?'var(--red)':r[0]==='meal_e2e'||r[0]==='upload'||r[0]==='confirm'?'var(--ink)':'var(--blue)';return `<div class="r"><span>${r[0]}</span><div class="t"><i style="width:${w}%;background:${c}"></i></div><span class="v">${r[4]>=1000?(r[4]/1000).toFixed(2)+'초':r[4]+' ms'}</span></div>`;}).join('');
+
+/* 함정 */
+const TR=[['한글이 든 JSON 요청이 422','본문 인코딩을 지정하지 않음','HTTP Request Defaults의 Content encoding = UTF-8'],['upload가 422, poll_meal 57건 실패','eatenAt 값 끝에 공백 한 칸','공백 제거. 값 칸은 눈에 안 보이는 문자까지 확인'],['실행이 끝나지 않음','Time Unit이 M이라 Hold 600이 600분','Time Unit = S'],['Prometheus가 jmeter를 못 찾음 (DOWN)','compose run 컨테이너에는 서비스 이름 별칭이 없음','run에 --use-aliases'],['While 조건이 이상하게 동작','__groovy 안의 쉼표가 함수 인자 구분자로 읽힘','쉼표가 없는 식으로 작성'],['실패 하나가 120건 실패로','Sampler 오류 시 Continue','A meal은 Start Next Thread Loop'],['run.json에 기록된 지연 값이 틀림','지연 환경변수를 up 명령에만 줌','셸 세션에 export해서 up과 run이 같이 보게'],['api가 시작하지 않음','설계 문서에 적은 Spring 환경변수 이름(…PERCENTILES_HISTOGRAM_…)이 틀림','…PERCENTILESHISTOGRAM_… 로 수정'],['exporter: task_queue가 없다는 오류','스키마를 붙이지 않은 표 이름','public.task_queue'],['fixed가 천천히 오르지 않음','Steps=1은 계단 하나라 처음부터 목표 인원','Steps=0으로 고침 (실측 확인)'],['run.sh를 고쳤는데 그대로 동작','run.sh는 이미지 안에 복사되고, jmeter는 load 프로필이라 up --build로 다시 빌드되지 않음','--profile load build jmeter'],['p99를 p95로 읽음','statistics.json의 pct1 · pct2 · pct3 이름','pct2가 p95. 보고서 표의 열 이름으로 확인']];
+$('#traps-b').innerHTML=TR.map(r=>`<tr><td data-l="증상"><b>${r[0]}</b></td><td data-l="원인">${r[1]}</td><td data-l="해결">${r[2]}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
